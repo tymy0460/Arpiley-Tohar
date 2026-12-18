@@ -61,19 +61,17 @@ img{display:block}
 .hero{position:relative;height:235vh}
 .sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hero .sticky{background:#7ea6d8}
-.stage{position:absolute;left:0;top:0;transform-origin:50% 42%;will-change:transform}
+.stage{position:absolute;left:0;top:0;transform-origin:50% 42%}
 .stage>img,.stage .cl,.stage .dove{position:absolute}
 .stage .base{left:0;top:0;width:100%;height:100%}
-.cl{will-change:transform}
 .cl img{width:100%;height:100%}
 .cl i{display:block;width:100%;height:100%;animation:drift 18s ease-in-out infinite alternate}
 .cl.R i{animation-duration:22s;animation-direction:alternate-reverse}
 .cl.B i{animation-duration:26s}
 .cl i img{width:100%;height:100%}
 @keyframes drift{to{transform:translateX(1.2%)}}
-.dove{will-change:transform}
 .dove i{display:block;animation:hover 3.2s ease-in-out infinite alternate}
-.dove img{width:100%;height:auto;animation:flap .9s ease-in-out infinite alternate;transform-origin:50% 60%}
+.dove img{display:block;width:100%;height:auto}
 .d1 i{animation-duration:2.6s}.d2 i{animation-duration:3.8s}.d3 i{animation-duration:2.9s}
 .d1 img{animation-duration:.75s}.d2 img{animation-duration:1.05s}.d3 img{animation-duration:.82s}
 @keyframes hover{from{transform:translate(0,4px)}to{transform:translate(10px,-6px)}}
@@ -289,14 +287,14 @@ html.rdo,html.rdo body{overflow:hidden}
 .fhead h2{font-family:var(--disp);font-weight:400;font-size:clamp(40px,5vw,76px);line-height:1.05;margin-top:10px}
 .frame{position:relative;width:62vw;aspect-ratio:16/9;max-height:76vh;border-radius:30px;overflow:hidden;margin-top:18vh;background:#1b2c55;box-shadow:0 60px 120px -60px rgba(20,40,90,.6);will-change:transform}
 .frame video{width:100%;height:100%;object-fit:cover}
-.film.cm .frame{position:absolute;left:50%;top:60%;margin:0;max-height:none;aspect-ratio:auto;transform:translate(-50%,-50%);will-change:width,height}
+.film.cm .frame{position:absolute;inset:0;width:auto;margin:0;max-height:none;aspect-ratio:auto;border-radius:0;box-shadow:none;will-change:clip-path}
 .frame .ctl{position:absolute;bottom:20px;left:20px;display:flex;gap:8px}
 .frame .ctl button{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:600;padding:11px 18px;border-radius:99px}
 .frame .ctl svg{width:16px;height:16px}
 
 /* ---------- week ---------- */
 .week{position:relative;padding:150px var(--pad) 150px;overflow:hidden}
-.wbg{position:absolute;inset:0;background:url(img/sky-base.jpg) 50% 18%/cover;filter:blur(36px) saturate(1.1);transform:scale(1.15);opacity:.55}
+.wbg{position:absolute;inset:0;background:url(img/sky-base.jpg) 50% 18%/cover;filter:blur(22px);transform:scale(1.15);opacity:.55}
 .week::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--mist) 0%,rgba(238,243,250,.35) 22%,rgba(238,243,250,.35) 80%,var(--mist) 100%);z-index:1}
 .week>*{position:relative;z-index:2}
 .whead{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:44px}
@@ -354,17 +352,17 @@ html.rdo,html.rdo body{overflow:hidden}
 /* ---------- sections (horizontal) ---------- */
 .sections{position:relative;background:var(--mist)}
 .sections .sticky{display:flex;flex-direction:column;justify-content:center}
-.sbg{position:absolute;inset:0;background:url(img/sky-base.jpg) 50% 72%/cover;}
+.sbg{position:absolute;inset:0 -6%;background:url(img/sky-base.jpg) 50% 72%/cover}
 .sbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--mist) 0%,rgba(238,243,250,.2) 26%,rgba(238,243,250,.1) 74%,rgba(238,243,250,.75) 100%)}
 .shead{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:end;padding:0 var(--pad);margin-bottom:26px}
 .shead h2{font-family:var(--disp);font-weight:400;font-size:clamp(48px,5.4vw,84px);line-height:.9}
 .prog{width:220px;height:3px;border-radius:3px;background:rgba(20,34,61,.12);overflow:hidden}
 .sd{position:absolute;z-index:1;top:0;left:0;width:64px;pointer-events:none;will-change:transform}
-.sd img{width:100%;animation:flap .8s ease-in-out infinite alternate}
+.sd img{width:100%;display:block}
 .prog i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:right;transform:scaleX(0)}
 .track{position:relative;z-index:2;display:flex;gap:22px;padding:0 var(--pad);width:max-content;will-change:transform}
 .panel{overflow:hidden;width:min(80vw,1180px);height:min(68vh,640px);border-radius:34px;padding:42px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:44px;color:var(--ink)}
-.panel.lg{background:linear-gradient(180deg,rgba(255,255,255,.74),rgba(255,255,255,.56))}
+.panel.lg{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.64));-webkit-backdrop-filter:none;backdrop-filter:none}
 .ptx{display:flex;flex-direction:column;min-width:0}
 .ptx .lbl{font-size:16px;font-weight:600;color:var(--sky);display:flex;gap:10px;align-items:center}
 .ptx .lbl em{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--ink)}
@@ -543,6 +541,8 @@ a.row:hover{background:#fff}
   .panel{width:auto}
   .sd{display:none}
 }
+.paused,.paused *{animation-play-state:paused!important}
+@media (max-width:860px){.lg{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.cl i{animation:none}}
 </style>
 </head>
 <body>
