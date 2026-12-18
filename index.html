@@ -120,6 +120,7 @@ html.rdo,html.rdo body{overflow:hidden}
 .rd.open .rc-in{opacity:1;transform:none}
 .rtop{position:fixed;z-index:4;top:12px;left:12px;display:flex;gap:8px}
 .rtop button{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:99px;font-size:15px;font-weight:700;color:#fff;background:rgba(10,22,50,.5);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 8px 20px -10px rgba(0,0,0,.4)}
+.rtop button[hidden]{display:none}
 .rtop svg{width:16px;height:16px}
 .rload{padding:38vh 20px;text-align:center;font-size:18px;color:var(--mute)}
 .rc{position:relative;min-height:min(84vh,760px);display:flex;align-items:flex-end;overflow:hidden;background:#0b1d46;color:#fff}
@@ -551,7 +552,7 @@ a.row:hover{background:#fff}
   <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol><symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></symbol>
 </svg>
 <a class="skip" href="#week">דילוג אל השבוע באתר</a>
@@ -640,7 +641,7 @@ a.row:hover{background:#fff}
 </aside>
 <div class="vm" id="vm" data-lenis-prevent role="dialog" aria-modal="true" aria-label="סרטון"><button id="vmX" aria-label="סגירת הסרטון"><svg width="22" height="22"><use href="#i-x"/></svg></button><video id="vid" controls playsinline></video></div>
 <div class="rd" id="rd" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="rdH" aria-hidden="true">
-  <div class="rtop"><button id="rdX" aria-label="סגירת העלון וחזרה לאתר"><svg aria-hidden="true"><use href="#i-x"/></svg><span>חזרה לאתר</span></button><button id="rdShare" aria-label="שיתוף העלון"><svg aria-hidden="true"><use href="#i-share"/></svg><span>שיתוף</span></button></div>
+  <div class="rtop"><button id="rdX" aria-label="סגירת העלון וחזרה לאתר"><svg aria-hidden="true"><use href="#i-x"/></svg><span>חזרה לאתר</span></button><button id="rdPdf" hidden aria-label="הורדה ושיתוף העלון כקובץ PDF"><svg aria-hidden="true"><use href="#i-pdf"/></svg><span>PDF</span></button><button id="rdShare" aria-label="שיתוף העלון"><svg aria-hidden="true"><use href="#i-share"/></svg><span>שיתוף</span></button></div>
   <div id="rdBody"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
