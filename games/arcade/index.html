@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ארקייד החשמונאים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Heebo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: חגיגי, ארקייד לילי של חנוכה
+   IDEA: מכונת ארקייד מוארת בלילה, החנוכייה היא השלט
+   PICTURE: חנוכייה זהובה שנדלקת נר אחר נר מעל רקיע מנצנץ
+   COLOUR and TYPE: לילה כחול עמוק, זהב, אש; Karantina לכותרות, Heebo לגוף
+   LAYOUT: עמודה אחת, חנוכייה, כותרת, שבעה כרטיסי משחק, סביבונים, קוד QR */
+:root{color-scheme:dark;--night:#060820;--gold:#ffcb45;--flame:#ff7a1a;--ink:#fff6dd}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior:none}
+html{background:var(--night)}
+body{position:relative;color:var(--ink);font-family:Heebo,Arial,sans-serif;min-height:100vh;touch-action:pan-y;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;background:radial-gradient(ellipse 120% 70% at 50% -10%,#3a2f8a 0,#1a1a5c 30%,#0c0f3a 55%,var(--night) 80%)}
+#sky{position:fixed;left:0;top:0;width:100vw;height:100lvh;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:720px;margin:auto;overflow:hidden;padding:max(20px,env(safe-area-inset-top)) 16px 64px;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+
+<style>
+.hero{position:relative;padding-top:8px}
+.hero::before{content:"";position:absolute;left:50%;top:6%;width:min(100%,620px);aspect-ratio:1.6;transform:translateX(-50%);background:radial-gradient(closest-side,#ffb43a55,#ff7a1a22 45%,transparent 75%);filter:blur(10px);animation:breathe 3.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes breathe{from{opacity:.65;transform:translateX(-50%) scale(.95)}to{opacity:1;transform:translateX(-50%) scale(1.05)}}
+.menorah{position:relative;width:min(100%,470px);overflow:visible;filter:drop-shadow(0 10px 22px #000a)}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:ignite .55s var(--d) cubic-bezier(.3,1.6,.5,1) both,flick .5s calc(var(--d) + .55s) ease-in-out infinite alternate}
+.halo{opacity:0;animation:halo 1.6s calc(var(--d) + .3s) ease-in-out infinite alternate}
+@keyframes ignite{from{transform:scale(0,0)}to{transform:scale(1,1)}}
+@keyframes flick{0%{transform:scale(1,1) skewX(-4deg)}50%{transform:scale(.92,1.08) skewX(2deg)}100%{transform:scale(.86,1.16) skewX(5deg)}}
+@keyframes halo{from{opacity:.4}to{opacity:.95}}
+h1{position:relative;margin-top:-6px;font-family:Karantina,Heebo,sans-serif;font-size:clamp(62px,18vw,124px);line-height:.92;letter-spacing:.5px;background:linear-gradient(100deg,#fff3b0,#ffb000 28%,#fffbe8 48%,#ff8a00 70%,#fff3b0);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4.5s linear infinite;filter:drop-shadow(0 2px 0 #c45a00) drop-shadow(0 4px 0 #7a2b00) drop-shadow(0 10px 18px #000c)}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{font-size:clamp(17px,4.8vw,21px);font-weight:700;margin-top:14px;text-wrap:balance;text-shadow:0 2px 10px #000}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:8px 20px;border-radius:99px;font-weight:900;color:#2a1600;background:linear-gradient(180deg,#fff1a8,#ffc430 55%,#e48d00);box-shadow:0 0 0 2px #fff6 inset,0 0 26px #ffcb4588,0 5px 0 #8a4a00,0 9px 16px #000a}
+</style>
+<header class="hero">
+<svg class="menorah" viewBox="0 0 400 250" role="img" aria-label="חנוכייה דולקת" id="menorah"></svg>
+<h1>ארקייד החשמונאים</h1>
+<p class="sub">שבעה משחקים. אור אחד גדול. מי ינצח?</p>
+<span class="chip">חג אורים שמח</span>
+</header>
+
+<style>
+.games{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:40px;text-align:right;perspective:900px}
+.game{--c:#ffcb45;--rx:0deg;--ry:0deg;position:relative;display:flex;align-items:center;gap:12px;padding:16px 14px;border-radius:26px;text-decoration:none;color:var(--ink);border:2.5px solid transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#14174a),#11143fee 55%,color-mix(in srgb,var(--c) 12%,#0b0d30)) padding-box,linear-gradient(120deg,var(--c),#fff9 30%,var(--c) 55%,color-mix(in srgb,var(--c) 40%,#000) 100%) border-box;box-shadow:0 0 26px color-mix(in srgb,var(--c) 50%,transparent),0 0 0 1px #fff2 inset,0 8px 0 color-mix(in srgb,var(--c) 22%,#03051a),0 18px 28px #000b;overflow:hidden;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .2s,box-shadow .2s;animation:rise .75s cubic-bezier(.2,1.3,.4,1) backwards;isolation:isolate}
+.game::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 10%,color-mix(in srgb,var(--c) 45%,transparent),transparent 45%),repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 9px)}
+.game::after{content:"";position:absolute;top:-20%;bottom:-20%;width:70px;left:-110px;background:linear-gradient(90deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:sweep 5s ease-in-out infinite;animation-delay:inherit}
+.game:hover,.game:focus-visible{transform:translateY(-5px) scale(1.025) rotateX(var(--rx)) rotateY(var(--ry));box-shadow:0 0 46px var(--c),0 0 0 1px #fff4 inset,0 12px 0 color-mix(in srgb,var(--c) 22%,#03051a),0 24px 34px #000c;outline:none}
+.game:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.game:active{transform:translateY(5px) scale(.99);box-shadow:0 0 30px var(--c),0 2px 0 #03051a}
+.ico{flex:none;position:relative;width:64px;height:64px;border-radius:21px;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 32% 25%,#fffc,color-mix(in srgb,var(--c) 85%,#fff) 30%,var(--c) 60%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:inset 0 -6px 10px #0006,inset 0 3px 4px #fff8,0 6px 14px #0008,0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.ico span{filter:drop-shadow(0 3px 2px #0007);animation:bob 2.6s ease-in-out infinite;animation-delay:inherit}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.txt{flex:1}
+.txt b{display:block;font-family:Karantina,Heebo,sans-serif;font-size:clamp(27px,7.8vw,40px);line-height:1.02;text-shadow:0 2px 0 #0008,0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}
+.txt small{display:block;font-size:14.5px;opacity:.88;margin-top:3px;line-height:1.35}
+.go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:99px;font-weight:900;font-size:15px;color:#0b0d2c;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 75%,#000));box-shadow:inset 0 2px 0 #fff9,0 4px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}
+.go svg{width:13px;height:13px;fill:currentColor}
+.game:hover .go svg{animation:nudge .6s ease-in-out infinite alternate}
+@keyframes nudge{to{transform:translateX(-4px)}}
+@keyframes rise{from{opacity:0;transform:translateY(50px) scale(.94)}}
+@keyframes sweep{0%,60%{left:-110px}100%{left:115%}}
+@media(max-width:380px){.ico{width:54px;height:54px;font-size:32px}.go{padding:0 10px}.go .lbl{display:none}}
+</style>
+<ul class="games" id="games"></ul>
+
+<style>
+.dreidels{display:flex;justify-content:center;gap:clamp(14px,5vw,28px);margin:52px 0 14px;perspective:400px}
+.dreidels span{position:relative;width:58px;height:62px;display:grid;place-items:center;padding-bottom:6px;border-radius:14px 14px 30px 30px;background:linear-gradient(135deg,#fff3b5,#ffcb45 35%,#d98200 75%,#9a5300);color:#3a1d00;font-family:Karantina,Heebo,sans-serif;font-size:40px;box-shadow:inset 0 3px 0 #fffb,inset 0 -6px 10px #7a3d0099,0 0 22px #ffcb4588,0 10px 14px #000a;animation:spin 2.6s ease-in-out infinite}
+.dreidels span::before{content:"";position:absolute;top:-12px;width:10px;height:14px;border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#b56a00,#ffe48a,#b56a00)}
+.dreidels span:nth-child(2){animation-delay:.2s}.dreidels span:nth-child(3){animation-delay:.4s}.dreidels span:nth-child(4){animation-delay:.6s}
+@keyframes spin{0%,50%{transform:rotateY(0) translateY(0)}75%{transform:rotateY(180deg) translateY(-16px)}100%{transform:rotateY(360deg)}}
+footer{font-family:Karantina,Heebo,sans-serif;font-size:clamp(38px,11vw,52px);line-height:1;background:linear-gradient(180deg,#fff6c2,#ffcb45 50%,#ff9a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a2b00) drop-shadow(0 0 16px #ffb00066)}
+#qrbox{margin:34px auto 0;width:250px;padding:12px;border-radius:26px;background:linear-gradient(135deg,#fff1a8,#ffb000,#fff1a8,#d98200);box-shadow:0 0 40px #ffcb4577,0 16px 30px #000b}
+#qrbox .in{background:#fff;border-radius:16px;padding:12px;color:#0b0d2c;font-weight:900;font-size:16px}
+#qrbox svg{display:block;width:100%;height:auto;margin-bottom:6px}
+</style>
+<div class="dreidels" aria-label="נס גדול היה פה"><span>נ</span><span>ג</span><span>ה</span><span>פ</span></div>
+<footer>נס גדול היה פה!</footer>
+<div id="qrbox"><div class="in"><svg viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="קוד QR לאתר"><rect width="100%" height="100%" fill="#fff"/><path fill="#070a24" d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM35 4h1v1h-1zM36 4h1v1h-1zM37 4h1v1h-1zM38 4h1v1h-1zM39 4h1v1h-1zM40 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM30 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM40 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM27 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM37 6h1v1h-1zM38 6h1v1h-1zM40 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM24 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM34 7h1v1h-1zM36 7h1v1h-1zM37 7h1v1h-1zM38 7h1v1h-1zM40 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM14 8h1v1h-1zM17 8h1v1h-1zM24 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM34 8h1v1h-1zM36 8h1v1h-1zM37 8h1v1h-1zM38 8h1v1h-1zM40 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM32 9h1v1h-1zM34 9h1v1h-1zM40 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM32 10h1v1h-1zM34 10h1v1h-1zM35 10h1v1h-1zM36 10h1v1h-1zM37 10h1v1h-1zM38 10h1v1h-1zM39 10h1v1h-1zM40 10h1v1h-1zM13 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM24 11h1v1h-1zM25 11h1v1h-1zM27 11h1v1h-1zM30 11h1v1h-1zM5 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM35 12h1v1h-1zM36 12h1v1h-1zM38 12h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM35 13h1v1h-1zM36 13h1v1h-1zM38 13h1v1h-1zM40 13h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM32 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM4 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM33 15h1v1h-1zM35 15h1v1h-1zM38 15h1v1h-1zM40 15h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM26 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM34 16h1v1h-1zM35 16h1v1h-1zM40 16h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM15 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM33 17h1v1h-1zM36 17h1v1h-1zM38 17h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM33 18h1v1h-1zM36 18h1v1h-1zM37 18h1v1h-1zM38 18h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM26 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM35 19h1v1h-1zM36 19h1v1h-1zM38 19h1v1h-1zM39 19h1v1h-1zM40 19h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM26 20h1v1h-1zM28 20h1v1h-1zM31 20h1v1h-1zM33 20h1v1h-1zM34 20h1v1h-1zM35 20h1v1h-1zM37 20h1v1h-1zM38 20h1v1h-1zM39 20h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM33 21h1v1h-1zM36 21h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM25 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM33 22h1v1h-1zM34 22h1v1h-1zM35 22h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM12 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM36 23h1v1h-1zM38 23h1v1h-1zM5 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM29 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM38 24h1v1h-1zM40 24h1v1h-1zM5 25h1v1h-1zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM27 25h1v1h-1zM30 25h1v1h-1zM31 25h1v1h-1zM34 25h1v1h-1zM36 25h1v1h-1zM37 25h1v1h-1zM38 25h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM32 26h1v1h-1zM34 26h1v1h-1zM38 26h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM29 27h1v1h-1zM32 27h1v1h-1zM33 27h1v1h-1zM34 27h1v1h-1zM35 27h1v1h-1zM38 27h1v1h-1zM7 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM39 28h1v1h-1zM40 28h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM21 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM30 29h1v1h-1zM34 29h1v1h-1zM35 29h1v1h-1zM36 29h1v1h-1zM37 29h1v1h-1zM39 29h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM24 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM31 30h1v1h-1zM33 30h1v1h-1zM37 30h1v1h-1zM38 30h1v1h-1zM39 30h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM19 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM34 31h1v1h-1zM35 31h1v1h-1zM36 31h1v1h-1zM38 31h1v1h-1zM39 31h1v1h-1zM40 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM14 32h1v1h-1zM17 32h1v1h-1zM18 32h1v1h-1zM21 32h1v1h-1zM22 32h1v1h-1zM25 32h1v1h-1zM26 32h1v1h-1zM28 32h1v1h-1zM32 32h1v1h-1zM33 32h1v1h-1zM34 32h1v1h-1zM35 32h1v1h-1zM36 32h1v1h-1zM40 32h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM15 33h1v1h-1zM16 33h1v1h-1zM17 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM21 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM32 33h1v1h-1zM36 33h1v1h-1zM37 33h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM9 34h1v1h-1zM10 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM32 34h1v1h-1zM34 34h1v1h-1zM36 34h1v1h-1zM37 34h1v1h-1zM38 34h1v1h-1zM39 34h1v1h-1zM4 35h1v1h-1zM10 35h1v1h-1zM15 35h1v1h-1zM16 35h1v1h-1zM22 35h1v1h-1zM24 35h1v1h-1zM25 35h1v1h-1zM27 35h1v1h-1zM28 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM36 35h1v1h-1zM38 35h1v1h-1zM4 36h1v1h-1zM6 36h1v1h-1zM7 36h1v1h-1zM8 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM14 36h1v1h-1zM16 36h1v1h-1zM17 36h1v1h-1zM18 36h1v1h-1zM19 36h1v1h-1zM24 36h1v1h-1zM27 36h1v1h-1zM32 36h1v1h-1zM33 36h1v1h-1zM34 36h1v1h-1zM35 36h1v1h-1zM36 36h1v1h-1zM37 36h1v1h-1zM38 36h1v1h-1zM39 36h1v1h-1zM40 36h1v1h-1zM4 37h1v1h-1zM6 37h1v1h-1zM7 37h1v1h-1zM8 37h1v1h-1zM10 37h1v1h-1zM13 37h1v1h-1zM19 37h1v1h-1zM23 37h1v1h-1zM26 37h1v1h-1zM28 37h1v1h-1zM30 37h1v1h-1zM34 37h1v1h-1zM35 37h1v1h-1zM38 37h1v1h-1zM39 37h1v1h-1zM4 38h1v1h-1zM6 38h1v1h-1zM7 38h1v1h-1zM8 38h1v1h-1zM10 38h1v1h-1zM13 38h1v1h-1zM14 38h1v1h-1zM17 38h1v1h-1zM18 38h1v1h-1zM19 38h1v1h-1zM20 38h1v1h-1zM22 38h1v1h-1zM23 38h1v1h-1zM27 38h1v1h-1zM28 38h1v1h-1zM29 38h1v1h-1zM31 38h1v1h-1zM34 38h1v1h-1zM35 38h1v1h-1zM38 38h1v1h-1zM39 38h1v1h-1zM4 39h1v1h-1zM10 39h1v1h-1zM12 39h1v1h-1zM13 39h1v1h-1zM16 39h1v1h-1zM19 39h1v1h-1zM23 39h1v1h-1zM24 39h1v1h-1zM25 39h1v1h-1zM27 39h1v1h-1zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM36 39h1v1h-1zM37 39h1v1h-1zM38 39h1v1h-1zM39 39h1v1h-1zM4 40h1v1h-1zM5 40h1v1h-1zM6 40h1v1h-1zM7 40h1v1h-1zM8 40h1v1h-1zM9 40h1v1h-1zM10 40h1v1h-1zM13 40h1v1h-1zM14 40h1v1h-1zM15 40h1v1h-1zM16 40h1v1h-1zM19 40h1v1h-1zM21 40h1v1h-1zM24 40h1v1h-1zM25 40h1v1h-1zM26 40h1v1h-1zM31 40h1v1h-1zM36 40h1v1h-1zM38 40h1v1h-1zM39 40h1v1h-1zM40 40h1v1h-1z"/></svg>סרקו והצטרפו למשחק!</div></div>
+</main>
+
+<script>
+{
+const G=[
+['#ffcb45','🏃‍♂️','מרוץ המכבי','רוצו אל הניצחון','../maccabi-run/'],
+['#4fd8ff','⚔️','קרב האור','מעט מן האור דוחה הרבה מן החושך','../light-battle/'],
+['#ff5d7a','🏆','זירת האלופים','רק אלוף אחד נשאר בזירה','../champions/'],
+['#b58cff','🎁','תיבת החשמונאים','מה מסתתר בתיבה?','../maccabee-box/'],
+['#ff9a2e','🏀','אלוף ההטבעות','קפצו גבוה והטביעו','../slam-hanukkah/'],
+['#4dffa6','🚀','ליגת הבוסט','הפעילו טורבו ועלו בליגה','../boost-league/'],
+['#b8ff3d','🍉','פרוט נינג׳ה - חנוכה','חתכו את הפירות במהירות','https://local-to-public-292d29.netlify.app/']];
+const arrow='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1.5v9a.8.8 0 0 1-1.2.7L1.6 6.7a.8.8 0 0 1 0-1.4l7.2-4.5A.8.8 0 0 1 10 1.5z"/></svg>';
+document.getElementById('games').innerHTML=G.map((g,i)=>`<li><a class="game" style="--c:${g[0]};animation-delay:${.15+i*.1}s" target="_blank" rel="noopener" href="${g[4]}"><span class="ico"><span>${g[1]}</span></span><span class="txt"><b>${g[2]}</b><small>${g[3]}</small></span><span class="go"><span class="lbl">שחק</span>${arrow}</span></a></li>`).join('');
+
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll('.game').forEach(a=>{
+  a.addEventListener('pointermove',e=>{const r=a.getBoundingClientRect();a.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*8+'deg');a.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')});
+  a.addEventListener('pointerleave',()=>{a.style.setProperty('--rx','0deg');a.style.setProperty('--ry','0deg')});
+ });
+}
+
+/* menorah */
+let s='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff6c4"/><stop offset=".35" stop-color="#ffcf4a"/><stop offset=".7" stop-color="#d48a00"/><stop offset="1" stop-color="#8a4c00"/></linearGradient>'
++'<linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8a4c00"/><stop offset=".45" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#ffc43a"/><stop offset="1" stop-color="#7a4200"/></linearGradient>'
++'<radialGradient id="h"><stop stop-color="#ffe38a"/><stop offset=".4" stop-color="#ffb02e" stop-opacity=".6"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient>'
++'<linearGradient id="fo" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ff4d00"/><stop offset=".5" stop-color="#ff8a1a"/><stop offset="1" stop-color="#ffd24a"/></linearGradient>'
++'<linearGradient id="cw" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#c9d8ff"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#aebfff"/></linearGradient>'
++'<linearGradient id="cb" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#3d7cff"/><stop offset=".4" stop-color="#a9cbff"/><stop offset="1" stop-color="#2a5fd6"/></linearGradient>'
++'<radialGradient id="fl" cx=".5" cy=".5" r=".5"><stop stop-color="#ffcb45" stop-opacity=".45"/><stop offset="1" stop-color="#ffcb45" stop-opacity="0"/></radialGradient></defs>';
+s+='<ellipse cx="200" cy="236" rx="150" ry="12" fill="url(#fl)"/>';
+s+='<g fill="none" stroke-linecap="round">';
+[40,80,120,160].forEach(x=>{const d='M'+x+' 104 C'+x+' '+(104+(200-x)*.7)+' '+(x+40)+' 176 200 176 C'+(360-x)+' 176 '+(400-x)+' '+(104+(200-x)*.7)+' '+(400-x)+' 104';
+ s+='<path d="'+d+'" stroke="#5a3000" stroke-width="11" transform="translate(0 3)" opacity=".55"/><path d="'+d+'" stroke="url(#g)" stroke-width="9"/><path d="'+d+'" stroke="#fff6" stroke-width="2" transform="translate(0 -2.5)"/>'});
+s+='</g>';
+s+='<path fill="url(#gs)" d="M192 72h16v134h-16z"/><circle cx="200" cy="176" r="9" fill="url(#g)"/><circle cx="200" cy="140" r="6" fill="url(#g)"/>';
+s+='<path fill="url(#g)" d="M180 204h40l6 10h-52z"/><path fill="url(#gs)" d="M150 214h100l14 18H136z"/><path fill="#fff7" d="M152 215h96v2H152z"/>';
+const xs=[40,80,120,160,200,240,280,320,360],order=[1,2,3,4,0,5,6,7,8];
+xs.forEach((x,i)=>{const t=x==200?72:104,d=(.25+order[i]*.2).toFixed(2)+'s';
+ s+='<path fill="url(#g)" d="M'+(x-13)+' '+(t-7)+'h26l-3 9h-20z"/><rect x="'+(x-13)+'" y="'+(t-9)+'" width="26" height="3" rx="1.5" fill="#fff3b0"/>'
+ +'<rect x="'+(x-5.5)+'" y="'+(t-38)+'" width="11" height="30" rx="2.5" fill="url(#'+(i%2?'cw':'cb')+')"/><path d="M'+(x-5.5)+' '+(t-34)+'q5.5 4 11 0" stroke="#fff8" fill="none"/>'
+ +'<path d="M'+x+' '+(t-38)+'v-4" stroke="#2a1a10" stroke-width="1.6"/>'
+ +'<circle class="halo" style="--d:'+d+'" cx="'+x+'" cy="'+(t-54)+'" r="26" fill="url(#h)"/>'
+ +'<g class="flame" style="--d:'+d+'"><path fill="url(#fo)" d="M'+x+' '+(t-74)+'c14 18 11 33 0 33s-14-15 0-33z"/><path fill="#fff4a3" d="M'+x+' '+(t-58)+'c6.5 9 5.5 17 0 17s-6.5-8 0-17z"/><ellipse cx="'+x+'" cy="'+(t-44)+'" rx="2.4" ry="3.4" fill="#7fc8ff" opacity=".8"/></g>'});
+document.getElementById('menorah').innerHTML=s;
+
+/* sky */
+const c=document.getElementById('sky'),g=c.getContext('2d');let W,H,P=[],B=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2),nw=document.documentElement.clientWidth,nh=Math.max(innerHeight,screen.height||0);if(nw===W&&Math.abs(nh-H)<160)return;W=nw;H=nh;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)};
+size();addEventListener('resize',size);
+const icons=['✡','🍩','🕯️','✨','🪙'];
+for(let i=0;i<140;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.8+.3,v:Math.random()*.0006+.00008,p:Math.random()*6,z:Math.random(),i:i<16?icons[i%5]:null,e:i>=16&&i<46});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+addEventListener('pointerdown',e=>{if(still)return;for(let k=0;k<34;k++){const a=Math.random()*6.28,v=Math.random()*6+1.5;B.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,l:1,r:Math.random()*2+1.5})}});
+let sy=0;addEventListener('scroll',()=>{sy=scrollY},{passive:true});
+const draw=t=>{g.clearRect(0,0,W,H);
+ for(const p of P){if(!still){p.y-=p.v*(p.e?2.2:1);if(p.y<-.05){p.y=1.05;p.x=Math.random()}}
+  const x=p.x*W+Math.sin(t/900+p.p)*(p.e?14:6),y=((p.y*H-sy*p.z*.15)%H+H)%H;
+  if(p.i){g.globalAlpha=.3;g.font='20px sans-serif';g.fillText(p.i,x,y)}
+  else if(p.e){g.globalAlpha=.5+.5*Math.sin(t/300+p.p);const gr=g.createRadialGradient(x,y,0,x,y,p.r*4);gr.addColorStop(0,'#ffd35c');gr.addColorStop(1,'#ff7a1a00');g.fillStyle=gr;g.beginPath();g.arc(x,y,p.r*4,0,7);g.fill()}
+  else{g.globalAlpha=.3+.7*Math.abs(Math.sin(t/700+p.p));g.fillStyle='#fff2c4';g.beginPath();g.arc(x,y,p.r,0,7);g.fill()}}
+ B=B.filter(b=>{b.x+=b.vx;b.y+=b.vy;b.vy+=.14;b.vx*=.98;b.l-=.02;g.globalAlpha=Math.max(b.l,0);g.fillStyle=b.l>.6?'#fff7c0':b.l>.3?'#ffb52e':'#ff6a1a';g.beginPath();g.arc(b.x,b.y,b.r*b.l+.5,0,7);g.fill();return b.l>0});
+ g.globalAlpha=1;if(!still)requestAnimationFrame(draw)};
+requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
