@@ -28,7 +28,7 @@
 #insp{width:100%;height:20px;border-radius:20px;border:2px solid #d9a441;background:#180d21;overflow:hidden}#insp i{display:block;height:100%;width:0;background:linear-gradient(#ffd66b,#d8942a);transition:width .4s}
 #gw #insb{border-radius:14px;border:2px solid #d9a441;background:#361f4b;color:#ffe9b8;font:400 20px "Suez One",serif}
 @media (max-height:480px){#gw #insb{font-size:15px}}
-@media (pointer:coarse){#title.on{padding-top:calc(16px + env(safe-area-inset-top))!important}}
+
 @media (max-height:480px){#ins>div{width:min(700px,100%);grid-template-columns:auto 1fr;column-gap:22px;text-align:right;justify-items:start}#ins img{grid-row:1/3;width:92px}#ins ol,#ins button,#ins a,#insp{grid-column:1/3}#ins ol{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#ins li{padding:7px 9px;font-size:15px;line-height:1.25}#ins .go{min-height:54px}#ins h2{font-size:26px}#ins h2:has(+ol){grid-row:1/3;align-self:center}}`;
   document.head.append(css);
   const I = { share: '<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>', plus: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.500 12h7"/>'.replace("8.500", "8.5"), dots: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="4"/>', ok: '<path d="M5 13l5 5 9-11"/>', out: '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>'.replace(/500/g, "5") };

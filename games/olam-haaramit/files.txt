@@ -45,7 +45,7 @@ a06d6467b8 games/sling.html 91964
 e069ddf242 icon/192.png 54578
 34791b56b0 icon/512.png 276102
 594390bd3b icon/mask.png 223010
-9605818586 install.js 10134
+4ea94adc19 install.js 10039
 03a1069482 logo.webp 71702
 52ba3259cd mic.js 733
 31304a7516 net.js 4559
