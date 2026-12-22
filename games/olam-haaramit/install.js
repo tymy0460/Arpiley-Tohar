@@ -26,9 +26,8 @@
 #ins button{width:100%;min-height:52px;border-radius:14px;border:2px solid #d9a441;background:#361f4b;color:#ffe9b8;font:400 20px "Suez One",serif}#ins .go{display:grid;place-items:center;width:100%;text-decoration:none;border-radius:14px;border:2px solid;font-family:"Suez One",serif;min-height:66px;font-size:26px;background:linear-gradient(#d8942a,#a9651a);border-color:#ffe08a;color:#fff}
 #ins ol{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px;text-align:right}#ins li{display:flex;align-items:center;gap:12px;background:#2b193a;border:1px solid #59327b;border-radius:12px;padding:10px 13px}#ins li>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#fff6dc;color:#2a1638}#ins svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#ins small{display:block;color:#d9c08c;font-size:15px}
 #insp{width:100%;height:20px;border-radius:20px;border:2px solid #d9a441;background:#180d21;overflow:hidden}#insp i{display:block;height:100%;width:0;background:linear-gradient(#ffd66b,#d8942a);transition:width .4s}
-#gw{flex-wrap:wrap}#gw #insb{flex:1 0 100%;min-height:50px;border-radius:14px;border:2px solid #d9a441;background:#361f4b;color:#ffe9b8;font:400 20px "Suez One",serif}
-#title #gw #rc{position:static;display:flex;flex:1 0 100%;justify-content:center}
-@media (max-height:480px){#gw #insb,#title #gw #rc{flex:1 1 0;min-height:40px;font-size:15px}}
+#gw #insb{border-radius:14px;border:2px solid #d9a441;background:#361f4b;color:#ffe9b8;font:400 20px "Suez One",serif}
+@media (max-height:480px){#gw #insb{font-size:15px}}
 @media (pointer:coarse){#title.on{padding-top:calc(16px + env(safe-area-inset-top))!important}}
 @media (max-height:480px){#ins>div{width:min(700px,100%);grid-template-columns:auto 1fr;column-gap:22px;text-align:right;justify-items:start}#ins img{grid-row:1/3;width:92px}#ins ol,#ins button,#ins a,#insp{grid-column:1/3}#ins ol{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}#ins li{padding:7px 9px;font-size:15px;line-height:1.25}#ins .go{min-height:54px}#ins h2{font-size:26px}#ins h2:has(+ol){grid-row:1/3;align-self:center}}`;
   document.head.append(css);
@@ -78,8 +77,8 @@
   function shut() { box.remove(); box = null; clearTimeout(late); if (ios) document.cookie = "mk_go=; path=" + location.pathname + "; max-age=0"; if (seen().v !== "done") remember("later"); state = ""; }
   chip = document.createElement("button"); chip.id = "insb"; chip.textContent = "התקנה לטלפון"; chip.onclick = open; chip.dataset.f = ""; chip.type = "button";
   /* למטה, לכל הרוחב, מתחת לכפתורי המשחק. למעלה נשאר מקום רק לשם ולסמל */
-  const low = document.getElementById("gw"), far = document.getElementById("rc");
-  if (low) { low.append(chip); if (far) low.append(far); }
+  const low = document.getElementById("gw");
+  if (low) low.append(chip);
   const s = seen(), invite = /^#\d{6}$/.test(location.hash);
   if (!invite && s.v !== "done" && !(s.v === "later" && Date.now() - s.t < 3 * 864e5)) open();
 })();

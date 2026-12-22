@@ -533,6 +533,16 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
   }
 
   if (touch) $("rc").onclick = remote;
+  /* הכפתורים הנלווים יושבים למטה, מתחת ל"התחילו לשחק", כדי שלמעלה יישאר רק שם המשחק. לבד: כל הרוחב. שניים: חצי חצי */
+  const low = $("gw");
+  const lay = document.createElement("style");
+  lay.textContent = `#title #gw{flex-wrap:wrap;justify-content:center;width:100%;max-width:460px;gap:10px}
+#title #gw #go,#title #gw #mpb{flex:1 1 calc(50% - 5px);min-width:0}
+#title #gw #insb,#title #gw #rc,#title #gw #rco,#title #gw #lv{order:2;position:static;flex:1 1 calc(50% - 5px);min-width:0;min-height:48px;margin:0;justify-content:center;border-radius:14px}
+#title #gw #lv{font-size:14px}
+@media (max-height:480px){#title #gw #go,#title #gw #mpb{min-height:44px}#title #gw #insb,#title #gw #rc,#title #gw #rco,#title #gw #lv{min-height:36px}}`;
+  document.head.append(lay);
+  if (low && $("rc")) low.append($("rc"));
   if (phone) return;
   if (!SITE) { host(); return; }
   /* באתר מתחברים רק כשמבקשים שלט, כדי לא להחזיק חיבור פתוח לכל מי שמשחק לבד */
@@ -540,7 +550,7 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
   if (CODE.test(had)) { host(); return; }
   if (touch) return;
   const b = document.createElement("button"); b.id = "rco"; b.dataset.f = ""; b.type = "button"; b.textContent = "הטלפון כשלט";
-  b.style.cssText = "position:fixed;top:14px;left:14px;min-height:46px;padding:6px 18px;border-radius:12px;background:#251534;color:#ffe9b8;border:2px solid #d9a441;font:500 17px Heebo,Arial,sans-serif;cursor:pointer";
+  b.style.cssText = "min-height:48px;padding:6px 18px;border-radius:14px;background:#251534;color:#ffe9b8;border:2px solid #d9a441;font:500 17px Heebo,Arial,sans-serif;cursor:pointer";
   b.onclick = () => { b.remove(); $("go").focus(); host(); };
-  $("title").append(b);
+  (low || $("title")).append(b);
 })();
