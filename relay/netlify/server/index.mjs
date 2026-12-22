@@ -1,8 +1,9 @@
 import { createServer } from "node:http";
 import { onShutdown } from "@netlify/server";
 import { attach } from "./rooms.mjs";
+import { count } from "./count.mjs";
 
-const server = createServer((req, res) => { res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }); res.end("ok"); });
+const server = createServer((req, res) => count(req, res));
 const hub = attach(server);
 onShutdown(() => hub.restart());
 export default server;

@@ -26,7 +26,7 @@
   let btn = null, busy = false;
   const load = v => { try { if (sessionStorage.getItem("mk-up") === v) return false; sessionStorage.setItem("mk-up", v); } catch { return false; } location.reload(); return true; };
   async function look() {
-    if (busy || document.hidden) return; busy = true;
+    if (busy || document.hidden || window.__rc) return; /* טלפון שמשמש שלט לא נטען מחדש באמצע */ busy = true;
     try {
       const r = await fetch("v.txt?" + Date.now(), { cache: "no-store" }), v = r.ok ? (await r.text()).trim() : "";
       if (!/^[0-9a-f]{10}$/.test(v) || v === mine) return;

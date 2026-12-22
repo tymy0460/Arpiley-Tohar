@@ -22,17 +22,21 @@
   }
   function hang() { if (rooms.size) return; clearTimeout(again); clearInterval(beat); const s = ws; ws = null; ready = false; if (s) s.close(); }
   function make(name) {
-    const P = new Map(), subs = new Set(); let live = true, done, fail, pend = 0;
+    const P = new Map(), subs = new Set(), ears = new Set(); let live = true, done, fail, pend = 0;
     const opened = new Promise((a, b) => { done = a; fail = b; }), tell = () => { if (!pend) pend = queueMicrotask(() => { pend = 0; const peers = R.peers(); subs.forEach(f => f({ peers })); }) || 1; };
     const R = {
       name, mine: {},
       peers: () => [{ peer: id || "me", sameTab: true, kind: "viewer", presence: R.mine, updatedAt: Date.now() }, ...P.values()],
       async presence(o) { if (!live) return; R.mine = { ...R.mine, ...o }; put({ r: name, p: o }); },
       onPeers(f) { subs.add(f); queueMicrotask(() => subs.has(f) && f({ peers: R.peers() })); return () => subs.delete(f); },
-      async leave() { if (!live) return; live = false; put({ r: name, l: 1 }); if (rooms.get(name) === R) rooms.delete(name); subs.clear(); setTimeout(hang, 1500); },
+      /* הודעה מהירה שלא נשמרת, לשלט מהטלפון */
+      async emit(t, d) { if (live) put({ r: name, e: t, d }); },
+      on(t, f) { const o = { t, f }; ears.add(o); return () => ears.delete(o); },
+      async leave() { if (!live) return; live = false; put({ r: name, l: 1 }); if (rooms.get(name) === R) rooms.delete(name); subs.clear(); ears.clear(); setTimeout(hang, 1500); },
       set(k, p, whole) { const o = P.get(k); P.set(k, { peer: k, sameTab: false, kind: "viewer", updatedAt: Date.now(), presence: whole ? p : { ...(o ? o.presence : {}), ...p } }); },
       take(m) {
         if (m.no) { if (rooms.get(name) === R) rooms.delete(name); live = false; fail(new Error(m.no)); return; }
+        if (m.e) { for (const o of ears) if (o.t === m.e) o.f({ peer: m.u, data: m.d }); return; }
         if (m.s) {
           const old = [...P.keys()].filter(k => !m.s.some(q => q[0] === k));
           for (const [k, p] of m.s) R.set(k, p || {}, true);
@@ -52,7 +56,7 @@
       let t; try { return await Promise.race([r.opened, new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), 25000); })]); }
       catch (e) { r.leave(); throw e; } finally { clearTimeout(t); }
     },
-    get up() { return ready; }
+    get up() { return ready; }, get id() { return id; }
   };
   addEventListener("online", () => { if (!ws) dial(); });
   addEventListener("pagehide", () => { for (const r of rooms.values()) put({ r: r.name, l: 1 }); });

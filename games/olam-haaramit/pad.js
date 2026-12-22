@@ -10,7 +10,11 @@
   const num = v => (typeof v === "number" && isFinite(v) ? v : 0);
   const touch = matchMedia("(pointer:coarse)").matches;
   const phone = touch && Math.min(screen.width, screen.height) < 600;
-  const roomP = (async () => { try { return await window.claude.use("room"); } catch { return null; } })();
+  /* אותו קובץ בארטיפקט ובאתר. באתר אין חשבון Claude, ולכן מתחברים דרך net.js, והקוד ארוך יותר וקשה לניחוש */
+  const SITE = !!window.__site, LEN = SITE ? 6 : 4, CODE = new RegExp("^\\d{" + LEN + "}$");
+  const none = async () => {};
+  const siteLobby = SITE && window.__net ? { join: n => window.__net.join("rc-" + n.slice(4)), peers: () => [{ peer: window.__net.id || "me", sameTab: true, presence: {} }], onPeers: () => () => {}, on: () => () => {}, presence: none, emit: none, leave: none } : null;
+  const roomP = (async () => { try { return SITE ? siteLobby : await window.claude.use("room"); } catch { return null; } })();
 
   /* המקש 1: מסך מלא, וגם יציאה ממנו. נתפס לפני המשחק, שבו 1 בחר את הגיבור הראשון */
   function fullKey(e) {
@@ -46,17 +50,23 @@
   const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 
   /* חדר נפרד לכל קוד. אם הפלטפורמה לא מאפשרת חדרים נפרדים, נשארים בלובי והקוד עדיין מסנן */
-  const channel = async (lobby, code) => { try { return await lobby.join("pad-" + code); } catch { return lobby; } };
+  const nap = ms => new Promise(f => setTimeout(f, ms));
+  const channel = async (lobby, code) => {
+    for (let k = 0; k < 4; k++) {
+      try { return await lobby.join("pad-" + code); } catch (e) { if (e && e.code === "not_permitted") break; await nap(700 + k * 900); } /* תקלה רגעית: מנסים שוב, ולא נתקעים בחדר אחר מהטלפון */
+    }
+    return lobby;
+  };
 
   /* ───────────── צד המחשב ───────────── */
   async function host() {
     const lobby = await roomP;
     if (!lobby) return;
-    const fresh = () => String(1000 + Math.floor(Math.random() * 9000));
+    const fresh = () => String(10 ** (LEN - 1) + Math.floor(Math.random() * 9 * 10 ** (LEN - 1)));
     const keep = c => { try { sessionStorage.setItem("mk-pad-code", c); } catch { /* לא חיוני */ } return c; };
     let code = "";
     try { code = sessionStorage.getItem("mk-pad-code") || ""; } catch { /* לא חיוני */ }
-    if (!/^\d{4}$/.test(code)) code = keep(fresh());
+    if (!CODE.test(code)) code = keep(fresh());
     let room = await channel(lobby, code), off = null;
     const me = () => lobby.peers().find(p => p.sameTab)?.peer;
     const born = Date.now();
@@ -80,10 +90,10 @@
       say("לשחק עם הטלפון כשלט? פתחו בו את המשחק, לחצו למעלה על ״שליטה מרחוק במחשב״ והקלידו:");
       const b = document.createElement("b");
       b.textContent = code;
-      b.style.cssText = "display:block;direction:ltr;text-align:center;font:400 38px/1.15 'Suez One',serif;letter-spacing:.16em;color:#fff";
+      b.style.cssText = "display:block;direction:ltr;text-align:center;font:400 " + (SITE ? "clamp(20px,3.1vw,34px)" : "38px") + "/1.15 'Suez One',serif;letter-spacing:.16em;color:#fff";
       badge.append(b); place(true); /* במסך הפתיחה למעלה, כדי לא להסתיר את בחירת הגיבור */
     };
-    invite();
+    if (SITE && room === lobby) say("אין כרגע חיבור לשלט. מנסים שוב…"); else invite();
 
     const G = () => window.__G;
     const mode = () => {
@@ -181,7 +191,17 @@
     }
 
     /* מי מחזיק בשלט: הטלפון הראשון שהקליד את הקוד של המחשב הזה */
-    let dup = 0, offPad = null;
+    let dup = 0, offPad = null, mending = false;
+    /* החדר נסגר (המחשב ישן, הרשת נפלה): נכנסים אליו מחדש עם אותו קוד, כדי שהקוד שעל המסך תמיד יעבוד */
+    async function mend() {
+      if (mending) return; mending = true;
+      off?.(); offPad?.(); off = offPad = null; pad = cur = base = null; releaseAll();
+      for (let k = 0; ; k++) {
+        await nap(Math.min(1500 + k * 1500, 10000));
+        try { room = await lobby.join("pad-" + code); break; } catch (e) { if (e && /^(revoked|not_granted|not_permitted|capability_)/.test(e.code || "")) { say("החיבור לשלט נותק. רעננו את הדף."); return; } }
+      }
+      sent = ""; mending = false; if (atStart()) invite(); listen();
+    }
     /* המצב מגיע בשני נתיבים: הודעה מיידית (pad) ונוכחות (גיבוי). לוקחים תמיד את החדש ביותר לפי המונה h */
     function take(v) {
       if (cur && num(v.h) <= num(cur.h)) return;
@@ -205,7 +225,7 @@
         if (!p) { if (pad && !peers.some(q => q.peer === pad)) { pad = cur = base = null; releaseAll(); if (atStart()) invite(); else say("השלט התנתק.", 3000); } return; }
         if (p.peer !== pad) { releaseAll(); pad = p.peer; cur = base = null; lx = ly = 0; say("השלט מחובר. לשמיעת צלילים לחצו פעם אחת במחשב.", 4000); }
         take(p.presence.p);
-      }, () => { pad = cur = null; releaseAll(); say(""); });
+      }, () => { mend(); });
     }
     async function change() {
       off?.(); offPad?.(); off = offPad = null; const old = room;
@@ -215,7 +235,7 @@
       if (atStart() && !pad) invite();
       listen();
     }
-    listen();
+    if (SITE && room === lobby) mend(); else listen();
 
     function handleButtons(s, now, m) {
       BTN.forEach((b, i) => {
@@ -279,7 +299,7 @@
       const act = m === "play" && !$("act").hidden ? $("actt").textContent : m === "play" && $("crew")?.querySelector("button") ? "להצטרף לחבר" : "";
       const o = { host: 1, code, pad, t: born, m, act: String(act).slice(0, 60), hero: h ? String(h.n).slice(0, 30) : "", c: h ? h.c : "", game: m === "game" ? $("gt").textContent.slice(0, 40) : "" };
       const j = JSON.stringify(o);
-      if (j !== sent) { sent = j; room.presence({ g: o }).catch(() => { sent = ""; }); }
+      if (j !== sent) { sent = j; if (!mending) room.presence({ g: o }).catch(() => { setTimeout(() => { sent = ""; }, 1000); }); else sent = ""; }
     }, 150);
   }
 
@@ -293,6 +313,7 @@
 #pc button.go{background:#c98a2b;border-color:#ffe08a;color:#fff7df;font-size:23px;min-height:64px}
 #pc output{display:flex;direction:ltr;justify-content:center;gap:10px}
 #pc output i{width:58px;height:66px;border-radius:12px;border:2px solid #d9a441;background:#0004;font:400 40px/62px "Suez One",serif;text-align:center;color:#fff}
+#pc output.n6{gap:7px}#pc output.n6 i{width:min(48px,13vw);height:58px;font-size:34px;line-height:54px}
 #pk{display:grid;direction:ltr;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #pc #pk button{font-size:26px}#pc #pk .w{font-size:17px;background:none}
 @media (orientation:landscape){#pc.code{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;align-content:center;column-gap:28px;row-gap:12px}#pc.code #pk{grid-area:1/2/4/3}#pc #pk button{min-height:48px;font-size:23px}}
@@ -442,15 +463,26 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
   async function seek(code, ms) {
     const lobby = await roomP;
     if (!lobby) return null;
-    const room = await channel(lobby, code);
-    return new Promise(done => {
-      let off = () => {}, end = false;
-      const fin = ok => { if (end) return; end = true; clearTimeout(t); setTimeout(() => off(), 0); if (!ok && room !== lobby) room.leave().catch(() => {}); done(ok ? { lobby, room, code } : null); };
-      const t = setTimeout(() => fin(false), ms);
-      off = room.onPeers(({ peers }) => { if (peers.some(q => !q.sameTab && q.presence.g?.host === 1 && q.presence.g.code === code)) fin(true); }, () => fin(false));
+    const room = await channel(lobby, code), spots = room === lobby ? [lobby] : [room, lobby];
+    const spot = await new Promise(done => {
+      const offs = [], fin = r => { clearTimeout(t); setTimeout(() => offs.forEach(f => f()), 0); done(r); };
+      const t = setTimeout(() => fin(null), ms);
+      for (const r of spots) offs.push(r.onPeers(({ peers }) => { if (peers.some(q => !q.sameTab && q.presence.g?.host === 1 && q.presence.g.code === code)) fin(r); }, () => {}));
     });
+    if (spot !== room && room !== lobby) room.leave().catch(() => {});
+    return spot ? { lobby, room: spot, code } : null;
   }
-  const NOROOM = "השלט לא זמין בכניסה הזאת. צריך להיכנס לקישור עם חשבון Claude שהמשחק שותף איתו.";
+  /* הוקלד הקוד של "משחק עם חברים"? אם המשחק ההוא פתוח במחשב של אותו חשבון, ממשיכים לקוד השלט שלו */
+  async function viaGame(code) {
+    const lobby = await roomP; if (!lobby || SITE) return null;
+    let r; try { r = await lobby.join("mp-" + code); } catch { return null; }
+    let all = [];
+    for (let k = 0; k < 6; k++) { await nap(400); all = r.peers().filter(p => !p.sameTab && (p.presence.mp || p.presence.w)); if (all.some(p => p.presence.rc)) break; }
+    r.leave().catch(() => {});
+    const own = all.filter(p => p.isMe && /^\d{4}$/.test(p.presence.rc || ""));
+    return all.length ? { rc: own.length === 1 ? own[0].presence.rc : "" } : null;
+  }
+  const NOROOM = SITE ? "אין כרגע חיבור. בדקו את האינטרנט ונסו שוב." : "השלט לא זמין בכניסה הזאת. צריך להיכנס לקישור עם חשבון Claude שהמשחק שותף איתו.";
 
   /* "שליטה מרחוק במחשב": קודם החיבור האחרון, אם המחשב ההוא עדיין פתוח. אם לא, הקלדת קוד */
   async function remote() {
@@ -463,7 +495,7 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
     const shut = () => { c.remove(); window.__hold = false; };
     const join = f => { c.remove(); try { localStorage.setItem("mk-pad-last", f.code); } catch { /* לא חיוני */ } controller(f.lobby, f.room, f.code); };
     let old = ""; try { old = localStorage.getItem("mk-pad-last") || ""; } catch { /* לא חיוני */ }
-    if (!/^\d{4}$/.test(old)) return enterCode(c, shut, join, "");
+    if (!CODE.test(old)) return enterCode(c, shut, join, "");
     let left = false, found = null;
     c.innerHTML = `<h1>שליטה מרחוק במחשב</h1><p role="status">בודקים אם המחשב האחרון עדיין פתוח…</p><button class="go" id="pcl" hidden></button><button id="pcn">להקליד קוד אחר</button><button id="pcx">חזרה למשחק</button>`;
     const go = f => { left = true; if (f && f.room !== f.lobby) f.room.leave().catch(() => {}); };
@@ -478,28 +510,37 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
 
   function enterCode(c, shut, join, why) {
     c.className = "code";
-    c.innerHTML = `<h1>שליטה מרחוק במחשב</h1><p role="status"></p><output><i></i><i></i><i></i><i></i></output><div id="pk">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button>${n}</button>`).join("")}<button class="w" data-k="back">חזרה</button><button>0</button><button class="w" data-k="del">מחיקה</button></div>`;
+    c.innerHTML = `<h1>שליטה מרחוק במחשב</h1><p role="status"></p><output class="n${LEN}">${"<i></i>".repeat(LEN)}</output><div id="pk">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button>${n}</button>`).join("")}<button class="w" data-k="back">חזרה</button><button>0</button><button class="w" data-k="del">מחיקה</button></div>`;
     const p = c.querySelector("p"), box = c.querySelectorAll("output i"); let v = "", wait = false;
-    p.textContent = (why ? why + " " : "") + "הקלידו את ארבע הספרות שמופיעות על מסך המשחק במחשב.";
+    p.textContent = (why ? why + " " : "") + "הקלידו את " + (SITE ? "שש" : "ארבע") + " הספרות שמופיעות על מסך המשחק במחשב.";
     const show = () => box.forEach((b, i) => { b.textContent = v[i] || ""; });
     async function go() {
       wait = true; p.textContent = "מחפשים את המחשב…";
-      const f = await seek(v, 6000);
+      let f = await seek(v, 5000), g = null;
+      if (!f && c.isConnected && (g = await viaGame(v)) && g.rc) f = await seek(g.rc, 6000);
       if (!c.isConnected) { if (f && f.room !== f.lobby) f.room.leave().catch(() => {}); return; }
       if (f) return join(f);
-      p.textContent = (await roomP) ? "לא מצאנו מחשב עם הקוד " + v + ". בדקו את הקוד ונסו שוב." : NOROOM;
+      p.textContent = g ? "זה הקוד לחברים. הקוד לשלט כתוב במחשב, במסך הפתיחה וגם בתפריט Esc ליד ״קוד לשלט״." : (await roomP) ? "לא מצאנו מחשב עם הקוד " + v + ". ודאו שהמשחק פתוח במחשב, רעננו אותו ונסו שוב." : NOROOM;
       v = ""; wait = false; show();
     }
     $("pk").onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.k === "back") { shut(); return; }
       if (wait) return;
-      if (b.dataset.k === "del") v = v.slice(0, -1); else if (v.length < 4) v += b.textContent;
-      show(); if (v.length === 4) go();
+      if (b.dataset.k === "del") v = v.slice(0, -1); else if (v.length < LEN) v += b.textContent;
+      show(); if (v.length === LEN) go();
     };
   }
 
-  if (window.__site) { $("rc").remove(); return; } /* באתר אין חדר משותף */
   if (touch) $("rc").onclick = remote;
-  if (!phone) host();
+  if (phone) return;
+  if (!SITE) { host(); return; }
+  /* באתר מתחברים רק כשמבקשים שלט, כדי לא להחזיק חיבור פתוח לכל מי שמשחק לבד */
+  let had = ""; try { had = sessionStorage.getItem("mk-pad-code") || ""; } catch { /* לא חיוני */ }
+  if (CODE.test(had)) { host(); return; }
+  if (touch) return;
+  const b = document.createElement("button"); b.id = "rco"; b.dataset.f = ""; b.type = "button"; b.textContent = "הטלפון כשלט";
+  b.style.cssText = "position:fixed;top:14px;left:14px;min-height:46px;padding:6px 18px;border-radius:12px;background:#251534;color:#ffe9b8;border:2px solid #d9a441;font:500 17px Heebo,Arial,sans-serif;cursor:pointer";
+  b.onclick = () => { b.remove(); $("go").focus(); host(); };
+  $("title").append(b);
 })();

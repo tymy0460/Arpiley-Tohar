@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { WebSocketServer } from "ws";
 
-const ROOM = /^mp-\d{6}$/, SITES = new Set(["https://tymy0460.github.io"]);
+const ROOM = /^(mp|rc)-\d{6}$/ /* mp: עולם משותף, rc: שלט מהטלפון */, SITES = new Set(["https://tymy0460.github.io"]);
 const MAX_IN_ROOM = 9, MAX_ROOMS = 3, MAX_CONN = 180, MAX_PER_IP = 45, GRACE = 7000;
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
@@ -52,8 +52,9 @@ export function attach(server, { local = false } = {}) {
       }
       if (!me || me.ws !== ws) return;
       if (m.l) { mine.delete(m.r); return drop(m.r, id); }
+      if (m.e === "pad" && m.r.startsWith("rc-") && m.d && typeof m.d === "object") return cast(R, id, { r: m.r, u: id, e: "pad", d: m.d });
       if (m.p && typeof m.p === "object" && !Array.isArray(m.p)) {
-        const p = {}; for (const k of ["mp", "w", "v"]) if (k in m.p) p[k] = m.p[k];
+        const p = {}; for (const k of m.r.startsWith("rc-") ? ["g", "p"] : ["mp", "w", "v"]) if (k in m.p) p[k] = m.p[k];
         Object.assign(me.p, p); cast(R, id, { r: m.r, u: id, p });
       }
     });
