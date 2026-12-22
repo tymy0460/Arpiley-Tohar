@@ -1,6 +1,6 @@
 /* מוזיקת רקע: כמה מנגינות, החלפה והשתקה מתוך ההגדרות */
 (() => {
-  const N = ['העולם הפתוח א', 'העולם הפתוח ב', 'העולם הפתוח ג', 'מסע ודרך א', 'מסע ודרך ב'], KEY = 'mk-music';
+  const F = ['theme', 1, 2, 3, 4, 5], N = ['משחקודש', 'העולם הפתוח א', 'העולם הפתוח ב', 'העולם הפתוח ג', 'מסע ודרך א', 'מסע ודרך ב'], KEY = 'mk-music2';
   let s = { t: 0, on: true, v: 1 }; try { Object.assign(s, JSON.parse(localStorage.getItem(KEY))); } catch {}
   s.t = N[s.t] ? s.t : 0; s.v = [0, 1, 2].includes(s.v) ? s.v : 1;
   const VOL = [0.14, 0.3, 0.55], VN = ['חלשה', 'רגילה', 'חזקה'], a = new Audio(); a.loop = true; a.preload = 'none';
@@ -9,7 +9,7 @@
   const side = () => { const g = document.getElementById('game'); return !!(g && g.classList.contains('on')); };
   const want = () => started && s.on && sfx && !document.hidden && !side() && !document.body.classList.contains('title');
   const sync = () => {
-    const src = 'm/' + (s.t + 1) + '.mp3'; if (!a.src.endsWith(src) && want()) a.src = src;
+    const src = 'm/' + F[s.t] + '.mp3'; if (!a.src.endsWith(src) && want()) a.src = src;
     a.volume = VOL[s.v];
     if (want()) { if (a.paused) a.play().catch(() => {}); } else if (!a.paused) a.pause();
   };

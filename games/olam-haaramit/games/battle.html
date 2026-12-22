@@ -277,16 +277,16 @@ const AR=(()=>{
   const P=B.filter(x=>x.l===w.l&&!bad.has(x.a)&&x.h!==w.h),out=[],hs=[];
   for(const x of[...sh(P.filter(x=>x.g===w.g)),...sh(P.filter(x=>x.g!==w.g))]){if(hs.includes(x.h))continue;hs.push(x.h);out.push(x[f]);if(out.length===n)break}return out}
  const SRC='ביאור הרב שטיינזלץ, דרך ספריא';
- const exp=w=>`«${w.a}» = ${w.h}. ${w.e===w.a?'מופיע ב':'למשל: «'+w.e+'», '}${w.r}.`;
+ const exp=w=>`״${w.a}״ = ${w.h}. ${w.e===w.a?'מופיע ב':'למשל: ״'+w.e+'״, '}${w.r}.`;
  function q(w,n=2){const t=Math.random();
-  if(t<.3)return{q:`איך אומרים בארמית «${w.h}»?`,a:[w.a,...dis(w,n,'a')],e:exp(w),src:w.r,w};
-  if(t<.6&&w.e!==w.a)return{q:`בגמרא כתוב «${w.e}». מה פירוש «${w.a}»?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w};
-  return{q:`מה פירוש «${w.a}»?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w}}
+  if(t<.3)return{q:`איך אומרים בארמית ״${w.h}״?`,a:[w.a,...dis(w,n,'a')],e:exp(w),src:w.r,w};
+  if(t<.6&&w.e!==w.a)return{q:`בגמרא כתוב ״${w.e}״. מה פירוש ״${w.a}״?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w};
+  return{q:`מה פירוש ״${w.a}״?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w}}
  const NAMES=['מילים ראשונות','מילות הסוגיה','לשון הלומדים'];
  return{B,dis,q,exp,sh,SRC,NAMES,lv:l=>B.filter(x=>x.l===l)}})();
 
 /* [id, כותרת, הסבר, מקור] – h = רמה 3, לשאלות הקשות */
-const CARDS=AR.B.map((w,i)=>[(w.l===3?'h':'c')+i,w.a+' = '+w.h,(w.e===w.a?'':'למשל: «'+w.e+'»'),w.r]);
+const CARDS=AR.B.map((w,i)=>[(w.l===3?'h':'c')+i,w.a+' = '+w.h,(w.e===w.a?'':'למשל: ״'+w.e+'״'),w.r]);
 const CARD={};CARDS.forEach(c=>CARD[c[0]]={id:c[0],t:c[1],x:c[2],s:c[3]});
 /* [כרטיס, שאלה, תשובה נכונה, שגויה, שגויה, שגויה] */
 const QS=AR.B.map((w,i)=>{const q=AR.q(w,3);return[CARDS[i][0],q.q,...q.a]});
@@ -1046,7 +1046,7 @@ function useItem(f,it){const k=it.k;
  if(k==='sufg'){if(f.hp>=100)return false;f.hp=Math.min(100,f.hp+25)}else if(k==='latke'){if(f.hp>=100)return false;f.hp=Math.min(100,f.hp+15)}
  else if(k==='oil'){if(f.sh>=100)return false;f.sh=Math.min(100,f.sh+50)}else if(k==='cheese'){f.buff=15}else if(k==='stones'){f.mats=Math.min(500,f.mats+30)}
  else if(k==='w'){const e=f.inv.findIndex(x=>!x);if(e<0)return false;f.inv[e]={...it.w};if(f===G.me){f.cur=e+1}}
- if(f===G.me){SND.pick();const n=k==='w'?WEAP[it.w.t].n+' · '+RAR[it.w.r]:ITEMS[k].n+' '+ITEMS[k].d;num([it.x,it.y+1.4,it.z],n,'g');if(k==='cheese')toast('כוח גבורה!','תמרי = תמרים. «רב אכל תמרי», שבת כט ע״א')}
+ if(f===G.me){SND.pick();const n=k==='w'?WEAP[it.w.t].n+' · '+RAR[it.w.r]:ITEMS[k].n+' '+ITEMS[k].d;num([it.x,it.y+1.4,it.z],n,'g');if(k==='cheese')toast('כוח גבורה!','תמרי = תמרים. ״רב אכל תמרי״, שבת כט ע״א')}
  return true}
 function swapWeapon(f,it){const slot=f.cur?f.cur-1:(f.inv[0]?1:0);const old=f.inv[slot];f.inv[slot]={...it.w};f.cur=slot+1;items.splice(items.indexOf(it),1);if(old)spawnItem({k:'w',w:old},f.x,f.z);SND.pick()}
 const LETTERS=[['משנה','מגילה','+20 מגן'],['גמרא','מגילה','+35 מגן'],['ברייתא','מגילה','+20 בריאות'],['תוספתא','מגילה','ניסיון +40']];

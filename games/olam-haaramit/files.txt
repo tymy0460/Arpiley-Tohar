@@ -9,7 +9,7 @@ f1f7cfaef5 f/3.woff2 12036
 b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
-49ff2bd0d3 game.js 878026
+463fb9d9c5 game.js 878026
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -28,15 +28,15 @@ f79341aaf4 games/a/spark.png 1788
 9274bbcec8 games/a/three128.js 603445
 c48dfd0acb games/a/walking.mp3 59604
 add9912b15 games/a/waternormals.jpg 248813
-afc9f390ca games/battle.html 177923
+732da58411 games/battle.html 177923
 edec2d1f7f games/boost.html 79754
 0710832c7d games/box.html 609899
-476b3f5ec6 games/champions.html 71008
+64a1988733 games/champions.html 71008
 16c6a00c59 games/nehardea.html 139730
 fa46a569b6 games/ninja.html 50636
-18998b0f9f games/run.html 98136
+019ad0a9ca games/run.html 98136
 c339c24c4b games/slam.html 81131
-a06d6467b8 games/sling.html 91964
+e160cb5a82 games/sling.html 91964
 22db864679 games/sniper.html 16262
 48663860c3 games/space.html 74716
 18e44efb1d games/trail.html 42984
@@ -48,7 +48,7 @@ e069ddf242 icon/192.png 54578
 4ea94adc19 install.js 10039
 03a1069482 logo.webp 71702
 52ba3259cd mic.js 733
-9d1a44d6f2 music.js 2812
+0b73a60fd2 music.js 2858
 31304a7516 net.js 4559
 8876a69448 orbit.js 1863
 5a71d7a888 pad.js 42305

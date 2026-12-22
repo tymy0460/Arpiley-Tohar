@@ -193,15 +193,15 @@ const AR=(()=>{
   const P=B.filter(x=>x.l===w.l&&!bad.has(x.a)&&x.h!==w.h),out=[],hs=[];
   for(const x of[...sh(P.filter(x=>x.g===w.g)),...sh(P.filter(x=>x.g!==w.g))]){if(hs.includes(x.h))continue;hs.push(x.h);out.push(x[f]);if(out.length===n)break}return out}
  const SRC='ביאור הרב שטיינזלץ, דרך ספריא';
- const exp=w=>`«${w.a}» = ${w.h}. ${w.e===w.a?'מופיע ב':'למשל: «'+w.e+'», '}${w.r}.`;
+ const exp=w=>`״${w.a}״ = ${w.h}. ${w.e===w.a?'מופיע ב':'למשל: ״'+w.e+'״, '}${w.r}.`;
  function q(w,n=2){const t=Math.random();
-  if(t<.3)return{q:`איך אומרים בארמית «${w.h}»?`,a:[w.a,...dis(w,n,'a')],e:exp(w),src:w.r,w};
-  if(t<.6&&w.e!==w.a)return{q:`בגמרא כתוב «${w.e}». מה פירוש «${w.a}»?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w};
-  return{q:`מה פירוש «${w.a}»?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w}}
+  if(t<.3)return{q:`איך אומרים בארמית ״${w.h}״?`,a:[w.a,...dis(w,n,'a')],e:exp(w),src:w.r,w};
+  if(t<.6&&w.e!==w.a)return{q:`בגמרא כתוב ״${w.e}״. מה פירוש ״${w.a}״?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w};
+  return{q:`מה פירוש ״${w.a}״?`,a:[w.h,...dis(w,n)],e:exp(w),src:w.r,w}}
  const NAMES=['מילים ראשונות','מילות הסוגיה','לשון הלומדים'];
  return{B,dis,q,exp,sh,SRC,NAMES,lv:l=>B.filter(x=>x.l===l)}})();
 
-const HAL=[...AR.lv(3),...AR.lv(2)].map(w=>({s:w.r,q:w.e===w.a?`מה פירוש «${w.a}»?`:`בגמרא כתוב «${w.e}». מה פירוש «${w.a}»?`,a:w.h,w:AR.dis(w,3)}));
+const HAL=[...AR.lv(3),...AR.lv(2)].map(w=>({s:w.r,q:w.e===w.a?`מה פירוש ״${w.a}״?`:`בגמרא כתוב ״${w.e}״. מה פירוש ״${w.a}״?`,a:w.h,w:AR.dis(w,3)}));
 
 /* ================= עזרים ================= */
 const $=id=>document.getElementById(id);
@@ -432,7 +432,7 @@ function kill(e){
  }else{
   e.opt.out=true;G.wrongs.push(e.opt.text);G.combo=0;G.score=Math.max(0,G.score-40);G.wrong++;SFX.wrong();shake=8;
   FLO.push({x:e.x,y:e.y-70,s:'-40',col:'#ff3d6e',life:1.1,max:1.1,big:true});
-  toast('לא זה!',`«${e.opt.text}» אינה התשובה`,1300,'#ff7a9a');drawLegend();
+  toast('לא זה!',`״${e.opt.text}״ אינה התשובה`,1300,'#ff7a9a');drawLegend();
  }
  updHud()}
 function hurtPlayer(d){
