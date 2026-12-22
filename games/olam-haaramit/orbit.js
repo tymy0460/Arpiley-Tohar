@@ -15,3 +15,16 @@
   const end = e => { if (e.pointerId === id) { id = null; t.style.cursor = "grab"; } };
   t.addEventListener("pointerup", end); t.addEventListener("pointercancel", end);
 })();
+
+/* אצבע שנייה (כשהראשונה על הג׳ויסטיק) לא יוצרת "לחיצה" בטלפון. לכן מפעילים כאן את הכפתור בעצמנו */
+(() => {
+  "use strict";
+  let last = null, at = 0;
+  addEventListener("pointerdown", e => {
+    if (e.pointerType !== "touch" || e.isPrimary) return;
+    const b = e.target.closest?.("button"); if (!b || b.closest("#pad")) return; /* לשלט יש טיפול משלו */
+    e.preventDefault(); last = null; b.click(); last = b; at = Date.now();
+  }, true);
+  /* דפדפן שכן שולח לחיצה לאצבע שנייה לא יפעיל את הכפתור פעמיים */
+  addEventListener("click", e => { if (e.isTrusted && last && Date.now() - at < 700 && last.contains(e.target)) { e.stopImmediatePropagation(); last = null; } }, true);
+})();
