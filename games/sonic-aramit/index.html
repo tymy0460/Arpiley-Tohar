@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>מרוץ הארמית – ברק, טיל ושדו</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Rubik:wght@500;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: מרוץ מהיר וצבעוני על איים מצוירים, ולומדים ארמית בדרך
+   IDEA: שלושה גיבורים עם כוחות שונים (מהירות, תעופה, טיפוס) עוברים איים, אוספים טבעות
+         ומילים ארמיות, ובסוף מחכה הבוס – אגמן – ששואל ארמית
+   PICTURE: איים מצוירים בשמיים כחולים, עננים, מים, סלעים, דגלים וטבעות זהב
+   COLOUR and TYPE: כחול שמיים, זהב, אדום; Rubik לממשק, Frank Ruhl Libre למילים הארמיות
+   LAYOUT: מסך מלא, HUD למעלה, בחירת דמות בתחילה, כפתורי מגע למטה */
+:root{--sky1:#5fc8ff;--sky2:#d9f3ff;--gold:#ffc83d;--red:#ff4b5c;--ink:#14213d;--glass:rgba(10,20,40,.62)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sky1);font:16px/1.4 Rubik,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(20,60,120,.55),rgba(10,20,40,.85));z-index:10;padding:16px}
+.ov.hide{display:none}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px;max-width:min(680px,94vw);text-align:center;backdrop-filter:blur(6px)}
+h1{font:900 clamp(44px,9vw,84px)/1 "Frank Ruhl Libre",serif;margin:0 0 8px;color:var(--gold);text-shadow:0 4px 0 #7a3b00,0 0 30px rgba(255,200,61,.5)}
+h2{margin:0 0 10px;font:900 26px Rubik;color:var(--gold)}
+p{margin:8px 0;line-height:1.5}
+.aram{font:900 26px "Frank Ruhl Libre",serif;color:#ffe9a8}
+.btn{display:inline-block;min-height:50px;padding:10px 24px;margin:6px;border-radius:14px;font:900 19px Rubik;color:#2a1600;background:linear-gradient(180deg,#ffe066,#ffb21e);box-shadow:0 5px 0 #a8650a;border:0;cursor:pointer;transform:skewX(-6deg)}
+.btn:active{transform:skewX(-6deg) translateY(3px);box-shadow:0 2px 0 #a8650a}
+.btn.sec{background:linear-gradient(180deg,#3b4a78,#222b4d);color:#fff;box-shadow:0 5px 0 #11172e}
+.chars{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.char{width:190px;padding:12px;border-radius:16px;background:rgba(255,255,255,.12);border:3px solid transparent;cursor:pointer;color:#fff;font:inherit}
+.char.sel{border-color:var(--gold);background:rgba(255,200,61,.18)}
+.char canvas{width:110px;height:110px;display:block;margin:0 auto 6px}
+.char b{font:900 22px Rubik;display:block}
+.char small{display:block;opacity:.9;font-size:13px}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 14px;pointer-events:none;font:900 18px Rubik;text-shadow:0 2px 4px #000}
+#hud .box{background:var(--glass);border-radius:12px;padding:6px 12px;margin:2px}
+#word{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);max-width:min(560px,92vw);background:rgba(255,255,255,.92);color:var(--ink);border-radius:16px;padding:10px 16px;text-align:center;display:none;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#word .a{font:900 28px "Frank Ruhl Libre",serif}
+#word .m{font-weight:800}
+#word .t{font-size:13px;opacity:.8}
+#pad{position:fixed;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
+#pad .side{display:flex;gap:10px;pointer-events:auto}
+#pad button{width:76px;height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.7);background:rgba(20,30,60,.45);color:#fff;font:900 16px Rubik;touch-action:none}
+#pad button.on{background:rgba(255,200,61,.6)}
+#pad .jump{width:96px;height:96px}
+@media (hover:hover){#pad{display:none}}
+#quiz .opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+#quiz .opts button{font:800 18px Rubik;padding:12px;border-radius:12px;border:0;background:#fff;color:var(--ink);cursor:pointer}
+#quiz .opts button.ok{background:#5cff9a}
+#quiz .opts button.bad{background:#ff8a8a}
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="box" id="hScore">טבעות: 0</div>
+  <div class="box" id="hWords">מילים: 0/0</div>
+  <div class="box" id="hLvl">אי 1</div>
+</div>
+<div id="word"><div class="a" id="wA"></div><div class="m" id="wM"></div><div class="t" id="wT"></div></div>
+<div id="pad" class="hidden">
+  <div class="side"><button id="bL">◀</button><button id="bR">▶</button></div>
+  <div class="side"><button id="bAct">כוח</button><button id="bJ" class="jump">קפיצה</button></div>
+</div>
+
+<!-- מסך פתיחה -->
+<div class="ov" id="title">
+  <div class="card">
+    <h1>מרוץ הארמית</h1>
+    <p>שלושה גיבורים, איים מצוירים, וטבעות זהב. בדרך לומדים מילים ארמיות, ובסוף מחכה אגמן.</p>
+    <p class="aram">אזלא, ארעא, מלכא – בואו נלמד!</p>
+    <div>
+      <button class="btn" id="startBtn">התחלה</button>
+      <button class="btn sec" id="howBtn">איך משחקים?</button>
+    </div>
+  </div>
+</div>
+
+<!-- בחירת דמות -->
+<div class="ov hide" id="pick">
+  <div class="card">
+    <h2>בחרו דמות</h2>
+    <div class="chars" id="chars"></div>
+    <div>
+      <button class="btn" id="goBtn">יוצאים לדרך!</button>
+      <button class="btn sec" id="backBtn">חזרה</button>
+    </div>
+  </div>
+</div>
+
+<!-- איך משחקים -->
+<div class="ov hide" id="how">
+  <div class="card">
+    <h2>איך משחקים</h2>
+    <p>חצים או מגע: ימין ושמאל. רווח או קפיצה: לקפוץ. Shift או כוח: הכוח המיוחד של הדמות.</p>
+    <p><b>ברק</b> – הכי מהיר. Shift נותן לו דהירה.</p>
+    <p><b>טיל</b> – יכול לעוף קצת. לחצו קפיצה שוב באוויר.</p>
+    <p><b>שדו</b> – מטפס על קירות ושובר סלעים. ליד קיר לחצו כוח.</p>
+    <p>כל טבעת נותנת נקודה. מילה ארמית שמופיעה על המסך היא מתנה שכדאי ללמוד. לעבר הבוס כל אי מסתיים בשאלה ארמית.</p>
+    <button class="btn" id="howBack">חזרה</button>
+  </div>
+</div>
+
+<!-- חידה ארמית (בוס / סוף אי) -->
+<div class="ov hide" id="quiz">
+  <div class="card">
+    <h2 id="qT">שאלה</h2>
+    <p class="aram" id="qQ"></p>
+    <div class="opts" id="qO"></div>
+  </div>
+</div>
+
+<!-- סוף -->
+<div class="ov hide" id="end">
+  <div class="card">
+    <h2 id="endT">סיימתם!</h2>
+    <p id="endP"></p>
+    <button class="btn" id="againBtn">שחקו שוב</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('g'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+addEventListener('resize', resize); resize();
+
+/* ---------- דמויות (שמות מקוריים, בהשראת שלושה כוחות קלאסיים) ---------- */
+const HEROES = [
+  { id:'barak', name:'ברק',  power:'דהירה מהירה (Shift)', col:'#2f7bff', acc:'#ffffff', spd:1.55, jumps:1, glide:false, climb:false, smash:false },
+  { id:'til',   name:'טיל',  power:'תעופה קצרה (קפיצה באוויר)', col:'#ff9a1f', acc:'#ffffff', spd:1.15, jumps:3, glide:false, climb:false, smash:false },
+  { id:'shedu', name:'שדו',  power:'טיפוס על קירות ושבירת סלעים (כוח)', col:'#d93a3a', acc:'#ffe066', spd:1.0, jumps:1, glide:true, climb:true, smash:true },
+];
+// אנשי הצוות ואימי – דמויות תומכות שמופיעות באיים ומברכות על כל אי שנשלם
+const TEAM = [
+  { name:'אימי', col:'#ff7fb0', msg:'בהצלחה, אתם מדהימים!' },
+  { name:'הצוות', col:'#7fd1ff', msg:'כל הכבוד על הריצה!' },
+];
+
+/* ---------- ארמית: מילים מתורגמות לעברית ---------- */
+const WORDS = [
+  { a:'אזלא', m:'הולך', t:'מהשורש הולך, כמו אזל' },
+  { a:'ארעא', m:'ארץ', t:'ארעא = הארץ' },
+  { a:'מלכא', m:'מלך', t:'מלכא = המלך' },
+  { a:'ימא', m:'ים', t:'ימא = הים (ואפשר לדמיין גלים)' },
+  { a:'שמיא', m:'שמיים', t:'שמיא = השמיים' },
+  { a:'טורא', m:'הר', t:'טורא = ההר, דומה לתור' },
+  { a:'נהורא', m:'אור', t:'נהורא = האור, נהר של אור' },
+  { a:'כתבא', m:'ספר', t:'כתבא = הספר, מאותו שורש של כתב' },
+  { a:'בר', m:'בן', t:'בר = בן (כמו בר מצווה)' },
+  { a:'מיא', m:'מים', t:'מיא = המים' },
+];
+
+/* ---------- אירוח: איים ---------- */
+// כל אי: אורך, צבע רקע, מכשולים, טבעות, מילה, ואגמן בסוף (האי האחרון)
+const ISLANDS = [
+  { name:'אי הדגלים',   len:2600, sky:['#5fc8ff','#e5f9ff'], ground:'#6cc24a', water:'#2b8fd6' },
+  { name:'אי הסלעים',   len:3000, sky:['#ffb36b','#fff0d6'], ground:'#c9a06b', water:'#2b8fd6' },
+  { name:'אי העננים',   len:3200, sky:['#9ad8ff','#ffffff'], ground:'#8ad46b', water:'#4fb6f0' },
+  { name:'מצודת אגמן',  len:3400, sky:['#7b6cff','#ffd1f0'], ground:'#8c5b3a', water:'#3a4ba8', boss:true },
+];
+
+const state = { screen:'title', heroIx:0, islandIx:0, rings:0, words:0, learned:new Set(), camX:0 };
+
+/* ---------- שחקן ---------- */
+const P = { x:80, y:0, vx:0, vy:0, w:44, h:52, onG:false, jumpsLeft:1, facing:1, wallL:false, wallR:false, dead:false, invul:0, smashT:0, flashT:0 };
+let keys = { L:false, R:false, J:false, A:false, RUN:false };
+let level = { plats:[], rings:[], walls:[], blocks:[], wordsAt:[], boss:null, goalX:0, spawnX:80, team:[] };
+
+function buildIsland(ix){
+  const I = ISLANDS[ix];
+  const L = { plats:[], rings:[], walls:[], blocks:[], wordsAt:[], boss:null, goalX:I.len, team:[] };
+  // רצפה (מחולקת לכמה קטעים כדי שיהיו בורות מים)
+  let x = 0;
+  while (x < I.len) {
+    const seg = 320 + Math.random()*360;
+    L.plats.push({ x, y: H*0.72 + (Math.random()*40-20), w: Math.min(seg, I.len-x), h: 400 });
+    x += seg;
+    if (x < I.len - 400) x += 110 + Math.random()*60; // בור מים
+  }
+  // פלטפורמות צפות
+  for (let i=0;i<Math.floor(I.len/380);i++){
+    const px = 500 + i*380 + Math.random()*120;
+    L.plats.push({ x:px, y: H*0.45 - Math.random()*120, w:140+Math.random()*120, h:28, float:true });
+  }
+  // קירות וסלעים לשבירה (שדו)
+  for (let i=0;i<Math.floor(I.len/700);i++){
+    const bx = 700 + i*700;
+    L.walls.push({ x:bx, y: H*0.72-130, w:34, h:130 });
+    L.blocks.push({ x:bx+400, y: H*0.72-70, w:54, h:70, alive:true });
+  }
+  // טבעות
+  for (let i=0;i<I.len/60;i++){
+    if (Math.random()<0.65) L.rings.push({ x: 150 + i*60, y: H*0.55 - (Math.random()<0.4?80:0), got:false });
+  }
+  // מילה ארמית
+  const wIx = ix % WORDS.length;
+  for (let i=0;i<2;i++) L.wordsAt.push({ x: I.len*(0.3+0.35*i), y: H*0.45, w: WORDS[(wIx+i)%WORDS.length], got:false });
+  // אנשי צוות ואימי עומדים על האי
+  TEAM.forEach((t,i)=>L.team.push({ x: I.len*(0.2+0.25*i), y: H*0.72-60, t, seen:false }));
+  if (I.boss) L.boss = { x: I.len-400, y: H*0.72-120, hp:3, t:0, dir:-1 };
+  return L;
+}
+
+/* ---------- ציור ---------- */
+function drawSky(ix){
+  const I = ISLANDS[ix];
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, I.sky[0]); g.addColorStop(1, I.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // שמש ענן
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for (let i=0;i<6;i++){
+    const cx = ((i*340 - state.camX*0.2) % (W+400)+W+400)%(W+400)-200;
+    const cy = 60 + (i%3)*40;
+    ctx.beginPath(); ctx.arc(cx,cy,34,0,7); ctx.arc(cx+34,cy-12,28,0,7); ctx.arc(cx+62,cy,30,0,7); ctx.fill();
+  }
+}
+function rect(x,y,w,h,c){ ctx.fillStyle=c; ctx.fillRect(x,y,w,h); }
+
+function drawWorld(){
+  const I = ISLANDS[state.islandIx];
+  const cam = state.camX;
+  // מים בתחתית
+  rect(0, H*0.9, W, H*0.1, I.water);
+  for (const p of level.plats){
+    const sx = p.x - cam; if (sx > W+50 || sx+p.w < -50) continue;
+    ctx.fillStyle = p.float ? '#8fd46b' : I.ground;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, p.y, p.w, p.h, 14) : ctx.rect(sx,p.y,p.w,p.h); ctx.fill();
+    if (!p.float){ rect(sx, p.y, p.w, 10, '#5ca83a'); }
+  }
+  for (const w of level.walls){ const sx=w.x-cam; rect(sx,w.y,w.w,w.h,'#6b5238'); }
+  for (const b of level.blocks){ if(!b.alive) continue; const sx=b.x-cam; rect(sx,b.y,b.w,b.h,'#b04a2a'); }
+  for (const r of level.rings){ if(r.got) continue; const sx=r.x-cam;
+    ctx.beginPath(); ctx.strokeStyle='#ffd34d'; ctx.lineWidth=6; ctx.arc(sx, r.y, 12, 0, 7); ctx.stroke(); }
+  for (const wd of level.wordsAt){ if(wd.got) continue; const sx=wd.x-cam;
+    rect(sx-6, wd.y-6, 150, 40, 'rgba(255,255,255,.9)');
+    ctx.fillStyle='#14213d'; ctx.font='900 20px "Frank Ruhl Libre",serif'; ctx.fillText(wd.w.a, sx+2, wd.y+22); }
+  for (const t of level.team){ const sx=t.x-cam; drawPerson(sx, t.y, t.t.col, t.t.name); }
+  if (level.boss){ const b=level.boss; drawBoss(b.x-cam, b.y); }
+  // קו סיום
+  const gx = level.goalX - cam; rect(gx, 0, 6, H, 'rgba(255,255,255,.5)');
+}
+
+function drawPerson(x,y,col,label){
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x+20,y+18,18,0,7); ctx.fill();
+  rect(x+6,y+34,28,30,col);
+  ctx.fillStyle='#fff'; ctx.font='800 14px Rubik'; ctx.textAlign='center'; ctx.fillText(label, x+20, y-8); ctx.textAlign='start';
+}
+
+function drawBoss(x,y){
+  // אגמן – עננת מים עם כתר
+  ctx.fillStyle='#3a4ba8'; ctx.beginPath(); ctx.arc(x+60,y+50,58,0,7); ctx.fill();
+  ctx.fillStyle='#ffc83d'; ctx.fillRect(x+20,y-6,80,16);
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+40,y+40,9,0,7); ctx.arc(x+80,y+40,9,0,7); ctx.fill();
+  ctx.fillStyle='#14213d'; ctx.beginPath(); ctx.arc(x+42,y+42,4,0,7); ctx.arc(x+82,y+42,4,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='900 18px "Frank Ruhl Libre",serif'; ctx.textAlign='center'; ctx.fillText('אגמן', x+60, y-14); ctx.textAlign='start';
+}
+
+function drawHero(){
+  const h = HEROES[state.heroIx];
+  const x = P.x - state.camX, y = P.y;
+  if (P.invul > 0 && Math.floor(P.invul/4)%2===0) return;
+  // גוף
+  ctx.fillStyle = h.col; ctx.beginPath(); ctx.roundRect(x, y, P.w, P.h, 18); ctx.fill();
+  // עיניים
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(x+P.w*0.65+ P.facing*4, y+16, 8, 0, 7); ctx.fill();
+  ctx.fillStyle='#14213d'; ctx.beginPath(); ctx.arc(x+P.w*0.65+ P.facing*6, y+17, 4, 0, 7); ctx.fill();
+  // כוח (שדו מנצנץ כשהוא מטפס / שובר)
+  if (P.smashT > 0){ ctx.strokeStyle=h.acc; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(x+P.w/2, y+P.h/2, 40, 0, 7); ctx.stroke(); }
+  // שם
+  ctx.fillStyle='#fff'; ctx.font='900 14px Rubik'; ctx.textAlign='center'; ctx.fillText(h.name, x+P.w/2, y-8); ctx.textAlign='start';
+}
+
+/* ---------- פיזיקה ---------- */
+const G = 0.9, MAXFALL = 16;
+function rectHit(a,b){ return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y; }
+
+function update(){
+  if (state.screen !== 'play') return;
+  const h = HEROES[state.heroIx];
+  const accel = (keys.RUN ? 1.8 : 1) * h.spd;
+  // תנועה אופקית
+  if (keys.L) { P.vx -= 0.8*accel; P.facing = -1; }
+  else if (keys.R) { P.vx += 0.8*accel; P.facing = 1; }
+  else P.vx *= 0.82;
+  const maxV = 7.5*accel;
+  P.vx = Math.max(-maxV, Math.min(maxV, P.vx));
+
+  // קפיצה
+  if (keys.J && !P.jumpHeld){
+    if (P.onG){ P.vy = -15; P.jumpsLeft = h.jumps - 1; }
+    else if (P.jumpsLeft>0){ P.vy = -11; P.jumpsLeft--; }
+    P.jumpHeld = true;
+  }
+  if (!keys.J) P.jumpHeld = false;
+
+  // טיפוס על קיר (שדו)
+  P.wallL = P.wallR = false;
+  if (h.climb && !P.onG){
+    for (const w of level.walls){
+      const wx = w.x - state.camX;
+      if (P.x+P.w >= w.x-1 && P.x+P.w <= w.x+10 && P.y+P.h > w.y && P.y < w.y+w.h) { P.wallR = true; }
+      if (P.x <= w.x+w.w+1 && P.x >= w.x+w.w-10 && P.y+P.h > w.y && P.y < w.y+w.h) { P.wallL = true; }
+    }
+    if (P.wallR || P.wallL){
+      P.vy = Math.min(P.vy, 2.5);
+      if (keys.J && !P.jumpHeld){ P.vy = -12; P.vx = P.wallR? -9 : 9; }
+    }
+  }
+  if (h.glide && keys.J && !P.onG && P.vy > 0) P.vy = Math.min(P.vy, 2.2);
+
+  P.vy = Math.min(P.vy + G, MAXFALL);
+  P.x += P.vx;
+  // התנגשות אופקית בקירות
+  for (const w of level.walls){
+    if (rectHit({x:P.x,y:P.y,w:P.w,h:P.h}, w)){
+      P.x = P.vx > 0 ? w.x - P.w : w.x + w.w; P.vx = 0;
+    }
+  }
+  // פעולת כוח – שבירת סלעים
+  if (keys.A && h.smash && P.smashT <= 0){ P.smashT = 18; }
+  if (P.smashT > 0){
+    P.smashT--;
+    for (const b of level.blocks){
+      if (!b.alive) continue;
+      if (rectHit({x:P.x-20,y:P.y-20,w:P.w+40,h:P.h+40}, b)){ b.alive=false; addScore(10); flash('שבירה!'); }
+    }
+  }
+  P.y += P.vy;
+  P.onG = false;
+  for (const p of level.plats){
+    const pr = {x:P.x,y:P.y,w:P.w,h:P.h};
+    if (P.x+P.w > p.x && P.x < p.x+p.w){
+      const top = p.y;
+      if (P.vy >= 0 && P.y+P.h - P.vy <= top + 2 && P.y+P.h >= top){
+        P.y = top - P.h; P.vy = 0; P.onG = true; P.jumpsLeft = h.jumps;
+      }
+    }
+  }
+  // נפילה למים
+  if (P.y > H*1.05){ respawn(); }
+  // גבולות
+  if (P.x < 0) { P.x = 0; P.vx = 0; }
+  if (P.invul>0) P.invul--;
+
+  // איסוף טבעות
+  for (const r of level.rings){
+    if (r.got) continue;
+    if (Math.hypot(P.x+P.w/2 - r.x, P.y+P.h/2 - r.y) < 34){ r.got=true; state.rings++; addScore(1); }
+  }
+  // מילים
+  for (const wd of level.wordsAt){
+    if (!wd.got && Math.abs(P.x - wd.x) < 90){
+      wd.got = true; state.words++; learnWord(wd.w);
+    }
+  }
+  // צוות ואימי – ברכה כשמגיעים אליהם
+  for (const t of level.team){
+    if (!t.seen && Math.abs(P.x - t.x) < 120){ t.seen=true; flash(t.t.name+': '+t.t.msg); }
+  }
+  // בוס
+  if (level.boss && !level.boss.dead){
+    const b = level.boss;
+    b.t++;
+    b.x += Math.sin(b.t*0.02)*1.2;
+    if (rectHit({x:P.x,y:P.y,w:P.w,h:P.h},{x:b.x,y:b.y,w:120,h:120})){
+      if (P.vy > 2 && P.y+P.h < b.y+40){ P.vy = -10; b.hp--; flash('פגעתם באגמן!'); if (b.hp<=0){ b.dead=true; bossQuiz(); } }
+      else hurt();
+    }
+  }
+  // סיום אי
+  if (P.x >= level.goalX){ nextIsland(); }
+  // מצלמה
+  const target = P.x - W*0.35;
+  state.camX += (Math.max(0,target) - state.camX)*0.12;
+}
+
+function hurt(){
+  if (P.invul>0) return;
+  P.invul = 90; state.rings = Math.max(0, state.rings-5); P.vy = -8;
+  flash('נפגעתם! אספו טבעות');
+}
+function respawn(){ P.x = Math.max(80, P.x-200); P.y = 0; P.vy=0; P.vx=0; flash('נפלתם למים, חוזרים לאי'); }
+
+/* ---------- ארמית ---------- */
+let wordTimer = 0;
+function learnWord(w){
+  state.learned.add(w.a);
+  $('wA').textContent = w.a;
+  $('wM').textContent = 'פירוש: ' + w.m;
+  $('wT').textContent = w.t;
+  $('word').style.display = 'block';
+  clearTimeout(wordTimer);
+  wordTimer = setTimeout(()=>$('word').style.display='none', 4200);
+  addScore(5);
+}
+let flashTimer = 0; let flashText = '';
+function flash(t){ flashText = t; flashTimer = 120; }
+function addScore(n){ state.score = (state.score||0)+n; }
+
+function bossQuiz(){
+  const pool = WORDS.filter(w=>state.learned.has(w.a));
+  const pickFrom = pool.length>=2 ? pool : WORDS;
+  const correct = pickFrom[Math.floor(Math.random()*pickFrom.length)];
+  let others = WORDS.filter(w=>w!==correct).sort(()=>Math.random()-0.5).slice(0,2);
+  const opts = [correct, ...others].sort(()=>Math.random()-0.5);
+  state.screen = 'quiz';
+  $('qT').textContent = 'אגמן שואל: מה פירוש המילה?';
+  $('qQ').textContent = correct.a;
+  const box = $('qO'); box.innerHTML = '';
+  opts.forEach(o=>{
+    const b = document.createElement('button'); b.textContent = o.m;
+    b.onclick = () => {
+      if (o===correct){ b.classList.add('ok'); addScore(50); setTimeout(()=>{ $('quiz').classList.add('hide'); winGame(); }, 700); }
+      else { b.classList.add('bad'); }
+    };
+    box.appendChild(b);
+  });
+  $('quiz').classList.remove('hide');
+}
+
+function winGame(){
+  state.screen='end';
+  $('endT').textContent='ניצחתם את אגמן!';
+  $('endP').innerHTML = `ניקוד: ${state.score||0} · טבעות: ${state.rings} · מילים שנלמדו: ${state.learned.size}<br><span class="aram">${[...state.learned].join(' · ')}</span>`;
+  $('end').classList.remove('hide');
+  $('pad').classList.add('hidden'); $('hud').classList.add('hidden');
+}
+
+/* ---------- מעברי איים ---------- */
+function startIsland(ix){
+  state.islandIx = ix;
+  level = buildIsland(ix);
+  P.x = 80; P.y = H*0.72 - P.h - 20; P.vx=0; P.vy=0; P.invul=0;
+  state.camX = 0;
+  $('hLvl').textContent = ISLANDS[ix].name;
+  flash('מתחילים: '+ISLANDS[ix].name);
+}
+function nextIsland(){
+  if (ISLANDS[state.islandIx].boss) return;
+  state.islandIx++;
+  if (state.islandIx >= ISLANDS.length) return;
+  startIsland(state.islandIx);
+}
+
+/* ---------- מסכים ---------- */
+function show(id){ ['title','pick','how','quiz','end'].forEach(x=>$(x).classList.toggle('hide', x!==id)); }
+function beginPlay(){
+  state.screen='play';
+  state.rings=0; state.words=0; state.score=0; state.learned=new Set();
+  show('');
+  $('hud').classList.remove('hidden'); $('pad').classList.remove('hidden');
+  startIsland(0);
+}
+
+const charsBox = $('chars');
+HEROES.forEach((h,i)=>{
+  const b = document.createElement('button');
+  b.className = 'char' + (i===0?' sel':'');
+  b.innerHTML = `<canvas width="220" height="220"></canvas><b>${h.name}</b><small>${h.power}</small>`;
+  b.onclick = () => { state.heroIx=i; [...charsBox.children].forEach((c,j)=>c.classList.toggle('sel', j===i)); };
+  charsBox.appendChild(b);
+});
+[...charsBox.querySelectorAll('canvas')].forEach((c,i)=>{
+  const x = c.getContext('2d'); const h=HEROES[i];
+  x.fillStyle=h.col; x.beginPath(); x.roundRect(40,40,140,160,40); x.fill();
+  x.fillStyle='#fff'; x.beginPath(); x.arc(130,90,20,0,7); x.fill();
+  x.fillStyle='#14213d'; x.beginPath(); x.arc(134,92,9,0,7); x.fill();
+});
+
+$('startBtn').onclick = ()=> show('pick');
+$('howBtn').onclick = ()=> show('how');
+$('howBack').onclick = ()=> show('title');
+$('backBtn').onclick = ()=> show('title');
+$('goBtn').onclick = beginPlay;
+$('againBtn').onclick = ()=> { show('pick'); };
+
+/* ---------- מקלדת ומגע ---------- */
+const keymap = { ArrowLeft:'L', ArrowRight:'R', ArrowUp:'J', ' ':'J', KeyZ:'J', Shift:'RUN', KeyX:'A', KeyA:'A', KeyD:'R' };
+addEventListener('keydown', e=>{ const k=keymap[e.code]||keymap[e.key]; if(!k) return; e.preventDefault(); keys[k]=true; });
+addEventListener('keyup',   e=>{ const k=keymap[e.code]||keymap[e.key]; if(!k) return; keys[k]=false; });
+function bindHold(id,key){ const el=$(id); const on=()=>{keys[key]=true; el.classList.add('on');}; const off=()=>{keys[key]=false; el.classList.remove('on');};
+  el.addEventListener('pointerdown',e=>{e.preventDefault(); on();}); el.addEventListener('pointerup',off); el.addEventListener('pointerleave',off); el.addEventListener('pointercancel',off); }
+bindHold('bL','L'); bindHold('bR','R'); bindHold('bJ','J'); bindHold('bAct','A');
+
+/* ---------- לולאה ---------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if (state.screen==='play' || state.screen==='quiz' || state.screen==='end'){
+    drawSky(state.islandIx);
+    drawWorld();
+    drawHero();
+    // הודעה צפה
+    if (flashTimer>0){
+      flashTimer--;
+      ctx.fillStyle='rgba(20,33,61,.75)'; const tw = Math.min(W-40, 420);
+      ctx.beginPath(); ctx.roundRect(W/2-tw/2, 70, tw, 44, 14); ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='900 18px Rubik'; ctx.textAlign='center'; ctx.fillText(flashText, W/2, 99); ctx.textAlign='start';
+    }
+    $('hScore').textContent = 'טבעות: ' + state.rings;
+    $('hWords').textContent = 'מילים: ' + state.learned.size + '/' + WORDS.length;
+  } else {
+    // רקע תפריט
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#5fc8ff'); g.addColorStop(1,'#e5f9ff'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  }
+  requestAnimationFrame(loop);
+}
+function loop(){ update(); draw(); }
+loop();
+})();
+</script>
+</body>
+</html>
