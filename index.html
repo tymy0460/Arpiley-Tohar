@@ -85,7 +85,7 @@ img{display:block}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.88)}}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,44,100,.3),rgba(16,44,100,0) 32%,rgba(16,44,100,0) 72%,rgba(20,34,61,.16))}
 .mist{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(70% 60% at 50% 55%,#fff 0%,rgba(255,255,255,.92) 45%,rgba(238,243,250,.96) 100%)}
-.hcopy{position:absolute;inset-inline:0;top:max(118px,17vh);text-align:center;color:#fff;padding:0 var(--pad)}
+.hcopy{position:absolute;inset-inline:0;top:max(104px,13vh);text-align:center;color:#fff;padding:0 var(--pad)}
 .by{font-size:18px;font-weight:500;letter-spacing:.02em}
 .hcopy h1{font-family:var(--disp);font-weight:400;font-size:min(clamp(78px,14.6vw,226px),21vh);line-height:.92;margin-top:16px;text-shadow:0 6px 44px rgba(20,50,110,.3)}
 .hcopy h1 span{display:inline-block}
@@ -107,7 +107,7 @@ img{display:block}
 .bar span{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
 .bar .new{font-size:12px;font-weight:700;color:var(--ink);background:var(--gold);padding:3px 9px;border-radius:99px}
 
-@media (min-width:861px) and (max-height:820px){.hcopy{top:max(100px,14vh)}.verse small{display:inline;margin-inline-start:12px}.cta{margin-top:26px}}
+@media (min-width:861px) and (max-height:820px){.hcopy{top:max(96px,11vh)}.verse small{display:inline;margin-inline-start:12px}.cta{margin-top:26px}}
 /* ---------- the newsletter reader ---------- */
 html.rdo,html.rdo body{overflow:hidden}
 .chips a{font-size:14px;font-weight:600;padding:6px 12px;border-radius:99px;background:rgba(44,99,168,.09);color:var(--deep);transition:background .25s,color .25s}
@@ -455,7 +455,9 @@ a.row:hover{background:#fff}
 .astage>img{position:absolute;left:0;top:0;width:100%;height:100%}
 .astage .dove{position:absolute}
 .about .shade{background:radial-gradient(46% 42% at 50% 50%,rgba(22,48,104,.34),rgba(22,48,104,0) 100%),linear-gradient(180deg,rgba(238,243,250,1) 0%,rgba(238,243,250,0) 22%,rgba(16,44,100,0) 60%,rgba(16,30,64,.35) 100%)}
-.acopy{position:absolute;inset-inline:0;top:28vh;text-align:center;padding:0 var(--pad)}
+.me{display:block;width:clamp(84px,9vw,118px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;margin:0 auto 18px;border:4px solid #fff;box-shadow:0 10px 34px rgba(14,34,82,.4)}
+.hme{width:clamp(72px,7.5vw,104px);margin-bottom:12px}
+.acopy{position:absolute;inset-inline:0;top:max(76px,calc(28vh - 80px));text-align:center;padding:0 var(--pad)}
 .acopy q{quotes:none;display:block;font-family:var(--heb);font-weight:500;font-size:clamp(22px,2.2vw,32px);text-shadow:0 2px 24px rgba(20,50,110,.3)}
 .acopy q small{display:block;font-family:var(--sans);font-size:15px;font-weight:600;margin-top:8px;opacity:.9}
 .acopy h2{font-family:var(--disp);font-weight:400;font-size:clamp(64px,9vw,140px);line-height:.95;margin-top:26px;text-shadow:0 6px 44px rgba(20,50,110,.3)}
@@ -515,7 +517,7 @@ a.row:hover{background:#fff}
   .nav{height:56px;top:12px}
   .brand{font-size:22px}
   .hero{height:190vh}
-  .hcopy{top:max(108px,15vh)}
+  .hcopy{top:max(96px,12vh)}
   .by{font-size:16px}
   .cta .b{padding:14px 22px;font-size:16px}
   .bar{grid-template-columns:repeat(2,1fr);bottom:20px}
@@ -590,6 +592,7 @@ a.row:hover{background:#fff}
     <div class="stage" id="stage" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="hcopy" id="hcopy">
+      <img class="me hme" src="img/tohar.webp" alt="טוהר מור יוסף" width="160" height="160" fetchpriority="high">
       <p class="by">היצירות התורניות של טוהר מור יוסף</p>
       <h1 id="h1">ערפילי טוהר</h1>
       <p class="verse">״מי שיש לו נשמה של יוצר מוכרח להיות יוצר רעיונות ומחשבות, אי אפשר לו להיסגר בתלמודו השטחי לבד, כי שלהבת הנשמה עולה היא מאליה ואי אפשר לעצור אותה ממהלכה״<small>אורות הקודש ג׳</small></p>
@@ -638,6 +641,7 @@ a.row:hover{background:#fff}
     <div class="astage" id="astage" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="acopy">
+      <img class="me" src="img/tohar.webp" alt="טוהר מור יוסף" width="160" height="160">
       <q>״כִּי עִמְּךָ מְקוֹר חַיִּים, בְּאוֹרְךָ נִרְאֶה אוֹר״<small>תהלים לו, י</small></q>
       <h2 id="aboutH">ערפילי טוהר</h2>
       <p>כאן נאספות היצירות התורניות: עלון השבת, משחקודש, מוזיקודש, דברי תורה וסרטונים, אתרי לימוד בתלת־ממד ודפי מקורות. כל יצירה חדשה מצטרפת לכאן מיד.</p>
