@@ -3,15 +3,24 @@
 (() => {
   "use strict";
   const KEY = "mishakodesh-aramit-big-7", m = /^#s=([\w-]{8,60000})$/.exec(location.hash);
+  const ok = (v, d) => typeof v === "number" ? isFinite(v) : typeof v === "boolean" || v === null ? true : typeof v === "string" ? /^[\w\u0590-\u05FF .,'"׳״-]{0,60}$/.test(v) : !!v && typeof v === "object" && d < 4 && Object.entries(v).every(([k, x]) => k !== "__proto__" && ok(k, 0) && ok(x, d + 1));
+  const raw = q => atob(q.replace(/-/g, "+").replace(/_/g, "/"));
+  const put = text => {
+    const o = JSON.parse(text), old = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!o || Array.isArray(o) || !ok(o, 0) || !Array.isArray(o.done) || (old && (old.seen || old.pts > 0))) return false;
+    localStorage.setItem(KEY, JSON.stringify(o)); return true;
+  };
   if (m) {
-    const ok = (v, d) => typeof v === "number" ? isFinite(v) : typeof v === "boolean" || v === null ? true : typeof v === "string" ? /^[\w\u0590-\u05FF .,'"׳״-]{0,60}$/.test(v) : !!v && typeof v === "object" && d < 4 && Object.entries(v).every(([k, x]) => k !== "__proto__" && ok(k, 0) && ok(x, d + 1));
-    try {
-      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
-      const old = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (o && !Array.isArray(o) && ok(o, 0) && Array.isArray(o.done) && !(old && (old.seen || old.pts > 0))) localStorage.setItem(KEY, JSON.stringify(o));
-    } catch { /* קישור פגום: מתחילים כרגיל */ }
+    try { put(decodeURIComponent(escape(raw(m[1])))); } catch { /* קישור פגום: מתחילים כרגיל */ }
     try { history.replaceState(null, "", location.pathname + location.search); } catch { /* לא חיוני */ }
   }
+  /* באייפון למשחק המותקן יש זיכרון נפרד. install.js השאיר לו את ההתקדמות בעוגייה, והיא נמחקת כאן */
+  const ck = navigator.standalone === true && /(?:^|; )mk_go=([\w-]+)/.exec(document.cookie);
+  if (ck) (async () => {
+    document.cookie = "mk_go=; path=" + location.pathname + "; max-age=0";
+    const b = Uint8Array.from(raw(ck[1]), c => c.charCodeAt(0));
+    if (put(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text())) location.reload();
+  })().catch(() => {});
 
   const mine = window.__v; if (!mine) return;
   let btn = null, busy = false;

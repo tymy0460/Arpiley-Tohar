@@ -7,7 +7,7 @@ p = d / "index.html"
 html = re.sub(r'\?v=[0-9a-f]{10}', '', re.sub(r'__v="[0-9a-f]*"', '__v=""', p.read_text()))
 h = hashlib.sha256(html.encode()); files = []
 for f in sorted(x for x in d.rglob("*") if x.is_file() and x.name not in ("index.html", "v.txt", "files.txt")):
-    b = f.read_bytes(); n = f.relative_to(d).as_posix(); h.update(n.encode()); h.update(b); files.append(f"{hashlib.sha256(b).hexdigest()[:10]} {n}")
+    b = f.read_bytes(); n = f.relative_to(d).as_posix(); h.update(n.encode()); h.update(b); files.append(f"{hashlib.sha256(b).hexdigest()[:10]} {n} {len(b)}")
 v = h.hexdigest()[:10]
 html = html.replace('__v=""', f'__v="{v}"')
 html = re.sub(r'(<script src="[\w]+\.js)"', rf'\1?v={v}"', html)

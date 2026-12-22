@@ -30,14 +30,17 @@ async function fill() {
   const base = self.registration.scope, r = await fetch(base + "files.txt?" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
   const box = await caches.open(BOX), page = await fetch(base, { cache: "no-cache" }); if (page.status === 200) await box.put(base, page);
   const todo = (await r.text()).trim().split("\n").map(l => l.split(" "));
+  const all = todo.reduce((n, x) => n + (+x[2] || 0), 0) || 1; let got = 0;
+  const say = async () => { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage({ fill: got / all }); };
   const one = async () => {
     for (let x; (x = todo.shift());) {
-      const [mark, name] = x, at = base + name, old = await box.match(at); if (old && old.headers.get("x-h") === mark) continue;
+      const [mark, name] = x, at = base + name, old = await box.match(at); if (old && old.headers.get("x-h") === mark) { got += +x[2] || 0; continue; }
       const q = await fetch(at, { cache: "no-cache" }).catch(() => null); if (!q || q.status !== 200) continue;
       const h = new Headers(q.headers); h.set("x-h", mark);
       await box.put(at, new Response(await q.blob(), { status: 200, headers: h }));
+      got += +x[2] || 0; say();
     }
   };
-  await Promise.all([one(), one(), one()]);
+  await Promise.all([one(), one(), one()]); say();
 }
 self.addEventListener("message", e => { if (e.data === "fill") e.waitUntil(busy || (busy = fill().catch(() => {}).finally(() => { busy = null; }))); });
