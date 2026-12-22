@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tymy0460.github.io/Arpiley-Tohar/sitemap.xml
