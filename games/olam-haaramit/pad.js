@@ -70,17 +70,18 @@
     document.body.append(dot);
     const badge = document.createElement("div");
     badge.setAttribute("role", "status");
-    badge.style.cssText = "position:fixed;z-index:50;left:14px;bottom:14px;padding:9px 16px;border-radius:12px;background:#251534;color:#ffe9b8;border:2px solid #d9a441;font:500 15px/1.35 Heebo,Arial,sans-serif;pointer-events:none;max-width:300px";
+    badge.id = "rcb"; badge.style.cssText = "position:fixed;z-index:50;left:14px;bottom:14px;padding:9px 16px;border-radius:12px;background:#251534;color:#ffe9b8;border:2px solid #d9a441;font:500 15px/1.35 Heebo,Arial,sans-serif;pointer-events:none;max-width:min(270px,23vw)";
     document.body.append(badge);
     if (touch) badge.style.display = "none"; /* במסך מגע הקוד מופיע רק בתפריט */
     let badgeT = 0;
-    const say = (t, ms) => { clearTimeout(badgeT); badge.textContent = t; badge.hidden = !t; if (ms) badgeT = setTimeout(() => { badge.hidden = true; }, ms); };
+    const place = up => { badge.style.top = up ? "68px" : "auto"; badge.style.bottom = up ? "auto" : "14px"; };
+    const say = (t, ms) => { clearTimeout(badgeT); place(false); badge.textContent = t; badge.hidden = !t; if (ms) badgeT = setTimeout(() => { badge.hidden = true; }, ms); };
     const invite = () => {
       say("לשחק עם הטלפון כשלט? פתחו בו את המשחק, לחצו למעלה על ״שליטה מרחוק במחשב״ והקלידו:");
       const b = document.createElement("b");
       b.textContent = code;
       b.style.cssText = "display:block;direction:ltr;text-align:center;font:400 38px/1.15 'Suez One',serif;letter-spacing:.16em;color:#fff";
-      badge.append(b);
+      badge.append(b); place(true); /* במסך הפתיחה למעלה, כדי לא להסתיר את בחירת הגיבור */
     };
     invite();
 
@@ -311,7 +312,7 @@
 #gp .pb{padding:0;border:2px solid #ffffff73;background:#ffffff14;color:#fff;font-family:"Suez One",serif;touch-action:none;direction:rtl}
 #gp .f{width:calc(128*var(--u));height:calc(128*var(--u));margin:calc(-64*var(--u));border-radius:50%;font-size:max(13px,calc(25*var(--u)));line-height:1;white-space:nowrap}
 #gp .f::after{content:"";position:absolute;inset:calc(-12*var(--u));border-radius:50%}
-#gp [data-b=hero]{left:calc(100% - 200*var(--u));top:calc(50% - 92*var(--u))}#gp [data-b=power]{left:calc(100% - 96*var(--u));top:calc(50% + 12*var(--u));background:color-mix(in srgb,var(--h,#c33) 55%,transparent)}#gp [data-b=down]{left:calc(100% - 304*var(--u));top:calc(50% + 12*var(--u))}#gp [data-b=jump]{left:calc(100% - 200*var(--u));top:calc(50% + 116*var(--u))}
+#gp [data-b=hero]{left:calc(100% - 200*var(--u));top:calc(50% - 92*var(--u))}#gp [data-b=power]{left:calc(100% - 304*var(--u));top:calc(50% + 12*var(--u));background:color-mix(in srgb,var(--h,#c33) 55%,transparent)}#gp [data-b=down]{left:calc(100% - 96*var(--u));top:calc(50% + 12*var(--u))}#gp [data-b=jump]{left:calc(100% - 200*var(--u));top:calc(50% + 116*var(--u))}
 #gp [data-b=act]{left:calc(50% - 100*var(--u));width:calc(200*var(--u));bottom:calc(24*var(--u));height:calc(66*var(--u));border-radius:calc(33*var(--u));font-size:max(13px,calc(23*var(--u)))}
 #gp .s{width:calc(96*var(--u));top:calc(50*var(--u));height:calc(52*var(--u));border-radius:calc(26*var(--u));font-size:max(12px,calc(19*var(--u)))}
 #gp [data-b=map],#gp [data-b=exit]{left:calc(50% - 102*var(--u))}#gp [data-b=menu]{left:calc(50% + 6*var(--u))}
