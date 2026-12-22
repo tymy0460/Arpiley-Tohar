@@ -31,6 +31,9 @@ body.crew #toasts{top:auto;bottom:90px}
 #micl{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(31,18,44,.8);color:#8fe0a8;font-size:14px;pointer-events:none}#micl[hidden],body.title #micl{display:none}#micl.tk{background:#1f7a45;color:#fff}
 @media (pointer:coarse){#ml{padding:5px 10px;gap:6px 12px}#ml output{font-size:26px}#ml .hn{display:none}#micl{left:calc(160px + var(--l));top:calc(19px + var(--t));padding:0 9px}#micl span{display:none}}
 @media (pointer:coarse){#crew{left:calc(14px + var(--l));top:calc(112px + var(--t));max-width:180px}body.crew #toasts{top:auto;bottom:calc(14px + var(--e));left:50%;transform:translateX(-50%);width:min(250px,34vw)}#crew .wt{display:none}}@media (pointer:coarse) and (orientation:portrait){body.crew #toasts{bottom:calc(240px + var(--e));width:min(250px,60vw)}}`;
+  css.textContent += `
+.iv{display:flex;gap:10px;margin:0 0 10px}.iv>*{flex:1 1 0}.iv [hidden],#ml [hidden]{display:none}.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 14px;font-size:18px;text-decoration:none;background:#1f7a45;border-color:#8fe0a8;color:#fff}.wa b{font-weight:400}.wa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}[data-cpy]{min-height:44px;padding:4px 12px;font-size:17px}
+#mp.inv>div{display:block;width:min(430px,100%)}#mp.inv #mpgo{margin:12px 0 14px}@media (pointer:coarse){#ml [data-cpy]{display:none}#ml .wa{white-space:nowrap;font-size:16px;padding:4px 11px}}`;
   document.head.append(css);
 
   const roomP = (async () => { try { return window.__site ? window.__net : await window.claude.use("room"); } catch { return null; } })();
@@ -44,6 +47,25 @@ body.crew #toasts{top:auto;bottom:90px}
   const others = r => r.peers().filter(p => !p.sameTab && p.kind === "viewer" && (p.presence.mp || p.presence.w));
   const wait = ms => new Promise(f => setTimeout(f, ms));
   let code = "", box = null, session = null;
+  /* מי שיוצא לוואטסאפ והטלפון סגר לו בינתיים את הדף חוזר לאותו קוד, כדי שהקישור ששלח ימשיך לעבוד */
+  const LAST = "mk-crew-code";
+  const hold = c => { try { if (window.__site) sessionStorage.setItem(LAST, JSON.stringify({ c, t: Date.now() })); } catch { /* לא חיוני */ } };
+  try { const o = window.__site && JSON.parse(sessionStorage.getItem(LAST)); if (o && CODE.test(o.c) && Date.now() - o.t < 36e5) code = o.c; } catch { /* אין */ }
+
+  /* ───────────── "הזמן חבר": קישור שהקוד כבר בתוכו ───────────── */
+  const linkTo = c => location.origin + location.pathname + "#" + c;
+  const invite = c => "בואו לשחק איתי במשחקודש! לוחצים על הקישור ונכנסים ישר לעולם שלי:\n" + linkTo(c);
+  const WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M18.5 7v7M15 10.5h7"/></svg>';
+  const INV = window.__site ? `<a data-f class="b wa" data-inv target="_blank" rel="noopener" hidden>${WA}<b>הזמן חבר</b></a><button data-f type="button" class="b" data-cpy hidden>העתקת קישור</button>` : "";
+  function inviting(root, c, say) {
+    const a = root.querySelector("[data-inv]"), b = root.querySelector("[data-cpy]"); if (!a) return;
+    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = b.hidden = false;
+    b.onclick = async () => {
+      let ok = false; try { await navigator.clipboard.writeText(linkTo(c)); ok = true; } catch { /* הדפדפן לא מרשה */ }
+      say(ok ? "הקישור הועתק. שלחו אותו לחבר." : linkTo(c));
+    };
+  }
+  let guestOf = window.__site && CODE.test(location.hash.slice(1)) ? location.hash.slice(1) : "";
   /* קוד פנוי וחדר שנפתח איתו */
   async function claim(lobby, stop) {
     for (let k = 0; k < 6 && !stop(); k++) {
@@ -60,7 +82,7 @@ body.crew #toasts{top:auto;bottom:90px}
     const el = box = document.createElement("div");
     el.id = "mp"; if (LEN === 6) el.className = "six"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "משחק עם חברים");
     el.innerHTML = `<div><h2>משחק עם חברים</h2><label>השם שלי <input id="mpn" maxlength="14" autocomplete="off" placeholder="לא חובה"></label>
-<section><h3>פותחים עולם</h3><p>תנו את הקוד הזה לחבר:</p><output>${DOTS}</output><button data-f class="b go" id="mpgo" disabled>כניסה לעולם</button></section>
+<section><h3>פותחים עולם</h3><p>תנו את הקוד הזה לחבר:</p><output>${DOTS}</output><div class="iv">${INV}</div><button data-f class="b go" id="mpgo" disabled>כניסה לעולם</button></section>
 <section><h3>קיבלתם קוד מחבר?</h3><form><input id="mpc" inputmode="numeric" maxlength="${LEN}" autocomplete="off" aria-label="הקוד של החבר" placeholder="${"0".repeat(LEN)}"><button data-f class="b" id="mpj">הצטרפות</button></form></section>
 <p id="mps" role="status"></p><button data-f class="b" id="mpx">חזרה</button></div>`;
     document.body.append(el);
@@ -87,7 +109,7 @@ body.crew #toasts{top:auto;bottom:90px}
       if (window.__site) say("מתחברים…");
       let r; try { r = await claim(lobby, () => gone); } catch { if (!gone) say(window.__site ? "אין כרגע חיבור לשחקנים אחרים. בדקו את האינטרנט, סגרו ונסו שוב." : "החיבור נכשל. סגרו ונסו שוב."); return; }
       if (!r) return;
-      room = r; el.querySelector("output").textContent = code;
+      room = r; el.querySelector("output").textContent = code; hold(code); inviting(el, code, say);
       $("mpgo").disabled = false; if (window.__site) say("");
       if (document.activeElement === $("mpx")) $("mpgo").focus({ preventScroll: true });
       off = r.onPeers(() => { const n = others(r).length; if (!gone && n) say(n === 1 ? "חבר אחד כבר נכנס עם הקוד שלכם. היכנסו גם אתם!" : n + " חברים כבר נכנסו עם הקוד שלכם. היכנסו גם אתם!"); }, () => {});
@@ -109,11 +131,38 @@ body.crew #toasts{top:auto;bottom:90px}
     };
     open();
   };
+  /* הגעתי מקישור של חבר: רק שם (לא חובה) וכניסה. לא צריך לדעת או להקליד קוד */
+  async function invited() {
+    const G = await started; if (box || !guestOf || G.mode !== "title") return;
+    const c = guestOf, el = box = document.createElement("div");
+    el.id = "mp"; el.className = "inv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "הזמנה מחבר");
+    el.innerHTML = `<div><h2>חבר מזמין אתכם לשחק!</h2><p>נכנסים ישר לעולם שלו, בלי קוד ובלי חשבון.</p><label>השם שלי <input id="mpn" maxlength="14" autocomplete="off" placeholder="לא חובה"></label><button data-f class="b go" id="mpgo">כניסה לעולם של החבר</button><p id="mps" role="status"></p><button data-f class="b" id="mpx">לשחק לבד</button></div>`;
+    document.body.append(el);
+    const say = t => { $("mps").textContent = t; }, nick = $("mpn"), go = $("mpgo"); let gone = false;
+    nick.value = myName();
+    for (const t of ["keydown", "keyup"]) el.addEventListener(t, e => { if (e.target.tagName === "INPUT") { if (t === "keydown" && e.key === "Enter") go.click(); if (t === "keydown" && e.key === "Escape") shut(); e.stopPropagation(); } });
+    const forget = () => { guestOf = ""; try { history.replaceState(null, "", location.pathname + location.search); } catch { /* לא חיוני */ } };
+    const shut = () => { gone = true; forget(); el.remove(); box = null; G.nav.set($("title"), $("go")); };
+    $("mpx").onclick = shut;
+    G.nav.set(el, go);
+    go.onclick = async () => {
+      if (go.disabled) return; go.disabled = true; say("נכנסים…");
+      const lobby = await roomP; let r = null; try { r = await lobby.join("mp-" + c); } catch { /* נכשל */ }
+      for (let k = 0; r && !gone && k < 6 && !others(r).length; k++) await wait(300);
+      if (gone || G.mode !== "title") { r && r.leave().catch(() => {}); return; }
+      if (!r || others(r).length >= MAX) { r && r.leave().catch(() => {}); say(r ? "העולם הזה מלא. יש מקום לשמונה שחקנים." : "אין כרגע חיבור. בדקו את האינטרנט ולחצו שוב."); go.disabled = false; return; }
+      const n = plain(nick.value), alone = !others(r).length;
+      try { localStorage.setItem("mk-crew-name", n); } catch { /* לא חיוני */ }
+      gone = true; code = c; hold(c); forget(); el.remove(); box = null;
+      r.presence({ mp: 1 }).catch(() => {}); play(G, lobby, r, n, c, true); G.start();
+      if (alone) G.tell("החבר עוד לא בעולם. ברגע שייכנס תעברו אליו.", "gold", 6000);
+    };
+  }
 
   /* ───────────── תפריט Esc: הקוד של המשחק, והמיקרופון ───────────── */
   const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
   const strip = document.createElement("div"); strip.id = "ml"; strip.hidden = true;
-  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output><small class="hn">חבר מקליד אותו ב״משחק עם חברים״ ונכנס לעולם שלכם</small></span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}<b></b></button><small id="mlw"></small><small id="mlt" role="status"></small>`;
+  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}<b></b></button><small id="mlw"></small><small id="mlt" role="status"></small>`;
   $("bar").after(strip);
   const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC + "<span>המיקרופון פתוח</span>"; document.body.append(lamp);
   const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.querySelector("b").textContent = V.busy ? "מבקש אישור…" : V.live ? "המיקרופון פתוח" : "המיקרופון סגור"; lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
@@ -154,6 +203,9 @@ body.crew #toasts{top:auto;bottom:90px}
     if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else G.tell("המיקרופון פתוח", "gold", 3000);
   })();
 
+  if (guestOf) invited();
+  addEventListener("hashchange", () => { const c = location.hash.slice(1); if (window.__site && CODE.test(c)) { guestOf = c; if (started) started.then(G => { if (G.mode === "title") { if (box) $("mpx").click(); guestOf = c; invited(); } else location.reload(); }); } });
+
   /* silent: משחק שנפתח לבד. עד שמגיע חבר שום דבר על המסך לא משתנה */
   function play(G, lobby, room, nick, code, guest, silent) {
     /* ── אותה פריסה אצל כולם: בזמן בניית שלב ההגרלות יוצאות מזרע משותף ── */
@@ -173,7 +225,7 @@ body.crew #toasts{top:auto;bottom:90px}
       const t = setInterval(() => { if (!free()) return; clearInterval(t); const r = G.run; if (r && r.s && SHARED[r.m.st[r.i].t]) G.begin(r.m, r.i); }, 200);
     }
     session = { awake: () => live };
-    strip.hidden = false; strip.querySelector("output").textContent = code; V.room(room);
+    strip.hidden = false; strip.querySelector("output").textContent = code; hold(code); inviting(strip, code, t => { $("mlt").textContent = t; }); V.room(room);
     const missions = Object.fromEntries([...G.MIS, ...G.SIDE].map(m => [m.id, m]));
 
     /* כמה הושלם בתוך השלב, לפי שורת המשימה */

@@ -1,0 +1,35 @@
+/* 1. מי שמגיע מדף הברקוד מביא איתו את ההתקדמות שלו (רק אם כאן עוד לא התחילו לשחק).
+   2. עדכון חדש למשחק נכנס לבד: במסך הפתיחה מיד, ובאמצע משחק מופיע כפתור בתפריט. */
+(() => {
+  "use strict";
+  const KEY = "mishakodesh-aramit-big-7", m = /^#s=([\w-]{8,60000})$/.exec(location.hash);
+  if (m) {
+    const ok = (v, d) => typeof v === "number" ? isFinite(v) : typeof v === "boolean" || v === null ? true : typeof v === "string" ? /^[\w\u0590-\u05FF .,'"׳״-]{0,60}$/.test(v) : !!v && typeof v === "object" && d < 4 && Object.entries(v).every(([k, x]) => k !== "__proto__" && ok(k, 0) && ok(x, d + 1));
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")))));
+      const old = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (o && !Array.isArray(o) && ok(o, 0) && Array.isArray(o.done) && !(old && (old.seen || old.pts > 0))) localStorage.setItem(KEY, JSON.stringify(o));
+    } catch { /* קישור פגום: מתחילים כרגיל */ }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch { /* לא חיוני */ }
+  }
+
+  const mine = window.__v; if (!mine) return;
+  let btn = null, busy = false;
+  const load = v => { try { if (sessionStorage.getItem("mk-up") === v) return false; sessionStorage.setItem("mk-up", v); } catch { return false; } location.reload(); return true; };
+  async function look() {
+    if (busy || document.hidden) return; busy = true;
+    try {
+      const r = await fetch("v.txt?" + Date.now(), { cache: "no-store" }), v = r.ok ? (await r.text()).trim() : "";
+      if (!/^[0-9a-f]{10}$/.test(v) || v === mine) return;
+      const G = window.__G;
+      if (!G || (G.mode === "title" && !document.getElementById("mp"))) { if (load(v)) return; }
+      if (btn || !G || G.mode === "title") return;
+      btn = document.createElement("button"); btn.className = "b go"; btn.dataset.f = ""; btn.textContent = "יש עדכון למשחק! לחצו לטעינה"; btn.style.cssText = "align-self:flex-start;min-height:44px;font-size:18px";
+      btn.onclick = () => location.reload();
+      document.getElementById("bar").after(btn);
+      G.tell("יש עדכון חדש למשחק! הוא מחכה בתפריט.", "gold", 5000);
+    } catch { /* אין אינטרנט כרגע */ } finally { busy = false; }
+  }
+  look(); setInterval(look, 60000);
+  document.addEventListener("visibilitychange", look);
+})();
