@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>מרוץ לבי מדרשא</title>
@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;background:#2f6fe0;color:var(--ink);font-family:R
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .screen{position:fixed;inset:0;display:none;z-index:10;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px 28px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 26px,rgba(255,255,255,0) 26px 52px),radial-gradient(ellipse at 50% 0%,rgba(110,170,255,.93),rgba(24,70,190,.96))}
 .screen.on{display:block}
+#goMap,#lGo,#eNext{position:sticky;bottom:8px;z-index:3}@media(max-height:480px){#art{max-height:84px;width:auto}}
 .wrap{max-width:640px;margin:0 auto;text-align:center}
 .out{color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink)}
 h1.out,h2.out{color:var(--y)}
@@ -555,7 +556,7 @@ function openLesson(i){mode='lesson';L=i;lvl=LV[i];toMenu();const box=$('#lesson
  if(lvl.endless)box.innerHTML=`<h2 class="out">${lvl.marathon?'מרתון השאלות':'אתגר האלופים'}</h2><div class="sub out">${lvl.marathon?'שלוש פסילות והריצה נגמרת · ':''}השיא שלך: ${fmt(save.best[i])}</div><button class="btn" id="lGo">קדימה!</button>`;
  else{const c=ST[lvl.st];box.innerHTML=`<span class="pill">שלב ${i+1}</span><h2 class="out">${c.t}</h2><div class="card"><div style="font-weight:900;font-size:20px">כמה מילים לפני הריצה</div><ul class="pts">${c.sum.map(s=>`<li>${s}</li>`).join('')}</ul></div><button class="btn" id="lGo">קדימה!</button>`}
  $('#lGo').onclick=()=>startLevel(i);show('#sLesson')}
-function pause(){if(mode!=='run')return;mode='paused';const g=gates.find(g=>!g.done);$('#pauseQ').innerHTML=g?`<div style="font-weight:800;color:var(--b)">השאלה הבאה</div><div style="font-weight:900;font-size:22px">${esc(g.q.q)}</div>`:'';show('#sPause')}
+(window.__K=window.__K||{}).play=()=>mode==='run';(window.__K=window.__K||{}).tip='ימין ושמאל: מסלול · למעלה: קפיצה · למטה: החלקה';function pause(){if(mode!=='run')return;mode='paused';const g=gates.find(g=>!g.done);$('#pauseQ').innerHTML=g?`<div style="font-weight:800;color:var(--b)">השאלה הבאה</div><div style="font-weight:900;font-size:22px">${esc(g.q.q)}</div>`:'';show('#sPause')}
 $('#pauseBtn').onclick=pause;$('#resume').onclick=()=>{show(null);mode='run'};$('#restart').onclick=()=>startLevel(L);$('#toMap').onclick=openMap;$('#mapBack').onclick=()=>{mode='title';toMenu();show('#sTitle')};
 $('#unlockAll').onclick=()=>{save.unlock=true;store();openMap()};
 $('#nm').value=save.name||'';$('#nm').addEventListener('input',()=>{save.name=$('#nm').value.trim().slice(0,16);store()});$('#nm').addEventListener('keydown',e=>e.stopPropagation());
@@ -630,15 +631,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
  catch(e){console.error(e);$('#lmsg').textContent='משהו השתבש בטעינה. נסו לרענן את העמוד.'}})();
 </script>
 <script>setTimeout(()=>{if(!window.__game){const m=document.getElementById('lmsg');if(m)m.textContent='המשחק צריך חיבור לאינטרנט ודפדפן עדכני. נסו לרענן את העמוד.'}},15000)</script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

@@ -8,7 +8,7 @@
   const $ = id => document.getElementById(id);
   const num = v => (typeof v === "number" && isFinite(v) ? v : 0);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const MAX = 8, POSES = ["idle", "walk", "up", "down", "leap", "charge", "fly", "hover", "swing", "glide", "swim", "wave", "run"];
+  const MAX = 8, POSES = ["idle", "walk", "up", "down", "leap", "charge", "fly", "hover", "swing", "glide", "swim", "wave", "run", "sit", "climb"];
   const SHARED = { col: 1, race: 1, wisps: 1, order: 1, chase: 1, find: 1 };
   const plain = v => String(v == null ? "" : v).replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").trim().slice(0, 14);
 
@@ -241,7 +241,7 @@ body.crew #toasts{top:auto;bottom:90px}
     let mine = null, drawing = false;
     const raw = men.raw, end = men.end;
     men.raw = function (t, p, f, w, a, col, sc, lean, roll, x, y) {
-      if (t === "hero" && !drawing) mine = { x: p.x, y: p.y, z: p.z, f, w: POSES.reduce((o, k, i) => { const v = num(w[k]); if (v > .03) o.push(i, Math.round(v * 50) / 50); return o; }, []), ph: num(a.ph), amp: num(a.amp), sp: num(a.sp), vy: num(a.vy), ch: num(a.ch), lean: num(lean), roll: num(roll) };
+      if (t === "hero" && !drawing && Math.hypot(p.x - G.p.x, p.z - G.p.z) < .6) mine = { x: p.x, y: p.y, z: p.z, f, w: POSES.reduce((o, k, i) => { const v = num(w[k]); if (v > .03) o.push(i, Math.round(v * 50) / 50); return o; }, []), ph: num(a.ph), amp: num(a.amp), sp: num(a.sp), vy: num(a.vy), ch: num(a.ch), lean: num(lean), roll: num(roll) };
       return raw.call(this, t, p, f, w, a, col, sc, lean, roll, x, y);
     };
     let last = performance.now();
@@ -267,7 +267,7 @@ body.crew #toasts{top:auto;bottom:90px}
       for (const n of POSES) c.w[n] = (c.w[n] || 0) + ((s.w[n] || 0) - (c.w[n] || 0)) * k;
       const d = Math.hypot(c.p.x - G.p.x, c.p.z - G.p.z);
       if (d >= 420 || (s.k ? false : d >= 260)) c.it.off();
-      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); }
+      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skl[s.sk] : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); G.drawRide(s.rd, c.p.x, c.p.y - R.y, c.p.z, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0); } }
       /* שם מעל הראש */
       const v = new V3(c.p.x, c.p.y + 2.25, c.p.z).project(G.R.cam), on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && !G.talk.live;
       c.tag.style.display = on ? "" : "none"; c.tag.classList.toggle("sp", now - (c.tk || -9999) < 450);
@@ -322,7 +322,7 @@ body.crew #toasts{top:auto;bottom:90px}
     setInterval(() => {
       if (!mine) mine = { x: G.p.x, y: G.p.y, z: G.p.z, f: G.st.f, w: [0, 1], ph: 0, amp: 0, sp: 0, vy: 0, ch: 0, lean: 0, roll: 0 };
       const r = G.run, f2 = v => Math.round(v * 100) / 100;
-      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0 };
+      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0 };
       const moving = Math.hypot(w.vx, w.vz) > .2 || w.air, now = performance.now();
       const key = [w.x, w.y, w.z, w.mi, w.st, w.n, w.h, w.g, w.w.join()].join("|");
       if (key === sent && !moving && now - sentAt < 1000) return;
@@ -343,7 +343,7 @@ body.crew #toasts{top:auto;bottom:90px}
         if (c && c.raw === w) continue;
         const now = performance.now(), hero = clamp(Math.round(num(w.h)), 0, G.HEROES.length - 1), pose = {};
         if (Array.isArray(w.w)) for (let i = 0; i + 1 < Math.min(w.w.length, 26); i += 2) if (POSES[w.w[i]]) pose[POSES[w.w[i]]] = clamp(num(w.w[i + 1]), 0, 1);
-        const s = { h: hero, x: num(w.x), y: num(w.y), z: num(w.z), f: num(w.f), vx: clamp(num(w.vx), -90, 90), vz: clamp(num(w.vz), -90, 90), vy2: clamp(num(w.vy2), -60, 60), air: !!w.air, w: pose, ph: num(w.ph), dph: 0, amp: clamp(num(w.amp), 0, 2), sp: num(w.sp), vy: num(w.vy), ch: num(w.ch), lean: clamp(num(w.lean), -3, 3), roll: clamp(num(w.roll), -3, 3), mi: missions[w.mi] ? w.mi : "", st: Math.max(0, Math.round(num(w.st))), n: Math.max(0, Math.round(num(w.n))), g: !!w.g };
+        const s = { h: hero, sk: Number.isInteger(w.sk) && w.sk >= 0 && w.sk < 6 ? w.sk : -1, rd: typeof w.rd === "string" && Object.hasOwn(G.rk, w.rd) ? w.rd : "", x: num(w.x), y: num(w.y), z: num(w.z), f: num(w.f), vx: clamp(num(w.vx), -90, 90), vz: clamp(num(w.vz), -90, 90), vy2: clamp(num(w.vy2), -60, 60), air: !!w.air, w: pose, ph: num(w.ph), dph: 0, amp: clamp(num(w.amp), 0, 2), sp: num(w.sp), vy: num(w.vy), ch: num(w.ch), lean: clamp(num(w.lean), -3, 3), roll: clamp(num(w.roll), -3, 3), mi: missions[w.mi] ? w.mi : "", st: Math.max(0, Math.round(num(w.st))), n: Math.max(0, Math.round(num(w.n))), g: !!w.g };
         const tri = v => (Array.isArray(v) && v.length === 3 ? v.map(num) : null);
         Object.assign(s, { k: [0, 1, 2, 3].includes(w.k) ? w.k : 0, vr: tri(w.vr) || [0, 0, 0], vo: clamp(num(w.vo), -2, 3), op: clamp(num(w.op), 0, 1.25), fl: !!w.fl, ra: tri(w.ra) });
         if (!c) {

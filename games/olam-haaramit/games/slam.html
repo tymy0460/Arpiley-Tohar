@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -814,6 +814,12 @@ cv.addEventListener('pointermove',e=>{
  if(!o.ball&&!o.hang&&G.state==='play'&&len>10){const b=nearest(p.x,p.y,1.1);if(b)grab(b,o);}
 });
 const up=e=>{const o=ptrs.get(e.pointerId);if(o)release(o);};
+{const KK=(window.__K=window.__K||{});KK.play=()=>G.state==='play'&&!G.paused;KK.tip='חיצים: בוחרים כדור · Enter או Z: מטביעים · רווח: זריקה מרחוק';let sel=null,kon=0,job=null;
+const LS=()=>G.balls.filter(b=>b.state==='live'&&(b.held===null||b.held==='kb')&&b.x>0&&b.x<W&&b.y>0&&b.y<H).map(b=>({x:b.x*K,y:b.y*K,o:b}));
+addEventListener('keydown',e=>{if(!KK.play())return;const L=LS();if(/^Arrow/.test(e.key)){kon=1;e.preventDefault();if(job)return;const n=KK.near(L,sel,e.key);if(n)sel=n}else if(/^(Enter|KeyZ|Space|NumpadEnter)$/.test(e.code)&&!e.repeat){kon=1;e.preventDefault();Snd.init();if(job)return;if(!L.some(q=>q.o===sel))sel=KK.near(L,null);if(!sel)return;const b=sel,n=performance.now(),o={id:'kb',x:b.x,y:b.y,t0:n,hist:[[b.x,b.y,n]],ball:null,dist:0,turn:0,lastDir:null,hang:false,hangT:0,hangPts:0};ptrs.set('kb',o);grab(b,o);if(e.code==='Space'){b.held=null;o.ball=null;ptrs.delete('kb');const g=b.g||1800,top=Math.min(b.y,hy)-190,vy=-Math.sqrt(2*g*Math.max(60,b.y-top)),T=-vy/g+Math.sqrt(2*Math.max(20,hy-top)/g);b.vy=vy;b.vx=(rimCX()-b.x)/T;b.relFresh=true;b.minY=b.y}else job={o,b,t:0,x:b.x,y:b.y}}});
+addEventListener('pointerdown',()=>{kon=0});let l=performance.now();(function t(n){requestAnimationFrame(t);const dt=Math.min(.05,((n||l)-l)/1000);l=n||l;
+ if(job){job.t+=dt/.55;const{o,b}=job;if(b.state!=='live'||b.held!=='kb'||job.t>1.7||!KK.play()){if(ptrs.has('kb'))release(o);job=null}else{const u=Math.min(1,job.t),q=u*u*(3-2*u),tx=rimCX(),ty=hy-b.r-70;o.x=job.x+(tx-job.x)*q;o.y=job.t<1?job.y+(ty-job.y)*q-Math.sin(q*Math.PI)*90:ty+(job.t-1)/.35*(b.r+190);o.hist.push([o.x,o.y,performance.now()])}}
+ if(!kon||!KK.play()){KK.ring();return}const L=LS();let q=L.find(q=>q.o===sel);if(!q){sel=KK.near(L,null);q=L.find(q=>q.o===sel)}q?KK.ring(q.x,q.y,q.o.r*K*1.18):KK.ring()})()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* ---------- LOOP ---------- */
 function update(dt){
@@ -931,15 +937,6 @@ const fontsReady=document.fonts&&document.fonts.load?Promise.race([Promise.all([
 fontsReady.then(()=>{drawFace();bgC=null;$('loading').classList.add('hidden');showScr('sTitle');setSnd();requestAnimationFrame(loop);});
 })();
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

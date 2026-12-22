@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>נהרדעא – מבצע ארמית</title>
@@ -779,7 +779,7 @@ function updateCamera(dt){
 }
 
 // ===================== INPUT =====================
-const keys = {}; let firing = false, wantJump = false, wantUse = false, mode = 'loading';
+const keys = {}; (window.__K=window.__K||{}).play=()=>mode==='play';(window.__K=window.__K||{}).root=()=>mode==='quiz'?document.getElementById('quiz'):null;(window.__K=window.__K||{}).tip='חיצים: הליכה וסיבוב · Z: ירי · רווח: קפיצה · Enter: תיבות · X: טעינה · C: נשק';let firing = false, wantJump = false, wantUse = false, mode = 'loading';
 const TJ = { id:null, ox:0, oy:0, x:0, y:0, look:null, lx:0, ly:0, fireId:null, fx:0, fy:0 };
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -787,13 +787,13 @@ addEventListener('keydown', e => {
   if(e.code === 'Escape'){ if(mode === 'play') openPause(); else if(!$('menu').classList.contains('hidden')) resume(); return; }
   if(mode !== 'play') return;
   if(e.code === 'Space'){ wantJump = true; e.preventDefault(); }
-  if(e.code === 'KeyE') wantUse = true;
+  if(e.code === 'KeyE' || e.code === 'Enter') wantUse = true; if(/^Arrow/.test(e.code)) e.preventDefault(); if(e.code === 'KeyZ') firing = true; if(e.code === 'KeyX') startReload(); if(e.code === 'KeyC' && !e.repeat) cycleSlot(1);
   if(e.code === 'KeyR') startReload();
   if(e.code === 'KeyF') firing = true;
   if(/^Digit[1-4]$/.test(e.code)) selectSlot(+e.code.slice(5)-1);
   if(e.code === 'KeyQ') cycleSlot(1);
 });
-addEventListener('keyup', e => { keys[e.code] = false; if(e.code === 'KeyF') firing = false; });
+addEventListener('keyup', e => { keys[e.code] = false; if(e.code === 'KeyF' || e.code === 'KeyZ') firing = false; });
 addEventListener('blur', () => { for(const k in keys) keys[k] = false; firing = false; P.ads = false; });
 const cv = $('c');
 let intentionalRelease = false;
@@ -827,7 +827,9 @@ tapBtn('tJump', () => wantJump = true); tapBtn('tUse', () => wantUse = true); ta
 function updatePlayer(dt, now){
   if(!P.alive){ hmix.update(dt); heroPose(); return; }
   let fi = 0, si = 0;
-  if(keys.KeyW || keys.ArrowUp) fi += 1; if(keys.KeyS || keys.ArrowDown) fi -= 1; if(keys.KeyD || keys.ArrowRight) si += 1; if(keys.KeyA || keys.ArrowLeft) si -= 1;
+  if(keys.KeyW || keys.ArrowUp) fi += 1; if(keys.KeyS || keys.ArrowDown) fi -= 1; if(keys.KeyD) si += 1; if(keys.KeyA) si -= 1;
+  const kTurn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0); yaw += kTurn*dt*2.3; let kT = null; if(keys.KeyZ){ let bs = .5; for(const e of ENEMIES){ if(!e.alive) continue; const ex = e.pos.x-P.pos.x, ez = e.pos.z-P.pos.z, l = Math.hypot(ex,ez); if(l > 60) continue; let a = Math.atan2(-ex,-ez)-yaw; a = Math.atan2(Math.sin(a),Math.cos(a)); if(Math.abs(a) < bs){ bs = Math.abs(a); kT = e; kT.__a = a; } } if(kT) yaw += kT.__a*(1-Math.exp(-dt*7)); }
+  if(kTurn || kT) pitch += (-.06-pitch)*(1-Math.exp(-dt*3));
   fi -= TJ.y; si += TJ.x;
   const mag = Math.min(1, Math.hypot(fi, si)); if(mag > 0.01){ const l = Math.hypot(fi,si); fi /= l; si /= l; }
   const sy = Math.sin(yaw), cy = Math.cos(yaw), dx = -sy*fi + cy*si, dz = -cy*fi - sy*si;
@@ -868,6 +870,7 @@ function updatePlayer(dt, now){
   // aim point
   camera.getWorldDirection(aimDir); aimPt.copy(camera.position).addScaledVector(aimDir, 60);
   for(let t=3;t<60;t+=1.5){ _v1.copy(camera.position).addScaledVector(aimDir, t); if(solidAt(_v1.x,_v1.z,_v1.y)){ aimPt.copy(_v1); break; } }
+  if(kT) aimPt.set(kT.pos.x, kT.pos.y+1.35, kT.pos.z);
   heroPose();
   if(firing) fire();
 }
@@ -1433,14 +1436,5 @@ $('bDictT').addEventListener('click', () => { audioInit(); openDict(); });
 $('bHelpT').addEventListener('click', () => { audioInit(); $('help').classList.remove('hidden'); });
 init();
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body></html>

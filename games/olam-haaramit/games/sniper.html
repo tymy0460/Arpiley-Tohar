@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>צלף הארמית</title>
@@ -52,7 +52,7 @@ const BG=document.createElement('canvas');BG.width=W;BG.height=H;
 })();
 
 /* מצב המשחק */
-let state='menu',idx=0,score=0,lives=5,streak=0,bubbles=[],bullets=[],parts=[],toast=null,missed=new Set();
+(window.__K=window.__K||{}).play=()=>true;let state='menu',idx=0,score=0,lives=5,streak=0,bubbles=[],bullets=[],parts=[],toast=null,missed=new Set();
 let shake=0,cd=0,aim=-90,aimTo=-90,recoil=0,flash=0,cheer=0,clear=0,over=0,lock=0,T=0,roundT=0,muted=false;
 
 function newRound(){
@@ -204,15 +204,6 @@ addEventListener('keydown',e=>{const k=e.key;
 let last=performance.now();
 (function loop(n){const dt=Math.min(.033,(n-last)/1000);last=n;update(dt);draw();requestAnimationFrame(loop);})(last);
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

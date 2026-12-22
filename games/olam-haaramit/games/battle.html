@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>קרב הסוגיות</title>
@@ -1222,11 +1222,13 @@ function beginNet(p){NET.pending=null;NET.S=[];NET.H=[];NET.K=[];NET.Wl=[];NET.l
 let joy={id:null,x:0,y:0},camTouch=null,fireTouch=null,jumpQ=false,aimToggle=false,runToggle=false,drag=null,mDown=false,rDown=false;
 const MOVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'];
 const playing=()=>G.mode==='play';
+const KK=(window.__K=window.__K||{});KK.play=()=>G.mode==='play'&&!(Q&&!Q.done);KK.root=()=>G.mode==='play'&&Q&&!Q.done&&$('qcard')||null;KK.tip='חיצים: הליכה וסיבוב · Z: ירי · רווח: קפיצה · Enter: תיבות · X: חומה · C: נשק';
+const kFoe=()=>{const me=G.me;let b=null,bs=.62;for(const o of G.F){if(o===me||!o.alive||o.drop||(me.team!=null&&o.team===me.team&&G.net))continue;const dx=o.x-me.x,dz=o.z-me.z,l=Math.hypot(dx,dz);if(l>60)continue;const a=Math.abs(angD(Math.atan2(dx,dz),PI-yaw));if(a<bs&&los(eyeG,[o.x,o.y+1.15,o.z],me)){bs=a;b=o}}return b};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;
  if(Q&&!Q.done&&/^Digit[1-4]$/.test(e.code)){answer(+e.code[5]-1);e.preventDefault();return}
- if(!playing())return;if(MOVE.includes(e.code)){e.preventDefault();keys[e.code]=true}
+ if(!playing())return;if(MOVE.includes(e.code)||e.code==='KeyZ'){e.preventDefault();keys[e.code]=true}
  const me=G.me;if(!me)return;
- if(e.code==='KeyE')interact();else if(e.code==='KeyQ'||e.code==='KeyF')tryBuild();
+ if((e.code==='KeyE'||e.code==='Enter')&&!e.repeat)interact();else if(e.code==='KeyC'&&!e.repeat){me.cur=(me.cur+1)%3;me.rl=0}else if(e.code==='KeyX'&&!e.repeat)tryBuild();else if(e.code==='KeyQ'||e.code==='KeyF')tryBuild();
  else if(/^Digit[1-3]$/.test(e.code)){me.cur=+e.code[5]-1;me.rl=0}});
 function tryBuild(){const me=G.me;if(me)buildWall(me)}
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -1266,8 +1268,9 @@ function aimPoint(eye){const f=camFwd(),me=G.me;let tgt=null;
  if(tgt)return tgt;const r=rayHit(eye,[eye[0]+f[0]*220,eye[1]+f[1]*220,eye[2]+f[2]*220],me,false);return r.p}
 function update(dt){
  if(G.mode==='play'&&G.me){const me=G.me;
-  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
-  firing=(mDown&&document.pointerLockElement===cv)||(mDown&&!coarse)||!!fireTouch;aim=(rDown||aimToggle)&&!!curW(me)&&!me.drop;
+  const kt=keys.KeyZ&&!me.drop?kFoe():null;{const tr=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);yaw+=tr*dt*(me.drop?1.5:2.3);if(kt){const a=PI-Math.atan2(kt.x-me.x,kt.z-me.z);yaw+=angD(a,yaw)*(1-Math.exp(-dt*7))}if(tr||kt)pitch+=(.16-pitch)*(1-Math.exp(-dt*3))}
+  let ix=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+  firing=!!keys.KeyZ||(mDown&&document.pointerLockElement===cv)||(mDown&&!coarse)||!!fireTouch;aim=(rDown||aimToggle)&&!!curW(me)&&!me.drop;
   if(!me.alive||Q&&!Q.done&&Q.kind==='revive'){ix=iz=0;firing=false}
   const c=Math.cos(yaw),s=Math.sin(yaw),tx=ix*c-iz*s,tz=ix*s+iz*c;
   me.aimSlow=aim;const combat=firing||aim;
@@ -1277,7 +1280,7 @@ function update(dt){
   else{me.stam=Math.min(1,me.stam+dt/3);if(me.stam>=1)me.tired=false}
   G.sprint=run;if(run&&me.ground&&Math.random()<dt*14)emit([me.x,me.y+.1,me.z],[(Math.random()-.5)*2,Math.random()*1.2,(Math.random()-.5)*2],[.7,.55,.35],.5,.08,4);
   stepF(me,tx,tz,(keys.Space||jumpQ)&&me.alive,run,dt);jumpQ=false;
-  if(firing&&me.alive&&!me.drop&&!(Q&&!Q.done&&Q.kind==='revive')){if(curW(me))tryFire(me,aimPoint(eyeG));else if(me.cd<=0)tryFire(me,null)}
+  if(firing&&me.alive&&!me.drop&&!(Q&&!Q.done&&Q.kind==='revive')){if(curW(me))tryFire(me,kt?[kt.x+(Math.random()-.5)*.5,kt.y+1.1+(Math.random()-.5)*.4,kt.z+(Math.random()-.5)*.5]:aimPoint(eyeG));else if(me.cd<=0)tryFire(me,null)}
   for(const f of G.F)if(f.bot&&f.own&&f.alive)botAI(f,dt);
   stepProxies(dt);stepProj(dt);stepWorld(dt);
   if(Q&&!Q.done){Q.t+=dt;$('qtime').style.transform='scaleX('+Math.max(0,1-Q.t/Q.dur)+')';if(Q.t>=Q.dur)answer(-1)}
@@ -1491,15 +1494,6 @@ setTimeout(()=>initRoom(),50);
 requestAnimationFrame(frame);
 
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

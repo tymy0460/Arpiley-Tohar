@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>חותך הארמית – משחק חיתוך תלת־ממדי</title>
@@ -351,6 +351,11 @@ function segDist(px,py,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy;let t=
 const $=id=>document.getElementById(id);
 const G={state:'menu',level:0,wordIdx:0,score:0,lives:3,streak:0,maxStreak:0,orbs:[],halves:[],wave:null,nextT:0,results:[],phase:'words',bossT:0,boss:null,frenzyT:0,coinT:0,shake:0,carry:0};
 const swipe={correct:0};
+{const KK=(window.__K=window.__K||{});KK.play=()=>G.state==='play';KK.tip='חיצים: בוחרים פרי · Enter או Z: חותכים';let sel=null,kon=0;
+const LS=()=>G.orbs.filter(o=>o.alive&&!o.fade&&(o.boss||o.g.position.y>-halfH*.98)).map(o=>{const c=toScreen(o.g.position);return{x:c.x,y:c.y,o}});
+addEventListener('keydown',e=>{if(G.state!=='play')return;const L=LS();if(/^Arrow/.test(e.key)){kon=1;e.preventDefault();const n=KK.near(L,sel,e.key);if(n)sel=n}else if((e.key==='Enter'||e.code==='KeyZ')&&(!e.repeat)){kon=1;e.preventDefault();audio();if(!L.some(q=>q.o===sel))sel=KK.near(L,null);const q=L.find(q=>q.o===sel);if(!q)return;swipe.correct=0;const a=Math.random()*.8-.4+(Math.random()<.5?0:Math.PI),d=170,dx=Math.cos(a)*d,dy=Math.sin(a)*d,t=performance.now();trail.length=0;for(let i=0;i<=8;i++)trail.push({x:q.x-dx+dx*2*i/8,y:q.y-dy+dy*2*i/8,t:t+i*6});
+ /* only the chosen fruit is cut, never a neighbour */const all=G.orbs;const keep=all.filter(o=>o!==sel);keep.forEach(o=>{o.__k=o.fade;o.fade=true});window.onSlash(q.x-10,q.y-10,q.x+10,q.y+10);keep.forEach(o=>{if(G.orbs.includes(o)&&o.__k===false)o.fade=false;o.__k=undefined});if(window.onSwipeEnd)window.onSwipeEnd()}});
+addEventListener('pointerdown',()=>{kon=0});(function t(){requestAnimationFrame(t);if(!kon||G.state!=='play'){KK.ring();return}const L=LS();let q=L.find(q=>q.o===sel);if(!q){sel=KK.near(L,null);q=L.find(q=>q.o===sel)}if(!q){KK.ring();return}const r=toScreen(q.o.g.position.clone().add(new THREE.Vector3(q.o.r,0,0))).x-q.x;KK.ring(q.x,q.y,Math.max(34,r*1.12))})()}
 addEventListener('pointerdown',()=>{swipe.correct=0;},{passive:true});
 let best=0;try{best=+localStorage.getItem('aramaicNinjaBest')||0;}catch(e){}
 function showBest(){$('best').textContent=best?`שיא: ${best}`:'';}
@@ -560,22 +565,7 @@ addEventListener('resize',resize);
   try{await Promise.race([Promise.all([document.fonts.load("900 40px Heebo"),document.fonts.load("900 40px 'Frank Ruhl Libre'")]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   if(initThree())requestAnimationFrame(loop);
 })();
-</script><script>
-/* חיצים ואנטר בתפריטים */
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const sc=[...document.querySelectorAll('.screen:not(.hide)')].filter(s=>s.offsetWidth).sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0))[0];if(!sc)return;
-const bs=[...sc.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),i=bs.indexOf(document.activeElement),d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];if(!bs.length)return;
-if(d){e.preventDefault();const b=bs[i<0?0:(i+d+bs.length)%bs.length];b.focus();b.scrollIntoView({block:'nearest'})}
-else if(e.key==='Enter'&&!e.repeat){e.preventDefault();(bs[i]||sc.querySelector('.big.go,.big,.btn')||bs[0]).click()}},true);
 </script><style>button:focus{outline:3px solid #ffe14d!important;outline-offset:3px}</style>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body></html>
 

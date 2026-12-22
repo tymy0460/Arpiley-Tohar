@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>זירת האלופים</title>
@@ -336,6 +336,7 @@ function fit(){vw=innerWidth;vh=innerHeight;dpr=Math.min(2,devicePixelRatio||1);
  zoom=Math.min(vw/(vh>vw?700:980),vh/(vh>vw?720:600));qRect=null;viewW=vw/zoom;viewH=vh/zoom;$('rotHint').hidden=!(vh>vw&&matchMedia('(pointer:coarse)').matches)}
 addEventListener('resize',fit);fit();
 
+(window.__K=window.__K||{}).play=()=>state==='play';(window.__K=window.__K||{}).tip='חיצים: תנועה וכיוון · Z או Enter: התקפה · רווח: מכת־על';const kHit=()=>{let b=null,bs=1e9;for(const e of E){if(e.dead)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d>P.h.range*1.15)continue;let a=Math.atan2(e.y-P.y,e.x-P.x)-P.ang;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>.75)continue;const s=d*(1+a*1.6);if(s<bs){bs=s;b=e}}fire(b?Math.atan2(b.y-P.y,b.x-P.x):P.ang)};
 let state='menu',mode='aram',heroIx=0,roundsN=12,trophies=store.get('zira-trophies',0);
 let P=null,E=[],B=[],PART=[],FLO=[],RINGS=[],queue=[];
 let G=null,cam={x:0,y:0},shake=0,T0=0,isTouch=matchMedia('(pointer:coarse)').matches;
@@ -596,7 +597,7 @@ function endPtr(e){
  if(pads.aim&&pads.aim.id===e.pointerId){const p=pads.aim;pads.aim=null;if(state!=='play')return;
   const dx=p.x-p.sx,dy=p.y-p.sy;if(Math.hypot(dx,dy)>20)fire(Math.atan2(dy,dx));else autoFire()}}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',e=>{if(pads.move&&pads.move.id===e.pointerId)pads.move=null;if(pads.aim&&pads.aim.id===e.pointerId)pads.aim=null});
-addEventListener('keydown',e=>{keys[e.code]=true;if(state==='play'){if(e.code==='Space'){superAtk();e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')pause()}else if(state==='paused'&&(e.code==='KeyP'||e.code==='Escape'))resume()});
+addEventListener('keydown',e=>{keys[e.code]=true;if(/^Arrow|^KeyZ$|^Enter$/.test(e.code)){mouse.on=false;if(state==='play')e.preventDefault()}if(state==='play'){if((e.code==='KeyZ'||e.code==='Enter')&&!e.repeat)kHit();if(e.code==='Space'){superAtk();e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')pause()}else if(state==='paused'&&(e.code==='KeyP'||e.code==='Escape'))resume()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(state==='play')pause()});
 $('superBtn').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();if(state==='play')superAtk()});
@@ -641,15 +642,6 @@ requestAnimationFrame(loop);
 window.__zira={get state(){return state},get G(){return G},get P(){return P},get E(){return E},startGame,fire,superAtk,kill};
 }
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>שביל הארמית</title>
+<html lang="he" dir="rtl"><head><script src="k.js"></script><meta charset="utf-8"><title>שביל הארמית</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <style>
@@ -109,7 +109,7 @@ function ans(b,o,W){if(performance.now()<G.lock)return;
  const n=document.createElement('button');n.className='go';n.textContent=last?'המשך בדרך':'המילה הבאה';n.onclick=()=>{if(performance.now()<G.lock)return;last?done():(cur.k++,word(false))};
  G.lock=performance.now()+400;$('dc').appendChild(n);n.focus();hud()}
 function done(){$('dlg').classList.remove('on');G.modal=false;G.lock=performance.now()+400;G.stage=Math.max(G.stage,cur.i+1);if(hatM)hatM.color.set(SAL[cur.i].hat);hud();if(G.got.size===WORDS.length)$('fin').classList.add('on')}
-document.addEventListener('keydown',e=>{if(!G.modal)return;const bs=[...$('dc').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);
+(window.__K=window.__K||{}).play=()=>!G.paused&&!$('fin').classList.contains('on')&&!$('fb').classList.contains('on');(window.__K=window.__K||{}).tip='חיצים: רכיבה · Shift: דהירה · רווח: קפיצה · Enter או Z: פעולה';document.addEventListener('keydown',e=>{if(!G.modal)return;const bs=[...$('dc').querySelectorAll('button:not(:disabled)')],i=bs.indexOf(document.activeElement);
  if(/^Digit[1-4]$/.test(e.code)){const b=$('qo').children[+e.code[5]-1];if(b&&!b.disabled)b.click()}
  else if(/^Arrow/.test(e.code)){e.preventDefault();if(bs.length){const d=/Right|Up/.test(e.code)?-1:1;bs[(i+d+bs.length)%bs.length].focus()}}
  else if(/^Key[ZX]$/.test(e.code)&&!e.repeat){const a=document.activeElement;a&&a.tagName==='BUTTON'&&a.click()}});
@@ -276,14 +276,5 @@ function tick(t){requestAnimationFrame(tick);const dr=Math.min(.05,(t-last)/1000
  mm.fillStyle='#fff';mm.beginPath();const px=Math.sin(A.rotation.y),pz=Math.cos(A.rotation.y);mm.moveTo(65+px*8,65+pz*8);mm.lineTo(65-px*4-pz*5,65-pz*4+px*5);mm.lineTo(65-px*4+pz*5,65-pz*4-px*5);mm.fill()}
 requestAnimationFrame(tick);
 }
-</script><script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
 </script>
 </body></html>

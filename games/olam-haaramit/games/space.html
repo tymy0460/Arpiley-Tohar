@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8>
+<!doctype html><html><head><script src="k.js"></script><meta charset=utf8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>ארמית רויאל</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -382,8 +382,11 @@ function getInput(){
   if(joy.active){const dx=joy.x-joy.bx,dy=joy.y-joy.by,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(1,d/50);return{x:dx/d*m,y:dy/d*m};}}
   return{x:0,y:0};
 }
+{const KK=(window.__K=window.__K||{});KK.play=()=>state==='play'&&!paused}
 function getAim(){
   if(forcedAim)return forcedAim;
+  if(keys.KeyZ&&G){let b=null,bd=780;for(const e of G.enemies){const d=Math.hypot(e.x-G.p.x,e.y-G.p.y);if(d<bd){bd=d;b=e}}return{fire:true,ang:b?Math.atan2(b.y-G.p.y,b.x-G.p.x):G.p.ang}}
+  if(keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight)mouse.seen=false;
   let kx=0,ky=0;if(keys.KeyA)kx-=1;if(keys.KeyD)kx+=1;if(keys.KeyW)ky-=1;if(keys.KeyS)ky+=1;
   if(kx||ky)return{fire:true,ang:Math.atan2(ky,kx)};
   if(aimS.active){const dx=aimS.x-aimS.bx,dy=aimS.y-aimS.by;return Math.hypot(dx,dy)>8?{fire:true,ang:Math.atan2(dy,dx)}:{fire:false,ang:null};}
@@ -402,7 +405,7 @@ function newGame(n,race){
     storm:R0-150,shake:0,flash:0,slow:0,zoom:0,cam:{x:0,y:0},
     q:null,qT:0,nextQ:.8,spawnT:2,lastIdx:-1,end:null,confT:0,hpShown:100,stormHit:0};
   paused=false;
-  $('#hint').style.opacity=.85;$('#hint').textContent=matchMedia('(pointer:coarse)').matches?'שמאל: תנועה · ימין: כיוון וירי · ⚡ האצה':'חיצים: תנועה · עכבר: כיוון וירי · רווח: האצה';
+  $('#hint').style.opacity=.85;$('#hint').textContent=matchMedia('(pointer:coarse)').matches?'שמאל: תנועה · ימין: כיוון וירי · ⚡ האצה':'חיצים: טיסה · Z: ירי · רווח: האצה';
   setTimeout(()=>{$('#hint').style.opacity=0;},8000);
 }
 function startGame(n,race){
@@ -951,21 +954,6 @@ window.__dbg={get G(){return G;},startGame,pick,dash,setAim(a){forcedAim=a;}};
 })();
 </script>
 
-<script>
-/* חיצים ואנטר בתפריטים */
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const sc=[...document.querySelectorAll('.screen:not(.hide)')].filter(s=>s.offsetWidth).sort((a,b)=>(+getComputedStyle(b).zIndex||0)-(+getComputedStyle(a).zIndex||0))[0];if(!sc)return;
-const bs=[...sc.querySelectorAll('button')].filter(b=>b.offsetWidth&&!b.disabled),i=bs.indexOf(document.activeElement),d={ArrowDown:1,ArrowLeft:1,ArrowUp:-1,ArrowRight:-1}[e.key];if(!bs.length)return;
-if(d){e.preventDefault();const b=bs[i<0?0:(i+d+bs.length)%bs.length];b.focus();b.scrollIntoView({block:'nearest'})}
-else if(e.key==='Enter'&&!e.repeat){e.preventDefault();(bs[i]||sc.querySelector('.big.go,.big,.btn')||bs[0]).click()}},true);
-</script><style>button:focus{outline:3px solid #ffe14d!important;outline-offset:3px}</style>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+<style>button:focus{outline:3px solid #ffe14d!important;outline-offset:3px}</style>
+
 </body></html>

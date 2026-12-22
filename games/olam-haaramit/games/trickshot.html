@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>טריק שוט בארמית</title>
@@ -387,6 +387,10 @@ cv.addEventListener('pointermove',e=>{if(drag){drag.cx=e.clientX;drag.cy=e.clien
 const release=()=>{if(!drag)return;const a=aim();drag=null;preview.length=0;$('#meter').classList.remove('on');if(state!=='aim'||a.p<.04){guy.pose='idle';return}
  const p=startPos(a),[vx,vy]=launchVel(a);ball.x=p.x;ball.y=p.y;ball.vx=vx;ball.vy=vy;ball.spin=-vx/BR*.25;resetFlags(ball);flightT=0;acc=0;state='fly';SND.thr();guy.pose='throw';guy.swing=0;
  for(let i=0;i<12;i++){const[dx,dy]=rdir();emit({t:'glow',x:p.x,y:p.y,vx:dx*120+vx*.15,vy:dy*120+vy*.15,life:.35,s0:16,s1:2,c:'#ffb066'})}};
+{const KK=(window.__K=window.__K||{});KK.play=()=>(state==='aim'||state==='fly')&&!ov.classList.contains('show');KK.tip='למעלה ולמטה: כיוון · ימין ושמאל: כוח · Enter: זריקה';let A=1,F=.55,on=0,l=performance.now();
+const put=()=>{const m=Math.min(W,H)*.36*F;drag.cx=drag.x-Math.cos(A)*m;drag.cy=drag.y+Math.sin(A)*m};
+addEventListener('keydown',e=>{if(!KK.play()||state!=='aim')return;const a=/^Arrow/.test(e.code),g=/^(Enter|Space|KeyZ)$/.test(e.code)&&!e.repeat;if(!a&&!g)return;e.preventDefault();audio();if(!drag){on=1;drag={x:innerWidth/2,y:innerHeight/2,cx:0,cy:0};put();$('#hint').classList.add('hide');hintShown=true;guy.pose='aim'}else if(g){on=0;release()}});
+cv.addEventListener('pointerdown',()=>{on=0},true);(function t(n){requestAnimationFrame(t);const dt=Math.min(.05,((n||l)-l)/1000);l=n||l;if(!on||!drag||state!=='aim')return;const h=KK.held;A=Math.max(.1,Math.min(3.0,A+((h.ArrowUp?1:0)-(h.ArrowDown?1:0))*dt*.7));F=Math.max(.12,Math.min(1,F+((h.ArrowRight?1:0)-(h.ArrowLeft?1:0))*dt*.5));put()})()}
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{drag=null;preview.length=0;guy.pose='idle'});
 
 /* ================= rendering ================= */
@@ -523,15 +527,6 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
 layout();introScreen();layout();requestAnimationFrame(loop);
 }
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>

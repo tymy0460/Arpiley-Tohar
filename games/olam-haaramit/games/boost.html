@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><script src="k.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ליגת הבוסט</title>
@@ -563,7 +563,7 @@ function playerInput(){
   const k=keys;let thr=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),steer=(k.KeyA||k.ArrowLeft?1:0)-(k.KeyD||k.ArrowRight?1:0);
   if(touch.on){thr=touch.thr;steer=touch.steer}
   const roll=(k.KeyE?1:0)-(k.KeyQ?1:0);
-  const boost=!!(k.ShiftLeft||k.ShiftRight||k.KeyB||touch.boost);
+  const boost=!!(k.KeyZ||k.ShiftLeft||k.ShiftRight||k.KeyB||touch.boost);
   const drift=!!(k.KeyX||touch.drift);
   const jump=jumpQ;jumpQ=false;return{thr,steer,roll,jump,jumpHeld:!!(k.Space||touch.jump),boost,drift};
 }
@@ -764,7 +764,7 @@ function updHUD(){
 }
 
 /* ---------- game flow ---------- */
-let state='menu',cd=0,timeLeft=180,overtime=false,goalT=0,scoreB=0,scoreO=0,ballLive=true,ballCam=true,paused=false,botBoostT=0;
+(window.__K=window.__K||{}).play=()=>state!=='menu'&&state!=='end'&&!paused;(window.__K=window.__K||{}).tip='חיצים: נהיגה · Z: בוסט · רווח: קפיצה · X: דריפט';let state='menu',cd=0,timeLeft=180,overtime=false,goalT=0,scoreB=0,scoreO=0,ballLive=true,ballCam=true,paused=false,botBoostT=0;
 function show(id){['menu','editor','lock','pause','end'].forEach(s=>$('#'+s).classList.toggle('hide',s!==id))}
 function resetPositions(){
   ball.pos.set(0,BR,0);ball.vel.set(0,0,0);ball.mesh.visible=ballShadow.visible=true;ballLive=true;goalSide=0;
@@ -1012,15 +1012,6 @@ if(document.fonts&&document.fonts.load)document.fonts.load('700 40px Rubik').the
 requestAnimationFrame(frame);
 }
 </script>
-<script>
-/* חיבור לעולם משחקודש: Esc פעמיים = חזרה לעולם, Enter = כפתור ההתחלה */
-(()=>{let last=-9e9;for(const v of['pointerlockchange','fullscreenchange'])document.addEventListener(v,()=>{if(!document.pointerLockElement&&!document.fullscreenElement)last=performance.now()});const up=m=>{try{if(parent!==window)parent.postMessage({mishakodesh:m},'*')}catch(e){}};
-const GO=/^(▶\s*)?(play|start|next|לקרב|התחל|מתחיל|להתחיל|יוצאים|יאללה|שחק|לשחק|משחקים|קדימה|היכנס|הבנתי|קראתי|המשך|נמשיך|לשלב הבא|לכרך הבא|משחק נוסף|עוד)/i;
-const seen=b=>{const r=b.getBoundingClientRect();if(r.width<40||r.height<20||b.disabled)return false;const x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)return false;const e=document.elementFromPoint(x,y);return !!e&&(b===e||b.contains(e))};
-addEventListener('keydown',e=>{if(e.repeat)return;
-if(e.key==='Escape'){const n=e.timeStamp;if(n-last<1500)up('exit');last=n}
-if(e.key==='Enter'&&(!document.activeElement||document.activeElement===document.body))setTimeout(()=>{if(e.defaultPrevented)return;const c=[...document.querySelectorAll('button,[role=button],a.btn')].filter(x=>GO.test(x.textContent.trim())&&x.offsetWidth>40&&!x.disabled).sort((p,q)=>q.offsetWidth*q.offsetHeight-p.offsetWidth*p.offsetHeight);for(const b of c){const r=b.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)b.scrollIntoView({block:'center'});if(seen(b)){b.click();return}}},0)},true);
-up('ready')})();
-</script>
+
 </body>
 </html>
