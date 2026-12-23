@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ציוני מבחן הארמית</title>
+<meta name="claude:search" content="לוח תוצאות של מבחן הארמית. מציג מתוך גיליון Google של הצופה מי התחבר, מי סיים, את הציונים והממוצע.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#12162f;color:#fff;font-family:system-ui,sans-serif;padding:16px;max-width:520px;margin:0 auto}
+h1{color:#ffd76a;text-align:center;font-size:28px}#when{text-align:center;color:#9aa3d0;font-size:14px;margin:2px 0 14px;min-height:18px}
+.stats{display:flex;gap:8px;margin-bottom:14px}.stats div{flex:1;border-radius:16px;text-align:center;padding:8px}.stats b{display:block;font-size:32px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#1f2548;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:19px}
+.row i{font-style:normal;color:#ffd76a;display:inline-block;width:30px}.row b{font-size:26px;white-space:nowrap}.row small{color:#9aa3d0;white-space:nowrap}
+.box{background:#4a2338;border-radius:14px;padding:12px;text-align:center;margin-top:6px}
+#msg{text-align:center;line-height:1.6;margin:20px 0}
+button,a.btn{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:#2f7ff0;color:#fff;font:700 17px system-ui;padding:12px;text-align:center;text-decoration:none}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>ציוני המבחן</h1><p id="when"></p><div id="msg">טוען...</div><div id="board"></div>
+<button id="refresh" hidden>רענן עכשיו</button><a class="btn" id="open" hidden target="_blank" rel="noopener">פתח את הגיליון</a>
+<script>
+const TITLE = "ציוני מבחן הארמית", $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+function csv(t) {
+  const rows = []; let row = [], v = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(v); v = ""; }
+    else if (c === "\n") { row.push(v); rows.push(row); row = []; v = ""; } else if (c !== "\r") v += c;
+  }
+  if (v || row.length) { row.push(v); rows.push(row); }
+  return rows;
+}
+const parse = x => { if (typeof x !== "string") return x; try { return JSON.parse(x); } catch { return null; } };
+/* התשובה של Drive: תוכן הקובץ בבסיס 64 */
+function fileText(result) {
+  let p = parse(result.payload);
+  let b64 = p && (p.content || p.base64Content);
+  if (!b64) for (const c of result.content || []) { b64 = c.resource?.blob || parse(c.text)?.content; if (b64) break; }
+  if (!b64) return null;
+  return new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))).replace(/^\uFEFF/, "");
+}
+function render(rows) {
+  const all = rows.slice(1).filter(r => r[1]).map(r => ({ name: r[2].replace(/^'/, ""), n: +r[3] || 0, score: r[6] === "כן" ? +r[5] : null, wrong: (r[7] || "").split(", ").filter(Boolean) }));
+  const fin = all.filter(a => a.score != null).sort((a, b) => b.score - a.score), mid = all.filter(a => a.score == null);
+  const board = $("#board"); board.textContent = "";
+  $("#msg").textContent = all.length ? "" : "עוד אין תוצאות. כשתלמיד יתחיל לשחק הוא יופיע כאן.";
+  const stats = el("div", "stats");
+  for (const [label, val, color] of [["התחברו", all.length, "#2f7ff0"], ["סיימו", fin.length, "#1faa7a"], ["ממוצע", fin.length ? Math.round(fin.reduce((s, a) => s + a.score, 0) / fin.length) : "–", "#d9771a"]]) {
+    const d = el("div", "", label); d.style.background = color; d.prepend(el("b", "", val)); stats.append(d);
+  }
+  board.append(stats);
+  [...fin, ...mid].forEach((a, i) => {
+    const row = el("div", "row"), who = el("span");
+    who.append(el("i", "", a.score != null ? i + 1 : "–"), a.name);
+    row.append(who, a.score != null ? el("b", "", a.score) : el("small", "", `משחק ${a.n}/30`)); board.append(row);
+  });
+  const count = {}; all.forEach(a => a.wrong.forEach(w => count[w] = (count[w] || 0) + 1));
+  const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (top.length) board.append(el("div", "box", "המילים שהכי טעו בהן: " + top.map(([w, n]) => `״${w}״ (${n})`).join(" · ")));
+}
+const fail = t => { $("#msg").textContent = t; };
+(async () => {
+  const mcp = window.claude && await window.claude.use("mcp");
+  if (!mcp) return fail("אי אפשר לקרוא כאן את הגיליון. פתח את העמוד באפליקציה של קלוד, בחשבון שבו Google Drive מחובר.");
+  const denied = e => fail("לא הצלחתי לקרוא את הגיליון (" + (e?.code || e?.message || "שגיאה") + "). בדוק ש-Google Drive מחובר בקלוד ואשר את הגישה.");
+  let file;
+  try {
+    const r = await mcp.callTool("Google Drive", "search_files", { query: `title = '${TITLE}'`, excludeContentSnippets: true });
+    let p = parse(r.payload); if (!p?.files) p = (r.content || []).map(c => parse(c.text)).find(x => x?.files);
+    file = p?.files?.[0];
+  } catch (e) { return denied(e); }
+  if (!file) return fail("לא מצאתי ב-Drive גיליון בשם ״" + TITLE + "״.");
+  if (file.viewUrl?.startsWith("https://")) { $("#open").href = file.viewUrl; $("#open").hidden = false; }
+  mcp.watchTool("Google Drive", "download_file_content", { fileId: file.id, exportMimeType: "text/csv" }, ev => {
+    if (ev.type === "error") return denied(ev.error);
+    const t = fileText(ev.result);
+    if (t == null) return fail("Google Drive החזיר תשובה שלא הצלחתי לקרוא. פתח את הגיליון בכפתור למטה.");
+    render(csv(t));
+    $("#when").textContent = "עודכן ב-" + new Date(ev.result.cache?.storedAt || Date.now()).toLocaleTimeString("he-IL");
+  }, { refetchInterval: 30000 });
+  $("#refresh").hidden = false; $("#refresh").onclick = () => { $("#when").textContent = "מרענן..."; mcp.invalidate("Google Drive").catch(denied); };
+})();
+</script></body></html>
