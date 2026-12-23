@@ -2,12 +2,11 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2c63a8">
-<meta name="apple-mobile-web-app-title" content="ערפילי טוהר"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ערפילי טוהר"><meta name="mobile-web-app-capable" content="yes">
 <title>ערפילי טוהר</title>
 <meta name="description" content="היצירות התורניות של טוהר מור יוסף: עלון השבת שביעי של מעלה, משחקודש, מוזיקודש, דברי תורה וסרטונים, אתרי לימוד בתלת־ממד ודפי מקורות.">
 <link rel="canonical" href="https://tymy0460.github.io/Arpiley-Tohar/">
@@ -546,7 +545,7 @@ a.row:hover{background:#fff}
 }
 @media (max-width:860px){
   .links{display:none}
-  .nav{height:56px;top:12px}
+  .nav{height:56px;top:calc(12px + env(safe-area-inset-top))}
   .brand{font-size:22px}
   .hero{height:190vh}
   .hcopy{top:max(96px,12vh)}
