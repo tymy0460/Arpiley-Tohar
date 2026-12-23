@@ -168,6 +168,15 @@ body.arw #crew{display:none!important}.brs{list-style:none;margin:12px auto 0;pa
 #title #dock #dn b{font-size:30px;margin-inline-end:10px}#title #dock #dn span{font-size:15px;font-weight:400}
 #title #dock #hs{padding:8px;gap:3px;min-height:82px;margin-bottom:8px}#title #dock #hs button{width:50px;height:50px}#title #dock #hs button.on{width:64px;height:64px}
 #title #dock #gw{gap:10px}
+/* hourglass: a tap shows that this is a free trial version */
+#title #dock{position:relative;padding-bottom:50px}#title #dock:has(#insb){padding-bottom:14px}
+#title #dock #tri{position:absolute;left:14px;bottom:12px;width:28px;height:28px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1.5px solid #fff;border-radius:50%;background:#ffffff24;color:#fff;box-shadow:none}
+#title #dock #tri::before{content:"";position:absolute;inset:-9px}
+#tri svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#trl{position:absolute;left:50px;bottom:12px;height:28px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;border-radius:14px;background:#2b193af5;border:1.5px solid #ffc531;color:#fff;font:700 13px/1.15 Heebo,Arial,sans-serif;text-align:center;white-space:nowrap}#trl[hidden]{display:none}
+#dock:has(#insb) #trl{right:calc(50% + 46px);padding:0 4px;justify-content:center;white-space:normal;font-size:10.5px}
+/* no room beside the install link: the open label gets a row of its own */
+@media (max-width:374px),(orientation:landscape){#title #dock:has(#insb):has(#trl:not([hidden])){padding-bottom:48px}#dock:has(#insb) #trl{right:auto;padding:0 12px;white-space:nowrap;font-size:13px}}
 #title #dock #gw #go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;font-family:"Suez One",serif}
 #title #dock #gw #go::after{content:"";width:13px;height:17px;background:currentColor;clip-path:polygon(100% 0,0 50%,100% 100%)}
 #title #dock #gw #mpb,#title #dock #gw #rc{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 calc(50% - 5px);min-height:46px;font-size:15px;font-weight:600}
@@ -204,8 +213,8 @@ body.arw #crew{display:none!important}.brs{list-style:none;margin:12px auto 0;pa
 <div id="toasts" aria-live="polite"></div><div id="dlg" class="pn" role="dialog"></div><div id="card" role="dialog"></div>
 <div id="menu"><div id="bar"><div id="tabs"></div><button data-f class="b" id="mx">סגירה</button></div><div id="pane"></div></div>
 <div id="game"><div id="gb"><b id="gt"></b><button class="b" id="gx">חזרה לעולם</button></div><div id="gf"></div></div>
-<div id="title"><div id="tt"><h1>משחקודש</h1><img src="logo.webp" alt="" width="760" height="574"></div><div id="dock"><p id="dn" aria-live="polite"></p><div id="hs"></div><div id="gw"><button data-f class="b go" id="go">התחילו לשחק</button></div></div></div>
+<div id="title"><div id="tt"><h1>משחקודש</h1><img src="logo.webp" alt="" width="760" height="574"></div><div id="dock"><p id="dn" aria-live="polite"></p><div id="hs"></div><div id="gw"><button data-f class="b go" id="go">התחילו לשחק</button></div><button data-f type="button" id="tri" aria-label="גרסת התנסות חינמית זמנית" aria-expanded="false" onclick="var l=document.getElementById('trl');l.hidden=!l.hidden;this.setAttribute('aria-expanded',!l.hidden)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.5h13M5.5 21.5h13M7 2.5L12 11.5 17 2.5M7 21.5L12 12.5 17 21.5"/></svg></button><span id="trl" role="status" hidden>גרסת התנסות חינמית זמנית</span></div></div>
 <div id="load"><img src="logo.webp" alt="" width="760" height="574"><h1>משחקודש</h1><div><i id="lb"></i></div><p id="lt">טוענים את המשחק…</p></div>
 <button id="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="9.5" rx="1.5"/><path d="M6 17h5"/><rect x="16.5" y="9" width="5.5" height="11" rx="1.5"/></svg>שליטה מהמחשב</button>
-<script>window.__site=1;window.__pub=1;window.__v="bbadc0f680"</script><script src="up.js?v=bbadc0f680"></script><script src="install.js?v=bbadc0f680"></script><script src="net.js?v=bbadc0f680"></script><script src="pad.js?v=bbadc0f680"></script><script src="music.js?v=bbadc0f680"></script>
-<script src="game.js?v=bbadc0f680"></script><script src="orbit.js?v=bbadc0f680"></script><script src="voice.js?v=bbadc0f680"></script><script src="coop.js?v=bbadc0f680"></script></body></html>
+<script>window.__site=1;window.__pub=1;window.__v="c3998288aa"</script><script src="up.js?v=c3998288aa"></script><script src="install.js?v=c3998288aa"></script><script src="net.js?v=c3998288aa"></script><script src="pad.js?v=c3998288aa"></script><script src="music.js?v=c3998288aa"></script>
+<script src="game.js?v=c3998288aa"></script><script src="orbit.js?v=c3998288aa"></script><script src="voice.js?v=c3998288aa"></script><script src="coop.js?v=c3998288aa"></script></body></html>
