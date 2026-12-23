@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>משחקודש: מי משחק</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Suez+One&display=swap">
+<style>
+:root{color-scheme:light;--sky:#1c4f8f;--sky2:#123a6e;--lamp:#ffd46b;--page:#eef3f8;--card:#fff;--ink:#191919;--ink2:#5c6670;--line:#dfe5eb;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--sky:#143a6b;--sky2:#0c2648;--page:#10161d;--card:#191919;--ink:#efefef;--ink2:#a3a9b0;--line:#30363d;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Heebo,sans-serif}
+.w{max-width:1120px;margin:auto;padding:0 max(16px,env(safe-area-inset-left))}
+header{background:linear-gradient(var(--sky2),var(--sky));color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 26px}
+h1{font:400 20px "Suez One",serif;margin:0}#now{display:flex;align-items:center;gap:18px;margin-top:10px}#n{font:400 84px/1 "Suez One",serif;min-width:1ch}
+#nl{font-size:20px;font-weight:500;line-height:1.3}#nl small{display:block;font-size:15px;font-weight:400;opacity:.85}
+#lamps{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;min-height:30px}#lamps svg{width:20px;height:30px}
+main.w{padding-top:16px;padding-bottom:60px}section{background:var(--card);border-radius:14px;padding:18px;margin-top:14px;min-width:0}
+h2{font:400 19px "Suez One",serif;margin:0 0 2px}p.s{margin:0 0 12px;color:var(--ink2);font-size:14px}
+#rg{display:flex;gap:8px;flex-wrap:wrap}#rg button,.bt{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:500 15px Heebo,sans-serif;cursor:pointer}
+#rg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#fff}:focus-visible{outline:3px solid var(--s2);outline-offset:2px}
+#kp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 20px}#kp b{display:block;font:400 34px/1.2 "Suez One",serif}#kp span{font-size:15px}#kp small{display:block;color:var(--ink2);font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g2>section{margin-top:0}.g2{margin-top:14px}
+.lg{display:flex;gap:16px;font-size:14px;margin-bottom:6px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px}
+svg text{fill:var(--ink2);font:13px Heebo,sans-serif}.ch{position:relative;direction:ltr}.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.hr{display:grid;grid-template-columns:minmax(84px,34%) 1fr 74px;gap:10px;align-items:center;min-height:32px;font-size:15px}.hr>span:last-child{font-variant-numeric:tabular-nums}.hr em{font-style:normal;color:var(--ink2);font-size:13px}
+.hr>i{height:14px}.hr>i>i{display:block;height:100%;background:var(--s1);border-radius:4px 0 0 4px;min-width:2px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);padding:7px 11px;border-radius:8px;font-size:14px;max-width:240px}
+#say{margin:0;padding:0;list-style:none}#say li{padding:10px 0;border-top:1px solid var(--line)}#say li:first-child{border:0}#say b{display:block}
+.no{color:var(--ink2);padding:14px 0}#er{background:#dc3c3d;color:#fff;padding:12px 16px;border-radius:12px;margin-top:14px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;line-height:44px}.tb{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:start;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#lk input{min-height:44px;width:100%;max-width:340px;font:16px Heebo;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--page);color:var(--ink);margin-inline-end:8px}
+[hidden]{display:none!important}@media(max-width:760px){.g2{grid-template-columns:1fr}#kp{grid-template-columns:1fr 1fr;gap:16px}#n{font-size:68px}}
+</style></head><body>
+<header><div class="w"><h1>משחקודש</h1><div id="now"><div id="n">–</div><div id="nl" role="status">טוען</div></div><div id="lamps" aria-hidden="true"></div></div></header>
+<main class="w"><div id="er" role="alert" hidden></div>
+<section id="lk" hidden><h2>הדף הזה פרטי</h2><p class="s">פתחו אותו מהקישור המלא, או הדביקו כאן את המפתח.</p><form><input id="ky" type="password" autocomplete="off" aria-label="מפתח"><button class="bt">כניסה</button></form></section>
+<div id="bd" hidden><div id="rg" role="group" aria-label="טווח"></div>
+<section><div id="kp"></div></section>
+<section><h2>שחקנים בכל יום</h2><p class="s">כל מכשיר נספר פעם אחת ביום</p><div class="lg"><span><i style="background:var(--s1)"></i>חוזרים</span><span><i style="background:var(--s2)"></i>חדשים</span></div><div class="ch" id="c1"></div></section>
+<section><h2>מה הנתונים אומרים על שיווק ומחיר</h2><p class="s">מחושב מהטווח שבחרתם</p><ul id="say"></ul></section>
+<div class="g2"><section><h2>כמה רחוק מגיעים</h2><p class="s">מתוך מי שפתחו את המשחק בפעם הראשונה בטווח</p><div id="fu"></div></section>
+<section><h2>מתי נכנסים</h2><p class="s">כניסות לפי שעה, שעון ישראל</p><div class="ch" id="c2"></div></section>
+<section><h2>מאיפה מגיעים</h2><p class="s">כניסות לפי מקור</p><div id="sr"></div></section>
+<section><h2>במה משחקים</h2><p class="s">מכשירים פעילים ביום</p><div id="dv"></div></section>
+<section><h2>הגיבורים האהובים</h2><p class="s">כניסות ששיחקו עם כל גיבור</p><div id="he"></div></section>
+<section><h2>משחקי הצד</h2><p class="s">כניסות שפתחו כל משחק</p><div id="ga"></div></section>
+<section><h2>כמה זמן נשארים</h2><p class="s">אחוז מהכניסות</p><div id="ti"></div></section>
+<section><h2>מדינות</h2><p class="s">מכשירים פעילים ביום</p><div id="ct"></div></section></div>
+<details><summary>כל המספרים בטבלה</summary><button class="bt" id="cv">הורדה לאקסל</button><div class="tb"><table id="tb"></table></div></details>
+<p class="s" style="margin-top:18px">נספרים רק מונים אנונימיים, בלי שמות ובלי פרטים אישיים. מי שמשחק מתוך קלוד, בלי אינטרנט או אחרי שכיבה את הספירה לא מופיע כאן. מכשיר משותף נספר כשחקן אחד, ומחיקת נתוני הדפדפן הופכת שחקן ותיק לחדש.</p></div></main><div id="tip" hidden></div>
+<script>
+const $=i=>document.getElementById(i),nf=new Intl.NumberFormat("he"),f=x=>nf.format(Math.round(x)),pc=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+let key=decodeURIComponent((/k=([^&]+)/.exec(location.hash)||[])[1]||"");try{key?localStorage.setItem("mk-dash",key):key=localStorage.getItem("mk-dash")||""}catch{}
+let R=30,D=null;
+const HE={silon:"סילון",nadned:"נדנוד",barak:"ברק",zinuk:"זינוק",daon:"דאון",hevzek:"טורבו",tzur:"צור",gal:"גל",or:"אור",hed:"הד",sofer:"סופר",namer:"נמר",nesher:"נשר",tzvi:"צבי",ari:"ארי"},
+GA={nehardea:"נהרדעא",run:"המרוץ",sling:"הקלע",battle:"הקרב",box:"התיבה",slam:"סלאם",boost:"ליגת הבוסט",champions:"זירת האלופים",sniper:"הצלף",trickshot:"טריק שוט",space:"ארמית בחלל",ninja:"נינג׳ה",trail:"השביל"},
+SR={direct:"קישור ישיר או ברקוד",app:"האפליקציה המותקנת",invite:"הזמנה מחבר",whatsapp:"וואטסאפ",instagram:"אינסטגרם",facebook:"פייסבוק",tiktok:"טיקטוק",youtube:"יוטיוב",google:"גוגל",claude:"קלוד",site:"אתר ערפילי טוהר",other:"אתר אחר",qr:"ברקוד"},
+DV={phone:"טלפון",tablet:"טאבלט",computer:"מחשב"};
+const back=(d,i)=>new Date(Date.parse(d+"T12:00:00Z")-i*864e5).toISOString().slice(0,10),sh=d=>+d.slice(8)+"."+ +d.slice(5,7);
+const span=(from,n)=>Array.from({length:n},(_,i)=>back(D.today,from+n-1-i)),sum=ds=>{const o={};for(const d of ds)for(const k in D.days[d]||{})o[k]=k.startsWith("pk.")?Math.max(o[k]||0,D.days[d][k]):(o[k]||0)+D.days[d][k];return o};
+const pre=(o,p,N={})=>Object.keys(o).filter(k=>k.startsWith(p)).map(k=>[N[k.slice(p.length)]||k.slice(p.length),o[k]]).sort((a,b)=>b[1]-a[1]);
+function rows(id,a,tot){const m=Math.max(1,...a.map(x=>x[1])),t=tot??a.reduce((s,x)=>s+x[1],0),b=$(id);b.replaceChildren();if(!a.some(x=>x[1])){b.innerHTML='<p class="no">עוד אין נתונים בטווח הזה</p>';return}
+ for(const[n,v]of a.slice(0,8)){const r=document.createElement("div");r.className="hr";const l=document.createElement("span");l.textContent=n;const i=document.createElement("i");i.innerHTML=`<i style="width:${v/(tot||m)*100}%"></i>`;const s=document.createElement("span");s.innerHTML=`${f(v)} <em>${pc(v,t)}</em>`;r.append(l,i,s);b.append(r)}}
+const nice=m=>{for(const s of[4,8,12,20,40,60,80,100,200,400,600,800,1000,2000,4000,8000,20000,40000,1e5,1e6])if(m<=s)return s;return m};
+function bars(id,a,lab,tip,every){const el=$(id),W=Math.max(300,el.clientWidth||600),H=210,L=38,B=26,T=8,m=nice(Math.max(1,...a.map(x=>x.reduce((p,q)=>p+q,0)))),bw=(W-L)/a.length,y=v=>(H-B-T)*v/m,w=Math.max(2,Math.min(26,bw-2));let s="";
+ for(let i=0;i<=4;i++){const Y=H-B-y(m*i/4);s+=`<line x1="${L}" x2="${W}" y1="${Y}" y2="${Y}" stroke="var(--line)"/><text x="${L-7}" y="${Y+4}" text-anchor="end">${f(m*i/4)}</text>`}
+ a.forEach((v,i)=>{const x=L+bw*i+(bw-w)/2;let Y=H-B;const top=v.findLastIndex(q=>q>0);v.forEach((q,j)=>{if(!q)return;const gap=j<top&&y(q)>4?2:0,h=y(q)-gap,r=j===top?Math.min(4,w/2,h):0;Y-=y(q);const t=Y+gap*0;s+=`<path fill="var(--s${j+1})" d="M${x} ${t+h+gap}V${t+gap+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${t+h+gap}z" transform="translate(0 ${-gap})"/>`});
+  if(i%every===0)s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle">${lab(i)}</text>`;s+=`<rect data-i="${i}" x="${L+bw*i}" y="0" width="${bw}" height="${H-B}" fill="transparent"/>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="תרשים עמודות. כל המספרים בטבלה בתחתית הדף">${s}</svg>`;
+ el.onpointermove=el.onpointerdown=e=>{const i=e.target.dataset?.i;if(i===undefined)return el.onpointerleave();const t=$("tip");t.textContent=tip(+i);t.hidden=false;t.style.left=Math.max(6,Math.min(innerWidth-t.offsetWidth-6,e.clientX-t.offsetWidth/2))+"px";t.style.top=Math.max(6,e.clientY-56)+"px"};el.onpointerleave=()=>{$("tip").hidden=true}}
+function live(){const n=D.now;$("n").textContent=f(n);const h=D.days[D.today]||{},pk=Math.max(n,0,...Object.keys(h).filter(k=>k.startsWith("pk.")).map(k=>h[k]));$("nl").innerHTML=`${n===1?"שחקן אחד משחק עכשיו":n?"משחקים עכשיו":"אף אחד לא משחק עכשיו"}<small>${f(h.day||0)} שיחקו היום, שיא היום ${f(pk)} בו־זמנית</small>`;
+ const k=Math.min(60,Math.max(n,12));$("lamps").innerHTML=Array.from({length:k},(_,i)=>`<svg viewBox="0 0 20 30"><path d="M3 21h14l-3 7H6z" fill="${i<n?"#e8b45a":"#ffffff40"}"/>${i<n?'<path d="M10 3c5 7 5 9 5 11a5 5 0 0 1-10 0c0-2 0-4 5-11z" fill="var(--lamp)"/>':""}</svg>`).join("");
+ $("er").hidden=!D.broken;if(D.broken)$("er").textContent="השמירה בנטליפיי נכשלת כרגע, ולכן נתונים חדשים עלולים ללכת לאיבוד."}
+function draw(){const ds=span(0,R),a=sum(ds),b=sum(span(R,R)),had=Object.keys(D.days).some(d=>d<ds[0]),g=k=>a[k]||0,av=g("day")/R,vm=o=>o.visit?(o.sec||0)/60/o.visit:0;
+ const cmp=(x,y)=>!had||!y?"":x>=y?`עלייה מ־${f(y)}`:`ירידה מ־${f(y)}`;
+ $("kp").innerHTML=[[f(g("new")),"שחקנים חדשים",cmp(g("new"),b.new)],[av<10?av.toFixed(1):f(av),"שחקנים ביום בממוצע",cmp(g("day"),b.day)&&(g("day")>=(b.day||0)?"יותר מהתקופה הקודמת":"פחות מהתקופה הקודמת")],[pc(g("day")-g("new"),g("day")),"מהשחקנים ביום הם חוזרים",""],[vm(a).toFixed(1),"דקות משחק בכניסה","בממוצע"]].map(([v,l,s])=>`<div><b>${v}</b><span>${l}</span><small>${s}</small></div>`).join("");
+ const dv=ds.map(d=>{const q=D.days[d]||{},n=Math.min(q.new||0,q.day||0);return[(q.day||0)-n,n]});bars("c1",dv,i=>sh(ds[i]),i=>`${sh(ds[i])}: ${f(dv[i][0]+dv[i][1])} שחקנים, מהם ${f(dv[i][1])} חדשים`,Math.ceil(R/(innerWidth<760?5:10)));
+ const hr=Array.from({length:24},(_,i)=>[g("h."+String(i).padStart(2,"0"))]);bars("c2",hr,i=>i,i=>`${i}:00 עד ${i+1}:00: ${f(hr[i][0])} כניסות`,3);
+ const op=g("f.open");rows("fu",[["פתחו את המשחק",op],["התחילו לשחק",g("f.start")],["שיחקו 5 דקות",g("f.t5")],["סיימו משימה",g("f.q1")],["חזרו ביום אחר",g("f.d2")],["נכנסו לחנות",g("f.shop")],["קנו בזוזים",g("f.buy")]].map(x=>[x[0],op?x[1]:0]),op);
+ rows("sr",pre(a,"src.",SR));rows("dv",pre(a,"dev.",DV));rows("he",pre(a,"hero.",HE));rows("ga",pre(a,"game.",GA));rows("ti",[1,5,10,20,40].map(n=>[n===1?"דקה ומעלה":n+" דקות ומעלה",g("t."+n)]),g("visit"));
+ let rn;try{rn=new Intl.DisplayNames("he",{type:"region"})}catch{}rows("ct",pre(a,"ctry.").map(([c,v])=>[rn?rn.of(c):c,v]));
+ const S=[],n=g("new");if(op<100)S.push(["עוד מוקדם לקבוע מחיר",`יש ${f(op)} שחקנים חדשים בטווח. כדאי לחכות לכ־100 לפחות, כי במספרים קטנים כמה חברים משנים את התמונה.`]);
+ if(op>=20){S.push([`${pc(g("f.t5"),op)} נשארים יותר מ־5 דקות`,g("f.t5")/op<.4?"הרבה עוזבים בהתחלה. לפני פרסום כדאי לשפר את הדקות הראשונות.":"ההתחלה מחזיקה אנשים, וזה בסיס טוב לפרסום."]);
+  S.push([`${pc(g("f.d2"),op)} חזרו ביום אחר`,"זה המספר החשוב ביותר למחיר: מנוי מתאים כשחוזרים שוב ושוב, ותשלום חד־פעמי כשמשחקים הרבה בבת אחת."]);
+  S.push([`${pc(g("f.shop"),op)} נכנסו לחנות, ו־${pc(g("f.buy"),op)} קנו בזוזים`,"זה מראה עניין בתוספות. זוזים הם לא כסף אמיתי, ולכן זה רמז ולא תחזית הכנסות."])}
+ const s=pre(a,"src.",SR);if(g("visit")>=20&&s[0])S.push([`המקור החזק: ${s[0][0]}`,`${pc(s[0][1],g("visit"))} מהכניסות. כדי להשוות פרסומים, הוסיפו לסוף הקישור \u2066?from=school1\u2069 (כל שם באנגלית), והשם יופיע ב״מאיפה מגיעים״.`]);
+ if(g("visit")>=50){const m=hr.reduce((q,x,i)=>x[0]>hr[q][0]?i:q,0);S.push([`השעה העמוסה: ${m}:00`,"כדאי לפרסם מעט לפניה."])}
+ $("say").replaceChildren(...S.map(([h,t])=>{const l=document.createElement("li"),q=document.createElement("b");q.textContent=h;l.append(q,t);return l}));
+ const C=[["day","שחקנים"],["new","חדשים"],["visit","כניסות"],["sec","דקות משחק"],["f.start","התחילו"],["f.t5","5 דקות"],["f.q1","סיימו משימה"],["f.d2","חזרו"],["f.shop","חנות"],["f.buy","קנו"],["coop","עם חברים"],["app","מותקן"]],T=[["תאריך",...C.map(c=>c[1])],...[...ds].reverse().map(d=>[d,...C.map(c=>Math.round(((D.days[d]||{})[c[0]]||0)/(c[0]==="sec"?60:1)))])];
+ $("tb").innerHTML=T.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join("")+"</tr>").join("");$("cv").onclick=()=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+T.map(r=>r.join(",")).join("\r\n")],{type:"text/csv"}));l.download=`mishakodesh-${D.today}.csv`;l.click()}}
+async function load(){if(!key){$("lk").hidden=false;$("nl").textContent="";return}try{const r=await fetch("/play/stats?d=180",{headers:{"x-key":key},cache:"no-store"});if(r.status===401){key="";try{localStorage.removeItem("mk-dash")}catch{}$("lk").hidden=false;$("bd").hidden=true;$("nl").textContent="המפתח לא נכון";return}if(!r.ok)throw 0;const was=D&&JSON.stringify(D.days);D=await r.json();$("lk").hidden=true;$("bd").hidden=false;live();if(was!==JSON.stringify(D.days))draw()}
+ catch{$("er").hidden=false;$("er").textContent="אין כרגע חיבור לשרת בנטליפיי. מנסה שוב בעוד חצי דקה.";if(!D)$("nl").textContent="לא ידוע כמה משחקים"}}
+$("rg").innerHTML=[[7,"7 ימים"],[30,"30 יום"],[90,"90 יום"]].map(([n,l])=>`<button data-n="${n}" aria-pressed="${n===R}">${l}</button>`).join("");$("rg").onclick=e=>{const n=+e.target.dataset.n;if(!n)return;R=n;for(const b of $("rg").children)b.setAttribute("aria-pressed",+b.dataset.n===n);draw()};
+$("lk").onsubmit=e=>{e.preventDefault();key=$("ky").value.trim();try{localStorage.setItem("mk-dash",key)}catch{}load()};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>D&&draw(),200)});load();setInterval(()=>{if(!document.hidden)load()},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script></body></html>
