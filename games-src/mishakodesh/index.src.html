@@ -186,6 +186,17 @@ body.arw #crew{display:none!important}.brs{list-style:none;margin:12px auto 0;pa
 #pane .mp .ic.now{animation:nw2 1.6s infinite}@keyframes nw2{50%{scale:1.18}}
 @media (max-width:760px),(max-height:480px){#pane .mp .ic{width:15px;height:15px}#pane .mp .ic.k-story{width:19px;height:19px}#pane .mp .ic.k-event{width:22px;height:22px}#pane .mp .ic.pd{width:7px;height:7px}#pane .mp .ic.k-chest{width:9px;height:9px}#pane .mp .cl{transform:scale(var(--iz,1)) translate(-50%,-14px)}#pane .mp .cl .ci b{font-size:10px}#pane .mp .cl .ci{padding:0 4px;min-height:0;border-width:1px}}
 #title #dock #hs{touch-action:none;-webkit-user-select:none;user-select:none}
+/* phone: the hero badge shares the top row with the coins */
+@media (pointer:coarse){
+#top,#hero{height:50px;box-sizing:border-box}#top{padding-block:0}
+#hero{top:calc(14px + var(--t));right:calc(20px + var(--r) + var(--tw,96px));padding:3px 10px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+#hero i{margin-top:3px}
+#obj{top:calc(72px + var(--t))}
+}
+@media (pointer:coarse) and (orientation:portrait){#hero{max-width:calc(100vw - var(--tw,96px) - 180px - var(--l) - var(--r));line-height:1.12;overflow:hidden}#hn{font-size:16px}#hp{display:block;margin:0;font-size:11px;overflow:hidden;text-overflow:ellipsis}#hero i{width:100%;flex:none}}
+@media (pointer:coarse) and (orientation:landscape){#hero i{width:100%;flex:none}#obj{top:calc(14px + var(--t));right:calc(28px + var(--r) + var(--tw,96px) + var(--hw,150px));max-width:min(340px,calc(100vw - var(--tw,96px) - var(--hw,150px) - 230px - var(--l) - var(--r)))}}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:389px){#top{padding-inline:8px}#zz{font-size:0;gap:5px}#hp{font-size:10.5px}#hero{padding-inline:7px}}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:339px){#hero{top:calc(70px + var(--t));right:calc(14px + var(--r));max-width:none}#obj{top:calc(128px + var(--t))}}
 </style></head><body><canvas id="cv" aria-label="עולם המשחק"></canvas>
 <div id="hud"><button id="mb" aria-label="פתיחת המפה"><canvas id="mini" width="220" height="220"></canvas></button><div id="top" class="pn"><span id="rk"></span><span id="zz"><i></i><b id="pts">0</b> זוזים</span></div><div id="obj" class="pn" hidden></div><div id="tm" hidden></div><div id="boss" class="pn" hidden><b></b><span><i></i></span></div><div id="zone"></div><div id="ptr" hidden><i></i><span></span></div><button id="act" class="b go" hidden><span id="actt"></span><kbd>Enter</kbd></button><button id="hero" class="pn"><span id="hn"></span><span id="hp"></span><i><span id="pw"></span></i></button><button id="es" aria-label="עצירה ותפריט"><i></i><i></i></button><div id="tch"><div id="joy"><b><i></i></b></div><div id="tb"><button id="ts">גיבור</button><button id="td">למטה</button><button id="tp">כוח</button><button id="tj">קפיצה</button></div></div></div>
 <div id="toasts" aria-live="polite"></div><div id="dlg" class="pn" role="dialog"></div><div id="card" role="dialog"></div>
