@@ -6,26 +6,29 @@ let sw = null; try { sw = navigator.serviceWorker || null; } catch { /* חסום
 let songs = [], cur = -1, order = [], shuffle = false, repeat = false, seeking = false, up = false;
 const time = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const src = s => new URL(`songs/${s.id}.mp3${s.v ? "?v=" + s.v : ""}`, location.href).href;
-const cover = (s, small) => `covers/${s.id}${small ? "-s" : ""}.jpg`;
+const cover = (s, kind = "") => `covers/${s.id}${kind}.jpg`; /* -s קטן, -b מטושטש לרקע הנגן */
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 let toastT; const toast = t => { const b = $("#toast"); b.textContent = t; b.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove("on"), 3200); };
 
 function draw() {
-  const s = songs[0], w = el("button", "week", `<span class="stage"><i class="disc"><img alt=""></i><img class="pic" alt=""></span><span class="row"><span class="tx"><b></b><small></small></span><span class="go"><svg><use/></svg><em></em></span></span>`);
-  w.querySelector(".pic").src = cover(s); w.querySelector(".disc img").src = cover(s, true); w.querySelector("b").textContent = s.title; w.querySelector("small").textContent = s.parasha;
+  const s = songs[0], w = el("button", "week", `<img alt=""><span class="cap"><span class="tx"><small>השיר של השבוע</small><b></b><small></small></span><span class="go"><svg><use/></svg></span></span>`);
+  w.querySelector("img").src = cover(s); w.querySelector("b").textContent = s.title; w.querySelector("b + small").textContent = s.parasha;
   w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
-    const li = el("li"), b = el("button", "song", `<img alt="" loading="lazy" width="62" height="62"><span><b></b><small></small></span><time></time><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>`);
-    b.querySelector("img").src = cover(x, true); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon ? "בקרוב" : time(x.dur);
+    const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><time></time>`);
+    b.querySelector("img").src = cover(x, "-s"); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon ? "בקרוב" : time(x.dur);
     b.onclick = () => pick(i); li.append(b); $("#list").append(li);
   });
   paint();
+  /* התמונות הגדולות נטענות מראש, כדי שהנגן ייפתח מיד וגם בלי אינטרנט */
+  const early = () => songs.slice(0, 12).forEach(x => ["", "-b"].forEach(k => { new Image().src = cover(x, k); }));
+  document.readyState === "complete" ? early() : addEventListener("load", early);
 }
 function pick(i) { if (i === cur) toggle(); else load(i); }
 function load(i) {
   cur = i; const s = songs[i];
   if (s.soon) { au.removeAttribute("src"); au.load(); toast("השיר יעלה לכאן בקרוב."); } else { au.src = src(s); play(); }
-  $("#m-img").src = cover(s, true); $("#s-img").src = cover(s); $("#s-disc").src = cover(s, true);
+  $("#m-img").src = cover(s, "-s"); $("#s-img").src = cover(s); $("#s-bg").src = cover(s, "-b");
   $("#m-title").textContent = $("#s-title").textContent = s.title; $("#s-par").textContent = s.parasha;
   $("#open").setAttribute("aria-label", `פתיחת הנגן: ${s.title}`);
   mini.hidden = false; tick(); paint();
@@ -45,7 +48,7 @@ function paint() {
   const on = cur >= 0 && !au.paused; root.classList.toggle("playing", on);
   document.querySelectorAll('[data-do="toggle"]').forEach(b => { b.setAttribute("aria-label", on ? "השהיה" : "ניגון"); b.querySelector("use").setAttribute("href", on ? "#i-pause" : "#i-play"); });
   document.querySelectorAll(".song").forEach((b, i) => { b.classList.toggle("on", i === cur); i === cur ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
-  const w = document.querySelector(".week"); if (w) { const now = on && cur === 0; w.classList.toggle("spin", now); w.querySelector("use").setAttribute("href", now ? "#i-pause" : "#i-play"); w.querySelector("em").textContent = now ? "השהיה" : "האזנה"; }
+  const u = document.querySelector(".week use"); if (u) u.setAttribute("href", on && cur === 0 ? "#i-pause" : "#i-play");
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = cur < 0 ? "none" : on ? "playing" : "paused";
 }
 const len = () => isFinite(au.duration) && au.duration > 0 ? au.duration : cur >= 0 ? songs[cur].dur : 0;
@@ -53,7 +56,7 @@ function tick() {
   const d = len(), t = seeking ? seek.value / 100 * d : au.currentTime, p = d ? t / d : 0;
   if (!seeking) seek.value = p * 100;
   seek.style.setProperty("--p", p * 100 + "%"); seek.setAttribute("aria-valuetext", `${time(t)} מתוך ${time(d)}`);
-  $("#t1").textContent = time(t); $("#t2").textContent = time(d); $("#m-bar").style.transform = `scaleX(${p})`;
+  $("#t1").textContent = time(t); $("#t2").textContent = "-" + time(d - t);
 }
 au.addEventListener("timeupdate", tick); au.addEventListener("durationchange", tick);
 ["play", "pause"].forEach(e => au.addEventListener(e, paint));
@@ -87,12 +90,14 @@ sheet.addEventListener("pointerup", drop); sheet.addEventListener("pointercancel
 
 /* התקנה למסך הבית */
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches || self !== top, btn = $("#install"); let ask = null;
+const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches || self !== top, btn = $("#install"), gone = () => { btn.hidden = true; }; let ask = null;
 if (ios && !app) btn.hidden = false;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; if (!app) btn.hidden = false; });
-addEventListener("appinstalled", () => { btn.hidden = true; });
-btn.onclick = async () => {
-  if (ask) { const a = ask; ask = null; a.prompt(); const r = await a.userChoice; if (r.outcome === "accepted") btn.hidden = true; return; }
+addEventListener("appinstalled", gone);
+$("#all-play").onclick = () => load(0);
+$("#all-mix").onclick = () => { if (!songs.length) return; if (!shuffle) document.querySelector('[data-do="shuffle"]').click(); load(Math.floor(Math.random() * songs.length)); mix(); };
+$("#install-go").onclick = async () => {
+  if (ask) { const a = ask; ask = null; a.prompt(); const r = await a.userChoice; if (r.outcome === "accepted") gone(); return; }
   $("#steps").innerHTML = '<li><svg><use href="#i-share"/></svg><span>לוחצים על כפתור השיתוף בדפדפן. אם לא רואים אותו, הוא בתפריט שלוש הנקודות</span></li><li><svg><use href="#i-plus"/></svg><span>בוחרים ״הוספה למסך הבית״</span></li>';
   $("#how").showModal();
 };

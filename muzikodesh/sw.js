@@ -1,6 +1,6 @@
 /* מוזיקודש בלי אינטרנט: הדף תמיד מנסה קודם את הרשת, ושיר שכבר נשמע מתנגן מהטלפון */
 const APP = "muzikodesh-app", SONGS = "muzikodesh-songs";
-const SHELL = ["./", "style.css", "app.js", "songs.json", "logo.webp", "f/rubik-he.woff2", "f/rubik-la.woff2", "icon/192.png", "app.webmanifest"];
+const SHELL = ["./", "style.css", "app.js", "songs.json", "logo.webp", "f/heebo-he.woff2", "f/heebo-la.woff2", "icon/192.png", "app.webmanifest"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
