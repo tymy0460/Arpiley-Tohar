@@ -11,7 +11,7 @@ function doPost(e) {
     for (var i = 1; i < rows.length; i++) if (rows[i][1] === p.id) { at = i + 1; break; }
     if (at && Number(rows[at - 1][3]) > n) return reply(true); // עדכון ישן שהגיע באיחור
     var done = p.done === true && n === 30;
-    var row = [new Date(), p.id, clean(p.name, 30), n, correct, done ? Math.round(correct / 30 * 100) : "", done ? "כן" : "", clean((p.wrong || []).join(", "), 600)];
+    var row = [new Date(), p.id, clean(p.name, 30), n, correct, done ? Math.min(100, correct * 4) : "", done ? "כן" : "", clean((p.wrong || []).join(", "), 600)];
     if (at) sheet.getRange(at, 1, 1, row.length).setValues([row]); else sheet.appendRow(row);
     return reply(true);
   } catch (err) {

@@ -95,7 +95,7 @@ function newTest(name) {
 }
 const right = () => S.got.filter(Boolean).length;
 const done = () => S.got.length === S.q.length;
-const score = () => Math.round(right() / S.q.length * 100);
+const score = () => Math.min(100, right() * 4);   /* 4 נקודות למילה: עד 5 טעויות זה עדיין 100 */
 
 /* ---------- שליחה למורה ---------- */
 let sending = false, retry = 0;

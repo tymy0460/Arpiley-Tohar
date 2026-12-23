@@ -35,15 +35,16 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
   }
   await page.waitForSelector(".finish");
   await page.waitForTimeout(1600);
-  assert.equal(await page.textContent("#num"), "93");
+  assert.equal(await page.textContent("#num"), "100");
   assert(/מנסה שוב/.test(await page.textContent("#send")), "offline is reported");
   await page.click("#other"); assert(await page.isVisible(".finish"), "cannot drop an unsent score");
   offline = false; await page.waitForFunction(() => document.querySelector("#send").textContent.includes("נשלח למורה"), null, { timeout: 25000 });
   await shot("g5");
   assert.equal(rows.length, 2, "one row per attempt");
-  assert.deepEqual([rows[1][2], rows[1][3], rows[1][4], rows[1][5], rows[1][6]], ["'=יוסף כהן", 30, 28, 93, "כן"]);
+  assert.deepEqual([rows[1][2], rows[1][3], rows[1][4], rows[1][5], rows[1][6]], ["'=יוסף כהן", 30, 28, 100, "כן"]);
   assert.equal(rows[1][7].split(", ").length, 2);
   assert.equal(post('{"id":"bad","n":1,"correct":1}').ok, false); assert.equal(post("nonsense").ok, false);
+  for (const [c, want] of [[30, 100], [25, 100], [24, 96], [10, 40], [0, 0]]) { post(JSON.stringify({ id: "zzzzzzzzz", name: "x", n: 30, correct: c, done: true })); assert.equal(rows.at(-1)[5], want, `score for ${c}`); }
   assert.equal(post(JSON.stringify({ id: rows[1][1], name: "x", n: 3, correct: 3 })).ok, true); assert.equal(rows[1][3], 30, "late update ignored");
   await page.click("#other"); assert(await page.isVisible("#join"));
   await page.setViewportSize({ width: 360, height: 600 }); await page.fill("#name", "דוד לוי"); await page.click(".big-btn");
