@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="מוזיקודש"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="anim">
 <svg hidden><defs>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.3v15.4c0 1 1.1 1.6 1.9 1.100l12-7.700c.8-.5.8-1.7 0-2.200l-12-7.700C8.1 2.7 7 3.3 7 4.300z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5.2" y="3.6" width="4.8" height="16.8" rx="1.4"/><rect x="14" y="3.6" width="4.8" height="16.8" rx="1.4"/></symbol>
@@ -45,7 +45,7 @@
     <button data-do="toggle" class="mb"><svg><use/></svg></button>
     <button data-do="next" aria-label="השיר הבא"><svg><use href="#i-next"/></svg></button>
   </div>
-  <div class="mseek" dir="ltr"><span class="t1">0:00</span><input type="range" class="sk" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"><span class="t2">0:00</span></div>
+  <div class="mseek" dir="ltr"><span class="t1">0:00</span><div class="rail"><input type="range" class="sk" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"></div><span class="t2">0:00</span></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="הנגן" inert>
   <div class="amb" aria-hidden="true"><img alt="" id="s-bg"></div>
@@ -53,7 +53,7 @@
   <div class="art"><img alt="" id="s-img"></div>
   <div class="ctl">
     <h2 id="s-title"></h2><p id="s-par"></p>
-    <div class="seek" dir="ltr"><input type="range" class="sk" id="seek" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"><span class="t1">0:00</span><span class="t2">0:00</span></div>
+    <div class="seek" dir="ltr"><div class="rail"><input type="range" class="sk" id="seek" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"></div><span class="t1">0:00</span><span class="t2">0:00</span></div>
     <div class="keys" dir="ltr">
       <button data-do="shuffle" class="opt" aria-label="ערבוב" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
       <button data-do="prev" aria-label="השיר הקודם"><svg class="flip"><use href="#i-next"/></svg></button>

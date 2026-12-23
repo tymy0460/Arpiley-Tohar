@@ -1,5 +1,5 @@
 [
-  {"id": "ahavat-chinam", "title": "אהבת חינם", "parasha": "פרשת ויחי", "dur": 282, "soon": true, "colors": ["#5a1a86", "#1c0838"], "fx": "glow"},
+  {"id": "ahavat-chinam", "title": "אהבת חינם", "parasha": "פרשת ויחי", "dur": 282, "soon": true, "colors": ["#1a5ad6", "#062468"], "fx": "glow"},
   {"id": "anashim-achim", "title": "אנשים אחים אנחנו", "parasha": "פרשת ויחי", "dur": 186, "soon": true, "colors": ["#a4530c", "#3a1602"], "fx": "wheat"},
   {"id": "gam-zo-letova", "title": "גם זו לטובה", "parasha": "פרשת ויגש", "dur": 205, "soon": true, "colors": ["#1750b4", "#071a44"], "fx": "gold"}
 ]

@@ -75,7 +75,7 @@ function paint() {
 const len = () => isFinite(au.duration) && au.duration > 0 ? au.duration : cur >= 0 ? songs[cur].dur : 0;
 function tick() {
   const d = len(), t = seeking !== null ? seeking / 100 * d : au.currentTime, p = d ? t / d * 100 : 0;
-  document.querySelectorAll(".sk").forEach(k => { if (seeking === null || +k.value !== +seeking) k.value = p; k.style.setProperty("--p", p + "%"); k.setAttribute("aria-valuetext", `${time(t)} מתוך ${time(d)}`); });
+  document.querySelectorAll(".sk").forEach(k => { k.value = p; k.parentNode.style.setProperty("--p", p + "%"); k.setAttribute("aria-valuetext", `${time(t)} מתוך ${time(d)}`); });
   document.querySelectorAll(".t1").forEach(e => { e.textContent = time(t); }); document.querySelectorAll(".t2").forEach(e => { e.textContent = "-" + time(d - t); });
   const lab = document.querySelector(".clock > span");
   if (lab) { lab.textContent = cur === 0 && t > 0 ? "נשאר לשיר" : "משך השיר"; clock(cur === 0 ? d - t : songs[0].dur); }
@@ -83,19 +83,43 @@ function tick() {
 au.addEventListener("timeupdate", tick); au.addEventListener("durationchange", tick);
 ["play", "pause"].forEach(e => au.addEventListener(e, paint));
 au.addEventListener("ended", () => { if (repeat) { au.currentTime = 0; play(); } else step(1); });
-au.addEventListener("error", () => { paint(); toast(navigator.onLine ? "השיר לא נטען. נסו שוב בעוד רגע." : "אין אינטרנט, והשיר הזה עוד לא נשמר בטלפון."); });
+const lost = () => { paint(); toast(navigator.onLine ? "השיר לא נטען. נסו שוב בעוד רגע." : "אין אינטרנט, והשיר הזה עוד לא נשמר בטלפון."); };
+au.addEventListener("error", () => { if (navigator.onLine && au.src && !au.src.startsWith("blob:")) whole(0); else lost(); });
 /* אחרי עשר שניות האזנה השיר נשמר בטלפון, כדי שיתנגן גם בלי אינטרנט */
-let kept = ""; au.addEventListener("timeupdate", () => { const c = sw && sw.controller; if (c && au.currentTime > 10 && kept !== au.src) { kept = au.src; c.postMessage({ keep: kept }); } });
-document.querySelectorAll(".sk").forEach(k => {
-  k.addEventListener("input", () => { seeking = k.value; tick(); });
-  k.addEventListener("change", () => { const t = k.value / 100 * len(); seeking = null; if (!songs[cur].soon) au.currentTime = t; tick(); });
+let kept = ""; au.addEventListener("timeupdate", () => { const c = sw && sw.controller; if (c && au.currentTime > 10 && kept !== au.src && !au.src.startsWith("blob:")) { kept = au.src; c.postMessage({ keep: kept }); } });
+/* מעבר לנקודה בשיר. אם השרת לא יודע לשלוח שיר מהאמצע, מורידים את כולו וממשיכים מאותה נקודה */
+function jump(t) {
+  if (cur < 0 || songs[cur].soon) return tick();
+  const s = au.seekable, far = s.length ? s.end(s.length - 1) : 0;
+  if (au.readyState > 0 && far + 1 < t && !au.src.startsWith("blob:")) return whole(t);
+  au.currentTime = t; tick();
+}
+let blob = "";
+async function whole(t) {
+  const i = cur, was = !au.paused || !!au.error;
+  try {
+    const r = await fetch(src(songs[i])); if (!r.ok) throw 0; const b = await r.blob(); if (cur !== i) return;
+    if (blob) URL.revokeObjectURL(blob); blob = URL.createObjectURL(b); au.src = blob;
+    au.addEventListener("loadedmetadata", () => { au.currentTime = t; tick(); }, { once: true }); was ? play() : au.load();
+  } catch { if (cur === i) lost(); }
+}
+/* הפס: נוגעים או גוררים בכל מקום לאורכו */
+document.querySelectorAll(".rail").forEach(box => {
+  const k = box.querySelector(".sk"); let on = null;
+  const at = e => { const r = box.getBoundingClientRect(); seeking = Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)); tick(); };
+  const end = ok => { if (on === null) return; on = null; box.classList.remove("held"); const t = seeking / 100 * len(); seeking = null; ok ? jump(t) : tick(); };
+  box.addEventListener("pointerdown", e => { if (on !== null || e.button) return; e.preventDefault(); on = e.pointerId; box.setPointerCapture(on); box.classList.add("held"); at(e); });
+  box.addEventListener("pointermove", e => { if (e.pointerId === on) at(e); });
+  box.addEventListener("pointerup", e => { if (e.pointerId === on) end(true); });
+  box.addEventListener("pointercancel", e => { if (e.pointerId === on) end(false); });
+  k.addEventListener("input", () => jump(k.value / 100 * len()));
 });
 
 const acts = { toggle, next: () => step(1), prev: () => step(-1),
   shuffle: b => { shuffle = !shuffle; if (shuffle) mix(); b.setAttribute("aria-pressed", shuffle); },
   repeat: b => { repeat = !repeat; b.setAttribute("aria-pressed", repeat); } };
 document.addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) acts[b.dataset.do](b); });
-if ("mediaSession" in navigator) for (const [k, f] of Object.entries({ play, pause: () => au.pause(), nexttrack: () => step(1), previoustrack: () => step(-1), seekto: d => { au.currentTime = d.seekTime; } })) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* הדפדפן לא תומך בכפתור הזה */ }
+if ("mediaSession" in navigator) for (const [k, f] of Object.entries({ play, pause: () => au.pause(), nexttrack: () => step(1), previoustrack: () => step(-1), seekto: d => jump(d.seekTime) })) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* הדפדפן לא תומך בכפתור הזה */ }
 
 function show(v) { up = v; root.classList.toggle("up", v); sheet.style.transform = ""; sheet.inert = !v; page.inert = v; mini.inert = v; (v ? $("#close") : $("#open")).focus({ preventScroll: true }); }
 const open = () => { if (up) return; history.pushState({ player: 1 }, ""); show(true); };
@@ -107,7 +131,7 @@ addEventListener("keydown", e => { if (e.key === "Escape") close(); });
 /* גרירה למטה סוגרת את הנגן */
 sheet.addEventListener("dragstart", e => e.preventDefault());
 let y0 = null, t0 = 0;
-sheet.addEventListener("pointerdown", e => { if (!e.target.closest("input,button")) { y0 = e.clientY; t0 = e.timeStamp; sheet.setPointerCapture(e.pointerId); sheet.classList.add("drag"); } });
+sheet.addEventListener("pointerdown", e => { if (!e.target.closest(".rail,button")) { y0 = e.clientY; t0 = e.timeStamp; sheet.setPointerCapture(e.pointerId); sheet.classList.add("drag"); } });
 sheet.addEventListener("pointermove", e => { if (y0 !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
 const drop = e => { if (y0 === null) return; const d = e.clientY - y0, fast = d / Math.max(1, e.timeStamp - t0) > .6; y0 = null; sheet.classList.remove("drag"); if (e.type === "pointerup" && (d > 140 || (fast && d > 40))) close(); else sheet.style.transform = ""; };
 sheet.addEventListener("pointerup", drop); sheet.addEventListener("pointercancel", drop);
