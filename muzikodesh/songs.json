@@ -1,5 +1,5 @@
 [
-  {"id": "ahavat-chinam", "title": "אהבת חינם", "parasha": "פרשת ויחי", "dur": 282, "soon": true, "colors": ["#1a5ad6", "#062468"], "fx": "glow"},
-  {"id": "anashim-achim", "title": "אנשים אחים אנחנו", "parasha": "פרשת ויחי", "dur": 186, "soon": true, "colors": ["#a4530c", "#3a1602"], "fx": "wheat"},
-  {"id": "gam-zo-letova", "title": "גם זו לטובה", "parasha": "פרשת ויגש", "dur": 205, "soon": true, "colors": ["#1750b4", "#071a44"], "fx": "gold"}
+  {"id": "ahavat-chinam", "title": "אהבת חינם", "parasha": "פרשת ויחי", "dur": 282, "soon": true, "colors": ["#1a5ad6", "#062468"], "fx": "glow", "suno": "c33d231a-e05d-4f5e-a2a7-e7cfef23123f"},
+  {"id": "anashim-achim", "title": "אנשים אחים אנחנו", "parasha": "פרשת ויחי", "dur": 186, "soon": true, "colors": ["#a4530c", "#3a1602"], "fx": "wheat", "suno": "5fed99d0-c99e-47cf-87ae-68a5aab63130"},
+  {"id": "gam-zo-letova", "title": "גם זו לטובה", "parasha": "פרשת ויגש", "dur": 205, "soon": true, "colors": ["#1750b4", "#071a44"], "fx": "gold", "suno": "072dde52-3508-41ac-883d-7e5f24a96634"}
 ]

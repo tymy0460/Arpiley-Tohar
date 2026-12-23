@@ -69,6 +69,8 @@ footer{text-align:center;margin-top:26px;font-size:14px;color:#523300}footer a{c
 .mseek{grid-column:1/3;padding:0 4px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:#ffffffc7;font-variant-numeric:tabular-nums}
 .mseek{margin-top:4px}.mseek span{min-width:32px}.mseek .t2{text-align:right}
 .dock #page{padding-bottom:calc(160px + var(--b))}.mini :focus-visible{outline-color:#fff}
+.ext{display:none}.is-ext .ext{display:block;grid-column:1/3;margin:10px 0 6px;height:152px;border-radius:18px;overflow:hidden;background:#1b2350}.ext iframe{display:block;width:100%;height:100%;border:0}
+.is-ext .mseek,.is-ext .mb{display:none}.dock:has(.is-ext) #page{padding-bottom:calc(270px + var(--b))}
 @media (max-width:350px){.mini .open img{width:42px;height:42px}.mini .open{gap:8px}.mini b{font-size:15px}.mk button{height:46px}.mk .mb{width:46px;height:46px}}
 
 /* פס ההתקדמות */
