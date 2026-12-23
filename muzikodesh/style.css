@@ -25,7 +25,7 @@ main{display:grid;gap:18px}
 .cap{position:relative;z-index:1;padding:0 22px 22px;margin-top:-64px}
 .week h3{font-size:40px;font-weight:800;line-height:1.05;margin:0}.week p{font-size:18px;color:#ffffffd1;margin:4px 0 18px}
 .go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:28px;background:#fff;color:var(--c2);font-size:19px;font-weight:700}.go svg{font-size:22px}
-.tag,.clock{display:none}
+.tag{display:none}
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .fx i{position:absolute;width:7px;height:7px;border-radius:50%;opacity:0;animation:up var(--d) linear var(--w) infinite}
 .fx-glow .fx i{background:#ffc67a;box-shadow:0 0 12px 3px #ff9a3c99;bottom:22%}
@@ -128,17 +128,9 @@ dialog button{width:100%;min-height:50px;border-radius:16px;background:var(--tin
 @keyframes hover{from{transform:translate(var(--tx),var(--ty)) rotate(var(--r))}to{transform:translate(var(--tx),calc(var(--ty) - 9px)) rotate(calc(var(--r)*.72))}}
 .anim .tag{display:block;position:absolute;z-index:2;top:168px;left:calc(50% - 150px);padding:7px 16px 8px;border-radius:15px;background:linear-gradient(#ffe48a,#f8c23c);color:#0a2258;font-size:18px;font-weight:700;line-height:1.1;box-shadow:0 5px 0 #b57a12,0 12px 20px -4px #0008;rotate:-8deg;animation:stamp .55s cubic-bezier(.2,1.6,.4,1) 1.15s both}.tag b{display:block;font-size:22px;font-weight:800}
 @keyframes stamp{from{opacity:0;transform:scale(2.4)}}
-.anim .cap{margin-top:20px;padding-bottom:28px}.anim .cap>*{animation:lift .6s var(--ease) both}.anim .tx{animation-delay:.75s!important}.anim .clock{animation-delay:.9s!important}.anim .go{animation-delay:1.05s!important}
+.anim .cap{margin-top:20px;padding-bottom:28px}.anim .cap>*{animation:lift .6s var(--ease) both}.anim .tx{animation-delay:.75s!important}.anim .go{animation-delay:.9s!important}
 @keyframes lift{from{opacity:0;transform:translateY(26px)}}
 .anim .week p{margin-bottom:14px}
-.anim .clock{display:block}.clock>span{display:block;font-size:16px;font-weight:600;color:#ffdf85;margin-bottom:8px}
-.clock div{display:flex;justify-content:center;gap:5px}.clock em{font:800 34px/60px Heebo,Arial,sans-serif;color:#ffdf85;padding:0 3px}
-.dg{position:relative;width:46px;height:62px;perspective:220px;filter:drop-shadow(0 4px 0 #a86f10)}
-.dg i{position:absolute;inset:0;border-radius:11px;background:linear-gradient(#ffe794,#fbcf55 49%,#a86f10 49.2%,#a86f10 50.8%,#f2bd3f 51%,#e2a42c);color:#0a2258;font:800 42px/62px Heebo,Arial,sans-serif;text-align:center;backface-visibility:hidden}
-.dg i:nth-child(odd){clip-path:inset(0 0 50%)}.dg i:nth-child(even){clip-path:inset(50% 0 0)}
-.dg i:nth-child(n+3){visibility:hidden}.turn i:nth-child(n+3){visibility:visible}
-.turn i:nth-child(3){animation:fold .3s ease-in both}.turn i:nth-child(4){animation:unfold .3s ease-out .3s both}
-@keyframes fold{to{transform:rotateX(-90deg)}}@keyframes unfold{from{transform:rotateX(90deg)}to{transform:none}}
 .anim .go{position:relative;overflow:hidden;margin-top:24px;min-height:62px;border-radius:31px;color:#0a2258;font-size:23px;font-weight:800;background:linear-gradient(#ffe48a,#f8c23c);box-shadow:0 7px 0 #b57a12,0 18px 26px -8px #0009;transition:translate .12s,box-shadow .12s}
 .anim .go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#0000 40%,#ffffffb3 50%,#0000 60%);transform:translateX(-100%);animation:shine 4.5s ease-in-out 2.2s infinite}
 @keyframes shine{35%,100%{transform:translateX(100%)}}

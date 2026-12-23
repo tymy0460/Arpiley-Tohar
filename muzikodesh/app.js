@@ -12,13 +12,13 @@ let toastT; const toast = t => { const b = $("#toast"); b.textContent = t; b.cla
 
 function draw() {
   const s = songs[0], w = el("article", "week fx-" + s.fx, `<div class="fan" aria-hidden="true"></div><div class="fx" aria-hidden="true">${"<i></i>".repeat(16)}</div><span class="tag" aria-hidden="true">חדש<b>השבוע</b></span>
-    <div class="cap"><div class="tx"><h3></h3><p></p></div><div class="clock" aria-hidden="true"><span></span><div dir="ltr"></div></div><button class="go"><svg><use/></svg><span>להאזנה לשיר</span></button></div>`);
+    <div class="cap"><div class="tx"><h3></h3><p></p></div><button class="go"><svg><use/></svg><span>להאזנה לשיר</span></button></div>`);
   /* המניפה: השיר החדש מקדימה, ומאחוריו עוד שניים */
   songs.slice(0, 3).reverse().forEach(x => { const m = el("img"); m.alt = ""; m.src = cover(x); w.querySelector(".fan").append(m); });
   s.colors.forEach((c, i) => w.style.setProperty("--c" + (i + 1), c));
   w.querySelectorAll(".fx i").forEach((e, i) => { const r = k => (Math.sin((i + 1) * k) + 1) / 2; e.style.cssText = `left:${(i * 61 + 7) % 100}%;--s:${(.5 + r(3.1)).toFixed(2)};--d:${(6 + r(7.7) * 7).toFixed(1)}s;--w:${(-r(5.3) * 13).toFixed(1)}s;--x:${Math.round(r(9.1) * 60 - 30)}px`; });
   w.querySelector("h3").textContent = s.title; w.querySelector("p").textContent = s.parasha;
-  w.onclick = () => pick(0); $("#week").append(w); clock(0, true); setTimeout(tick, 1300);
+  w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
     const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><time></time>`);
     b.querySelector("img").src = cover(x, "-s"); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon && !x.suno ? "בקרוב" : time(x.dur);
@@ -28,21 +28,6 @@ function draw() {
   /* התמונות הגדולות נטענות מראש, כדי שהנגן ייפתח מיד וגם בלי אינטרנט */
   const early = () => songs.slice(0, 12).forEach(x => ["", "-b"].forEach(k => { new Image().src = cover(x, k); }));
   document.readyState === "complete" ? early() : addEventListener("load", early);
-}
-/* שעון ספרות מתהפכות על כרטיס השיר החדש: משך השיר, ובזמן ניגון הזמן שנשאר */
-let shown = "";
-function clock(sec, fresh) {
-  const box = document.querySelector(".clock div"); if (!box) return;
-  const v = Math.max(0, Math.round(sec)), txt = String(Math.floor(v / 60)).padStart(2, "0") + String(v % 60).padStart(2, "0");
-  if (fresh || !box.children.length) { box.innerHTML = [0, 1, 2, 3].map(i => (i === 2 ? "<em>:</em>" : "") + "<span class=\"dg\"><i></i><i></i><i></i><i></i></span>").join(""); shown = "0000"; box.querySelectorAll(".dg i").forEach(e => { e.textContent = "0"; }); }
-  if (txt === shown) return;
-  box.querySelectorAll(".dg").forEach((d, i) => {
-    if (txt[i] === shown[i]) return;
-    const [top, low, fall, rise] = d.children; clearTimeout(d.t); d.classList.remove("turn"); void d.offsetWidth;
-    low.textContent = fall.textContent = shown[i]; top.textContent = rise.textContent = txt[i]; d.classList.add("turn");
-    d.t = setTimeout(() => { low.textContent = txt[i]; d.classList.remove("turn"); }, 620);
-  });
-  shown = txt;
 }
 /* עד שיש קובץ שיר, מתנגן הנגן הרשמי של סונו בתוך הבר */
 const ext = s => !!(s && s.soon && s.suno);
@@ -81,8 +66,6 @@ function tick() {
   const d = len(), t = seeking !== null ? seeking / 100 * d : au.currentTime, p = d ? t / d * 100 : 0;
   document.querySelectorAll(".sk").forEach(k => { k.value = p; k.parentNode.style.setProperty("--p", p + "%"); k.setAttribute("aria-valuetext", `${time(t)} מתוך ${time(d)}`); });
   document.querySelectorAll(".t1").forEach(e => { e.textContent = time(t); }); document.querySelectorAll(".t2").forEach(e => { e.textContent = "-" + time(d - t); });
-  const lab = document.querySelector(".clock > span");
-  if (lab) { lab.textContent = cur === 0 && t > 0 ? "נשאר לשיר" : "משך השיר"; clock(cur === 0 ? d - t : songs[0].dur); }
 }
 au.addEventListener("timeupdate", tick); au.addEventListener("durationchange", tick);
 ["play", "pause"].forEach(e => au.addEventListener(e, paint));
