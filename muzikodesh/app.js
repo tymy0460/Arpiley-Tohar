@@ -11,11 +11,11 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 let toastT; const toast = t => { const b = $("#toast"); b.textContent = t; b.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => b.classList.remove("on"), 3200); };
 
 function draw() {
-  const s = songs[0], w = el("button", "week", `<span class="pic"><img alt=""></span><span class="row"><span><b></b><small></small></span><span class="go"><svg><use/></svg></span></span>`);
-  w.querySelector("img").src = cover(s); w.querySelector("b").textContent = s.title; w.querySelector("small").textContent = s.parasha;
+  const s = songs[0], w = el("button", "week", `<span class="stage"><i class="disc"><img alt=""></i><img class="pic" alt=""></span><span class="row"><span class="tx"><b></b><small></small></span><span class="go"><svg><use/></svg><em></em></span></span>`);
+  w.querySelector(".pic").src = cover(s); w.querySelector(".disc img").src = cover(s, true); w.querySelector("b").textContent = s.title; w.querySelector("small").textContent = s.parasha;
   w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
-    const li = el("li"), b = el("button", "song", `<img alt="" loading="lazy" width="62" height="62"><span><b></b><small></small></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><time></time>`);
+    const li = el("li"), b = el("button", "song", `<img alt="" loading="lazy" width="62" height="62"><span><b></b><small></small></span><time></time><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>`);
     b.querySelector("img").src = cover(x, true); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon ? "בקרוב" : time(x.dur);
     b.onclick = () => pick(i); li.append(b); $("#list").append(li);
   });
@@ -25,7 +25,7 @@ function pick(i) { if (i === cur) toggle(); else load(i); }
 function load(i) {
   cur = i; const s = songs[i];
   if (s.soon) { au.removeAttribute("src"); au.load(); toast("השיר יעלה לכאן בקרוב."); } else { au.src = src(s); play(); }
-  $("#m-img").src = cover(s, true); $("#s-img").src = cover(s); $("#s-bg").src = cover(s, true);
+  $("#m-img").src = cover(s, true); $("#s-img").src = cover(s); $("#s-disc").src = cover(s, true);
   $("#m-title").textContent = $("#s-title").textContent = s.title; $("#s-par").textContent = s.parasha;
   $("#open").setAttribute("aria-label", `פתיחת הנגן: ${s.title}`);
   mini.hidden = false; tick(); paint();
@@ -45,7 +45,7 @@ function paint() {
   const on = cur >= 0 && !au.paused; root.classList.toggle("playing", on);
   document.querySelectorAll('[data-do="toggle"]').forEach(b => { b.setAttribute("aria-label", on ? "השהיה" : "ניגון"); b.querySelector("use").setAttribute("href", on ? "#i-pause" : "#i-play"); });
   document.querySelectorAll(".song").forEach((b, i) => { b.classList.toggle("on", i === cur); i === cur ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
-  const u = document.querySelector(".week use"); if (u) u.setAttribute("href", on && cur === 0 ? "#i-pause" : "#i-play");
+  const w = document.querySelector(".week"); if (w) { const now = on && cur === 0; w.classList.toggle("spin", now); w.querySelector("use").setAttribute("href", now ? "#i-pause" : "#i-play"); w.querySelector("em").textContent = now ? "השהיה" : "האזנה"; }
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = cur < 0 ? "none" : on ? "playing" : "paused";
 }
 const len = () => isFinite(au.duration) && au.duration > 0 ? au.duration : cur >= 0 ? songs[cur].dur : 0;
