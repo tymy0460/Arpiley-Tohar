@@ -27,21 +27,25 @@
 <div id="page">
   <header><h1><img src="logo.webp" width="936" height="640" alt="מוזיקודש"></h1></header>
   <main>
-    <div class="top">
-      <div id="week"></div>
-      <div id="install" class="install" hidden><img src="icon/180.png" width="48" height="48" alt=""><p><b>מוזיקודש בטלפון</b>אייקון במסך הבית</p><button id="install-go">התקנה</button></div>
-    </div>
+    <section class="new" aria-labelledby="h-new"><h2 id="h-new">מה חדש השבוע</h2><div id="week"></div></section>
     <section class="panel" aria-labelledby="h-all">
       <h2 id="h-all">כל השירים</h2>
       <div class="acts"><button id="all-play"><svg><use href="#i-play"/></svg>ניגון</button><button id="all-mix"><svg><use href="#i-shuffle"/></svg>ערבוב</button></div>
       <ul id="list"></ul>
     </section>
+    <div id="install" class="install" hidden><img src="icon/180.png" width="48" height="48" alt=""><p><b>מוזיקודש בטלפון</b>אייקון במסך הבית</p><button id="install-go">התקנה</button></div>
   </main>
   <footer>מבית <a href="../">ערפילי טוהר</a></footer>
 </div>
-<div id="mini" class="mini" hidden>
-  <button class="open" id="open"><img alt="" id="m-img"><span id="m-title"></span></button>
-  <button class="ic" data-do="toggle"><svg><use/></svg></button><button class="ic nx" data-do="next" aria-label="השיר הבא"><svg><use href="#i-next"/></svg></button>
+<div id="mini" class="mini" role="region" aria-label="השיר שמתנגן" hidden>
+  <img class="tone" alt="" id="m-bg">
+  <button class="open" id="open"><img alt="" id="m-img"><span><b id="m-title"></b><small id="m-par"></small></span></button>
+  <div class="mk" dir="ltr">
+    <button data-do="prev" aria-label="השיר הקודם"><svg class="flip"><use href="#i-next"/></svg></button>
+    <button data-do="toggle" class="mb"><svg><use/></svg></button>
+    <button data-do="next" aria-label="השיר הבא"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <div class="mseek" dir="ltr"><span class="t1">0:00</span><input type="range" class="sk" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"><span class="t2">0:00</span></div>
 </div>
 <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="הנגן" inert>
   <div class="amb" aria-hidden="true"><img alt="" id="s-bg"></div>
@@ -49,7 +53,7 @@
   <div class="art"><img alt="" id="s-img"></div>
   <div class="ctl">
     <h2 id="s-title"></h2><p id="s-par"></p>
-    <div class="seek" dir="ltr"><input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+    <div class="seek" dir="ltr"><input type="range" class="sk" id="seek" min="0" max="100" step="0.1" value="0" aria-label="מיקום בשיר"><span class="t1">0:00</span><span class="t2">0:00</span></div>
     <div class="keys" dir="ltr">
       <button data-do="shuffle" class="opt" aria-label="ערבוב" aria-pressed="false"><svg><use href="#i-shuffle"/></svg></button>
       <button data-do="prev" aria-label="השיר הקודם"><svg class="flip"><use href="#i-next"/></svg></button>
