@@ -7,6 +7,8 @@ const KS2=['lean','twist','side','hx','hy','dy'],KA=['l','r','la','ra','w'];
 const zero=p=>{for(const k of KS2)p[k]=0;for(const k of KA)p[k].fill(0);return p},addp=(o,p,w)=>{for(const k of KS2)o[k]+=p[k]*w;for(const k of KA)for(let i=0;i<o[k].length;i++)o[k][i]+=p[k][i]*w};
 const set=(o,a)=>{for(const k in a)Array.isArray(a[k])?a[k].forEach((x,i)=>o[k][i]=x):o[k]=a[k];return o},s=Math.sin,c=Math.cos,mx=Math.max;
 const T0=mk();
+/* two bones from a joint to a point dn below and fw in front: [upper angle with the knee forward, bend, upper angle with the elbow back] */
+const ik=(u,f,dn,fw)=>{const d=Math.min(Math.hypot(dn,fw),(u+f)*.999),g=180/Math.PI,t=Math.atan2(fw,dn),x=Math.acos(clamp((u*u+d*d-f*f)/(2*u*d),-1,1)),b=Math.PI-Math.acos(clamp((u*u+f*f-d*d)/(2*u*f),-1,1));return[(t+x)*g,b*g,(t-x)*g]};
 const POSE={
  /* a = {ph,amp,sp,vy,t,act,bank,ch,k} */
  idle(o,a){const b=s(a.t*1.7+a.ph0);return set(o,{l:[3,5,4,0],r:[-4,5,3,0],la:[3+b*1.5,9,14,0],ra:[-2-b*1.5,9,16,0],lean:.5+b*.5,twist:-4,side:0,hx:2+b*1.2,hy:5+s(a.t*.45+a.ph0)*9,dy:-.012-b*.004,w:[s(a.t*1.1)*.03,0,-.04+s(a.t*1.4)*.02]})},
@@ -17,6 +19,8 @@ const POSE={
  charge(o,a){const q=a.ch;return set(o,{l:[46+q*26,9,78+q*38,-4],r:[30+q*26,9,86+q*34,-4],la:[-46-q*20,22,20,0],ra:[-46-q*20,22,20,0],lean:20+q*16,twist:0,side:0,hx:-22-q*8,hy:0,dy:-.17-q*.16,w:[0,.05*q,-.18]})},
  /* waiting for the start of a run: tall, one leg back, arms ready */
  ready(o,a){const b=s(a.t*9)*1.2;return set(o,{l:[24,4,16,0],r:[-24,4,10,16],la:[-34+b,12,58,0],ra:[34-b,12,58,0],lean:7,twist:8,side:0,hx:-4,hy:-6,dy:-.05,w:[.02*s(a.t*5),.06,-.24]})},
+ /* sprinter in the blocks. ch 0 = on your marks, 1 = set. Feet and hands are placed on the ground, the joints follow */
+ marks(o,a){const q=clamp((a.ch-.15)/.75),k=q*q*(3-2*q),h=.60+.19*k+s(a.t*7)*.006*k,le=66+33*k,R=Math.PI/180,sy=h+B.torso*.88*c(le*R),sz=B.torso*.88*s(le*R),l=ik(B.thigh,B.shin,h-.13,.10),r=ik(B.thigh,B.shin,h-.19,-.46),m=ik(B.up,B.fo,sy-.10,.03);return set(o,{l:[l[0],5,l[1],6],r:[r[0],5,r[1],34],la:[le+m[2],7,m[1],0],ra:[le+m[2],7,m[1],0],lean:le,twist:0,side:0,hx:-34-10*k,hy:0,dy:h-B.thigh-B.shin-B.foot,w:[.05*s(a.t*4),-.42,.16]})},
  fly(o,a){const w=s(a.t*2.4);return set(o,{l:[4+w*3,3,8,38],r:[-8-w*3,3,16,38],la:[-20,16+w*3,10,0],ra:[166,8,10,0],lean:0,twist:0,side:w*2,hx:-38,hy:0,dy:0,w:[.05*w,.10+.04*s(a.t*13),-.28]})},
  hover(o,a){const w=s(a.t*2);return set(o,{l:[12+w*3,4,22,22],r:[-6-w*3,4,28,24],la:[6,34+w*4,28,0],ra:[6,34-w*4,28,0],lean:0,twist:0,side:0,hx:2,hy:0,dy:0,w:[.05*w,-.04,-.22]})},
  swing(o,a){const k=clamp(a.vy/14,-1,1);return set(o,{l:[34+k*26,3,46-k*16,22],r:[2+k*30,3,64-k*22,26],la:[-22-k*20,34,36,0],ra:[172,4,8,0],lean:-6-k*12,twist:-14,side:-5,hx:-6,hy:0,dy:0,w:[.06*s(a.t*9),.10-k*.2,-.62]})},
