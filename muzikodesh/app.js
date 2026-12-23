@@ -20,7 +20,7 @@ function draw() {
   w.querySelector("h3").textContent = s.title; w.querySelector("p").textContent = s.parasha;
   w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
-    const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><time></time>`);
+    const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><time></time>`);
     b.querySelector("img").src = cover(x, "-s"); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon && !x.suno ? "בקרוב" : time(x.dur);
     b.onclick = () => pick(i); li.append(b); $("#list").append(li);
   });
@@ -30,10 +30,13 @@ function draw() {
   document.readyState === "complete" ? early() : addEventListener("load", early);
 }
 /* עד שיש קובץ שיר, מתנגן הנגן הרשמי של סונו בתוך הבר */
-const ext = s => !!(s && s.soon && s.suno);
+const ext = s => !!(s && s.suno);
+const open_suno = s => window.open("https://suno.com/song/" + s.suno, "_blank", "noopener");
 function pick(i) { if (i === cur) { if (!ext(songs[i])) toggle(); } else load(i); }
 function load(i) {
   cur = i; const s = songs[i];
+  /* שיר של סונו נפתח אצלם בלשונית חדשה: הנגן המוטמע לא מנגן כאן */
+  if (ext(s)) { open_suno(s); return; }
   const box = $("#ext"); box.replaceChildren(); mini.classList.toggle("is-ext", ext(s)); $("#open").disabled = ext(s);
   if (ext(s)) { const f = el("iframe"); f.title = `נגן השיר: ${s.title}`; f.allow = "autoplay; encrypted-media"; f.src = "https://suno.com/embed/" + s.suno; box.append(f); }
   if (s.soon) { au.removeAttribute("src"); au.load(); if (!ext(s)) toast("השיר יעלה לכאן בקרוב."); } else { au.src = src(s); play(); }
