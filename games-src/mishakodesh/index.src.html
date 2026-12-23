@@ -171,13 +171,11 @@ body.arw #crew{display:none!important}.brs{list-style:none;margin:12px auto 0;pa
 #title #dock #tri{position:absolute;left:14px;bottom:12px;width:28px;height:28px;min-width:0;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1.5px solid #fff;border-radius:50%;background:#ffffff24;color:#fff;box-shadow:none}
 #title #dock #tri::before{content:"";position:absolute;inset:-9px}
 #tri svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#trl{position:absolute;left:50px;bottom:12px;height:28px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;border-radius:14px;background:#2b193af5;border:1.5px solid #ffc531;color:#fff;font:700 13px/1.15 Heebo,Arial,sans-serif;text-align:center;white-space:nowrap}#trl[hidden]{display:none}
-#dock:has(#insb) #trl{right:calc(50% + 46px);padding:0 4px;justify-content:center;white-space:normal;font-size:10.5px}
 /* no room beside the install link: the open label gets a row of its own */
-@media (max-width:374px),(orientation:landscape){#title #dock:has(#insb):has(#trl:not([hidden])){padding-bottom:48px}#dock:has(#insb) #trl{right:auto;padding:0 12px;white-space:nowrap;font-size:13px}}
 /* no install button: the hourglass sits in the top left corner and the row under the buttons is gone */
-#title #dock:not(:has(#insb)){padding-bottom:14px}#title #dock:not(:has(#insb)) #tri{bottom:auto;top:12px}#dock:not(:has(#insb)) #trl{bottom:auto;top:12px}
-#title #dock:not(:has(#insb)):has(#trl:not([hidden])){padding-top:50px}
+#title #dock:not(:has(#insb)){padding-bottom:14px}#title #dock:not(:has(#insb)) #tri{bottom:auto;top:12px}
+#title #trl{margin-top:auto;width:100%;max-width:470px;box-sizing:border-box;padding:12px 16px;border-radius:24px;text-align:center;color:#fff;font:700 18px/1.2 Heebo,Arial,sans-serif;text-shadow:0 1px 4px #000a;background:rgba(29,15,48,.45);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid #ffffff55;box-shadow:0 8px 20px #0004,inset 0 1px 0 #ffffff77}#title #trl[hidden]{display:none}#title #trl:not([hidden])+#dock{margin-top:9px}
+@media (orientation:landscape){#title #trl{max-width:760px;padding:7px 16px;font-size:16px}}
 @media (orientation:landscape){#title #dock:not(:has(#insb)){padding-left:52px}}
 #title #dock #gw #go{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;font-family:"Suez One",serif}
 #title #dock #gw #go::after{content:"";width:13px;height:17px;background:currentColor;clip-path:polygon(100% 0,0 50%,100% 100%)}
@@ -215,7 +213,7 @@ body.arw #crew{display:none!important}.brs{list-style:none;margin:12px auto 0;pa
 <div id="toasts" aria-live="polite"></div><div id="dlg" class="pn" role="dialog"></div><div id="card" role="dialog"></div>
 <div id="menu"><div id="bar"><div id="tabs"></div><button data-f class="b" id="mx">סגירה</button></div><div id="pane"></div></div>
 <div id="game"><div id="gb"><b id="gt"></b><button class="b" id="gx">חזרה לעולם</button></div><div id="gf"></div></div>
-<div id="title"><div id="tt"><h1>משחקודש</h1><img src="logo.webp" alt="" width="760" height="574"></div><div id="dock"><p id="dn" aria-live="polite"></p><div id="hs"></div><div id="gw"><button data-f class="b go" id="go">התחילו לשחק</button></div><button data-f type="button" id="tri" aria-label="גרסת התנסות חינמית זמנית" aria-expanded="false" onclick="var l=document.getElementById('trl');l.hidden=!l.hidden;this.setAttribute('aria-expanded',!l.hidden)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.5h13M5.5 21.5h13M7 2.5L12 11.5 17 2.5M7 21.5L12 12.5 17 21.5"/></svg></button><span id="trl" role="status" hidden>גרסת התנסות חינמית זמנית</span></div></div>
+<div id="title"><div id="tt"><h1>משחקודש</h1><img src="logo.webp" alt="" width="760" height="574"></div><span id="trl" role="status" hidden>גרסת התנסות חינמית זמנית</span><div id="dock"><p id="dn" aria-live="polite"></p><div id="hs"></div><div id="gw"><button data-f class="b go" id="go">התחילו לשחק</button></div><button data-f type="button" id="tri" aria-label="גרסת התנסות חינמית זמנית" aria-expanded="false" onclick="var l=document.getElementById('trl');l.hidden=!l.hidden;this.setAttribute('aria-expanded',!l.hidden)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2.5h13M5.5 21.5h13M7 2.5L12 11.5 17 2.5M7 21.5L12 12.5 17 21.5"/></svg></button></div></div>
 <div id="load"><img src="logo.webp" alt="" width="760" height="574"><h1>משחקודש</h1><div><i id="lb"></i></div><p id="lt">טוענים את המשחק…</p></div>
 <button id="rc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="9.5" rx="1.5"/><path d="M6 17h5"/><rect x="16.5" y="9" width="5.5" height="11" rx="1.5"/></svg>שליטה מהמחשב</button>
 <script src="pad.js"></script><script src="live.js"></script><script src="music.js"></script>
