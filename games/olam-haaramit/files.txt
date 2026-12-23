@@ -49,7 +49,7 @@ eb84856839 icon/mask.png 209250
 4ea94adc19 install.js 10039
 514166d720 logo.webp 93068
 52ba3259cd mic.js 733
-0b73a60fd2 music.js 2858
+8ef1892119 music.js 3930
 b41b91e21f n/ari.webp 64014
 4bc6f3c51a n/arn.webp 61962
 0c1e37580b n/boss.webp 64930
