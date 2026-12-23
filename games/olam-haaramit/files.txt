@@ -9,7 +9,7 @@ f1f7cfaef5 f/3.woff2 12036
 b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
-f31e1a05ce game.js 1159091
+77750f940c game.js 1175422
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -55,6 +55,7 @@ b41b91e21f n/ari.webp 64014
 0c1e37580b n/boss.webp 64930
 179f084c47 n/br.webp 65226
 d601777ebd n/def.webp 65020
+f1d3a43445 n/ev30.webp 33402
 26f8f44c8e n/fall.webp 53832
 92b4e5c1d7 n/frog.webp 59688
 fd3a5951be n/gate.webp 40914
@@ -77,6 +78,7 @@ fe27abce23 p/c2.webp 12364
 d9b9d718b1 p/c3.webp 9264
 f11613b217 p/c4.webp 9648
 c83f32dcb6 p/c5.webp 9482
+286eb27bbc p/c6.webp 22674
 fb242b880a p/gal.webp 14972
 180ff92c35 p/hed.webp 31038
 d5fadc025e p/namer.webp 26914
