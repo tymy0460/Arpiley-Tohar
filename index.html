@@ -430,6 +430,12 @@ a.row:hover{background:#fff}
 .t-game.pic .lg0,.panel.one .lg0{position:static;display:block;width:auto;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(10,18,40,.55))}
 .t-game.pic>.lg0{position:absolute;inset:14px auto auto 14px;height:min(42%,104px);z-index:1}
 .t-game.pic .lbl:not(:has(em)){visibility:hidden}.t-game.pic .lg0~.lbl{background:none;padding:0}.t-game.pic h3{text-shadow:0 2px 10px rgba(10,18,40,.6)}
+.board .t-game{grid-row:span 2}.board .t-music,.board .t-torah{grid-column:span 4}.board .t-site{grid-column:span 12;min-height:300px}
+.board .t-game.pic{align-items:center;text-align:center;padding:32px 22px 36px}
+.board .t-game.pic>.lg0{position:static;height:auto;width:min(94%,340px);margin:auto auto 0;inset:auto}
+.board .t-game.pic h3{margin-top:14px;font-size:clamp(40px,3.6vw,56px)}
+.board .t-game.pic .lbl{position:absolute;top:22px;right:22px}
+.board .t-game.pic .go{align-self:center;margin-top:20px}.board .t-game.pic .go .b{font-size:20px;padding:15px 40px}
 .panel.one{position:relative;color:#fff}.panel.one .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
 .panel.one.lg::after{content:"";position:absolute;inset:0;padding:0;-webkit-mask:none;mask:none;background:linear-gradient(270deg,rgba(10,18,40,.8),rgba(10,18,40,.45) 34%,rgba(10,18,40,0) 56%)}
 .panel.one .ptx{position:relative;z-index:1;justify-content:center;align-items:flex-start;gap:16px}.panel.one .lg0{height:min(30vh,230px)}.panel.one .ptx h3{margin:0;text-shadow:0 3px 16px rgba(10,18,40,.6)}.panel.one .go .b{font-size:20px;padding:15px 38px}
@@ -514,7 +520,7 @@ a.row:hover{background:#fff}
 @media (max-width:1180px){
   .links a{padding:10px 12px;font-size:15px}
   .bar a{padding:17px 18px}.bar b{font-size:22px}
-  .t-news{grid-column:span 12;grid-row:span 1}.t-music{grid-column:span 6}.t-game{grid-column:span 6}.t-torah{grid-column:span 6}.t-site{grid-column:span 6}
+  .t-news{grid-column:span 12;grid-row:span 1}.board .t-music{grid-column:span 6}.board .t-game{grid-column:span 6;grid-row:span 2}.board .t-torah{grid-column:span 6}.board .t-site{grid-column:span 12}
   .slist{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:860px){
@@ -531,6 +537,7 @@ a.row:hover{background:#fff}
   .bar a:nth-child(n+3){border-top:1px solid var(--line)}
   .bar a:nth-child(even){border-inline-start:1px solid var(--line)}
   .bar a:last-child{grid-column:span 2}
+  .hcopy{top:max(84px,8.5vh)}.hcopy h1{font-size:min(clamp(78px,14.6vw,226px),14vh);margin-top:10px}.hme{width:64px}.bar{bottom:14px}.bar a{padding:9px 14px}.bar b{font-size:18px}
   .film{height:auto;padding:90px 0 40px}
   .film .sticky{position:relative;height:auto;display:block}
   .fhead{position:relative;top:0}
@@ -539,6 +546,7 @@ a.row:hover{background:#fff}
   .whead{flex-direction:column;align-items:start;gap:16px}
   .board{grid-template-columns:1fr;grid-auto-rows:auto}
   .tile,.t-news,.t-music,.t-game,.t-torah,.t-site{grid-column:auto;grid-row:auto;min-height:250px}
+  .board .t-game,.board .t-music,.board .t-torah,.board .t-site{grid-column:auto;grid-row:auto}.board .t-game.pic{min-height:440px;padding:28px 18px 30px}.board .t-site{min-height:250px}
   .t-news .np{grid-template-columns:40% 1fr;gap:18px}
   .sections .sticky{position:relative;height:auto;padding:80px 0 30px}
   .prog{display:none}
