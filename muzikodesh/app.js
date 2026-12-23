@@ -20,8 +20,9 @@ function draw() {
   w.querySelector("h3").textContent = s.title; w.querySelector("p").textContent = s.parasha;
   w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
-    const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><time></time>`);
+    const li = el("li"), b = el("button", "song", `<span class="pic"><img alt="" loading="lazy"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tx"><b></b><small></small></span><time></time><span class="sz"><svg aria-hidden="true"><use href="#i-play"/></svg>לשמיעה ב־Suno</span>`);
     b.querySelector("img").src = cover(x, "-s"); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon && !x.suno ? "בקרוב" : time(x.dur);
+    if (!x.suno) b.querySelector(".sz").remove();
     b.onclick = () => pick(i); li.append(b); $("#list").append(li);
   });
   paint();
