@@ -2,7 +2,7 @@
 import {T,Bt,M,clamp,mix,rnd,floorAt} from './core.js';import {CY,CN,SP,UB} from './geo.js';import {mats} from './city.js';
 const PI=Math.PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const DK='#4a2590',PU='#8a4be8',LI='#c49bff',CC='#5ff2ff',BK='#2a2244',WT='#fff8ea',GO='#ffc531',MD='#2a62d8';
-export const vs={k:0,f:0,t:1,tap:-1,w:0,sa:0,dr:0,spd:0,to:0,br:0,bd:1,ld:1,yl:0,yaw:0,rx:0,rz:0,vf:0,st:0,sh:0,hit:0};
+export const vs={k:0,f:0,t:1,tap:-1,w:0,sa:0,dr:0,spd:0,to:0,br:0,ra:0,rw:0,bd:1,ld:1,yl:0,yaw:0,rx:0,rz:0,vf:0,st:0,sh:0,hit:0};
 export const VG=new T.Group();const VB=new T.Group();VG.rotation.order='YXZ';VB.position.y=-.8;VG.add(VB);VG.visible=false;
 const parts=[],FL=[],WH=[];
 /* list of [geometry, colour, matrix, options] -> one mesh */
@@ -43,7 +43,7 @@ class Rib{constructor(n,c,life,op){this.n=n;this.life=life;this.op=op;const g=th
  tick(dt){if(!this.live){this.m.visible=false;return}this.m.visible=true;this.live=false;for(let i=0;i<this.n;i++){if(this.A[i]<=0&&!this.C[i*16+3])continue;this.A[i]-=dt/this.life;this.live=true;const a=clamp(this.A[i]*2)*this.op;for(let j=0;j<4;j++)this.C[i*16+j*4+3]=a}this.g.attributes.color.needsUpdate=true}}
 const skid=new Rib(300,'#3a2450',5,.6),trail=new Rib(220,'#e6fbff',1.1,.75),wake=new Rib(260,'#ffffff',2.6,.8);
 const calm=()=>{skid.cut();trail.cut();wake.cut()};
-export const vehOff=()=>{Object.assign(vs,{k:0,f:0,t:1,tap:-1,dr:0,br:0,w:0,rx:0,rz:0,yaw:0,hit:0});VG.visible=false;if(glow)glow.visible=false;calm()};
+export const vehOff=()=>{Object.assign(vs,{k:0,f:0,t:1,tap:-1,dr:0,br:0,ra:0,rw:0,w:0,rx:0,rz:0,yaw:0,hit:0});VG.visible=false;if(glow)glow.visible=false;calm()};
 /* short press changes shape, holding drifts or rolls */
 const press=(dt,i)=>{if(i.pp)vs.tap=0;let h=false;if(vs.tap>=0){if(i.pH){vs.tap+=dt;h=vs.tap>.22}if(i.pr||!i.pH){const s=vs.tap<.34;vs.tap=-1;if(s)return 2}}return h?1:0};
 const steer=(ix,iz)=>{const l=Math.hypot(ix,iz),s=clamp(ix*1.15,-1,1);let g=clamp(iz*1.4,-1,1);if(Math.abs(iz)<.35&&l>.3)g=Math.max(g,Math.abs(ix)*.75);return[Math.abs(s)<.12?0:s,Math.abs(g)<.12?0:g]};
@@ -59,24 +59,24 @@ export function car(dt,i,p,v,st,fx){const th=press(dt,i),bo=vs.k===3;if(th===2)r
   if(!bo)if(vf>4&&g<-.5&&Math.random()<dt*18)fx.puff(p.x-X*1.6,p.y+.3,p.z-Z*1.6,.6)}
  else{skid.cut();wake.cut();vs.w*=Math.exp(-dt*2);h-=vs.w*dt*.5+s*.6*dt;vs.dr*=Math.exp(-dt*3)}
  st.f=h;vs.st+=(s*.5-vs.st)*Math.min(1,dt*10);const b=g<0&&vf>1||vs.dr>.4;brake.material.color.set(b?'#ff6a7e':'#c41f40');v.y-=27*dt;return -1}
-export function plane(dt,i,p,v,st,fx,E){const th=press(dt,i);if(th===2)return 0;let[s,g]=steer(i.ix,i.iz);if(s)vs.ld=Math.sign(s);if(th===1&&!vs.br&&vs.tap<.5){vs.br=.001;vs.bd=vs.ld}if(Math.abs(i.iz)<.35)g=0;vs.to-=dt;let up=(i.jh?1:0)-(i.c?1:0);if(vs.to>0)up=1;if(p.y>330&&up>0)up=0;
+export function plane(dt,i,p,v,st,fx,E){const th=press(dt,i);if(th===2)return 0;let[s,g]=steer(i.ix,i.iz);if(s)vs.ld=Math.sign(s);/* a long press rolls the plane round and round, to the side it is steered to; letting go brings it level */if(th===1){vs.bd=vs.ld;vs.rw+=(vs.bd*7.6-vs.rw)*Math.min(1,dt*7);vs.ra+=vs.rw*dt;vs.br=1}else if(vs.br){const T=PI*2,q=vs.rw<0?-1:1,e=q>0?Math.ceil(vs.ra/T-.02)*T:Math.floor(vs.ra/T+.02)*T,d=Math.abs(e-vs.ra);vs.rw=q*Math.min(Math.max(Math.abs(vs.rw),4),d*5+.6);if(d<=Math.abs(vs.rw)*dt+.02){vs.ra=vs.rw=vs.br=0}else vs.ra+=vs.rw*dt}if(Math.abs(vs.ra)>62.8)vs.ra%=PI*2;if(Math.abs(i.iz)<.35)g=0;vs.to-=dt;let up=(i.jh?1:0)-(i.c?1:0);if(vs.to>0)up=1;if(p.y>330&&up>0)up=0;
  let h=st.f;const r=Math.hypot(p.x,p.z);if(r>E-60&&(p.x*Math.sin(h)+p.z*Math.cos(h))/r>-.1)s=-(Math.sign(Math.sin(Math.atan2(-p.x,-p.z)-h))||1);
  vs.spd+=((vs.to>.5?16:g>.2?64:g<-.2?24:42)-vs.spd)*Math.min(1,dt*1.5);vs.w+=(s*1.5-vs.w)*Math.min(1,dt*4.5);h-=vs.w*dt;st.f=h;const X=Math.sin(h),Z=Math.cos(h);
  /* the nose lifts by itself before a hillside */
  const F=d=>floorAt(p.x+X*d,p.z+Z*d,p.y+60).h,here=floorAt(p.x,p.z,p.y).h,a=Math.max(F(6),F(14),F(24),F(36),F(60)-8);let vy=up*(up>0?19:23);if(a>here+3&&a+7>p.y)vy=Math.max(vy,clamp((a+8-p.y)*2.2,8,46));
- v.x=X*vs.spd;v.z=Z*vs.spd;v.y+=(vy-v.y)*Math.min(1,dt*(vy>20?7:3.4));if(vs.br){vs.br+=dt/.85;if(vs.br>=1)vs.br=0}
+ v.x=X*vs.spd;v.z=Z*vs.spd;v.y+=(vy-v.y)*Math.min(1,dt*(vy>20?7:3.4));
  if(vs.spd>28&&vs.t>=1){const c=Math.cos(vs.rz),q=Math.sin(vs.rz);for(const e of[-1,1]){const l=e*3.4,x=p.x+Z*l*c-X*1.4,z=p.z-X*l*c-Z*1.4,y=p.y+.8+l*q;trail.add(e<0?0:1,x,y-.07,z,x,y+.07,z)}}else trail.cut();
  if(Math.random()<dt*26)fx.jet(p.x-X*3.6,p.y+.7,p.z-Z*3.6);vs.vf=vs.spd;if(i.on&&vs.to<=0&&v.y<1){v.y=0;return i.wet?3:1}return -1}
 /* after the move: was the way blocked? lose the speed that did not turn into motion */
 export function vehHit(x0,z0,dt,p,v,st,fx){if(!vs.k||dt<=0)return;const want=Math.hypot(v.x,v.z),ax=(p.x-x0)/dt,az=(p.z-z0)/dt,got=Math.hypot(ax,az);vs.hit-=dt;if(want<6||got>want*.86)return;v.x=ax;v.z=az;if(vs.k===2){vs.spd=Math.max(18,vs.spd*.9);vs.to=Math.max(vs.to,.45);v.y=Math.max(v.y,14)}if(want-got>16&&vs.hit<=0){vs.hit=.6;fx.bump(p.x+Math.sin(st.f)*2,p.y+.8,p.z+Math.cos(st.f)*2)}}
-export function toForm(k,p,v,st){vs.f=vs.k;vs.k=k;vs.t=0;vs.tap=-1;vs.dr=0;vs.br=0;VG.visible=true;vs.yl=p.y;calm();const h=st.f;if(k%2){vs.w=0;if(vs.f===0){vs.yaw=vs.rx=vs.rz=0;const f=Math.max(12,Math.hypot(v.x,v.z));v.x=Math.sin(h)*f;v.z=Math.cos(h)*f;if(st.gr)v.y=5}}if(k===2){vs.spd=Math.max(14,Math.hypot(v.x,v.z)*.6);vs.to=1.25;v.y=15}if(k===0){v.x*=.5;v.z*=.5;v.y=Math.max(v.y,st.gr?6:3)}}
+export function toForm(k,p,v,st){vs.f=vs.k;vs.k=k;vs.t=0;vs.tap=-1;vs.dr=0;vs.br=vs.ra=vs.rw=0;VG.visible=true;vs.yl=p.y;calm();const h=st.f;if(k%2){vs.w=0;if(vs.f===0){vs.yaw=vs.rx=vs.rz=0;const f=Math.max(12,Math.hypot(v.x,v.z));v.x=Math.sin(h)*f;v.z=Math.cos(h)*f;if(st.gr)v.y=5}}if(k===2){vs.spd=Math.max(14,Math.hypot(v.x,v.z)*.6);vs.to=1.25;v.y=15}if(k===0){v.x*=.5;v.z*=.5;v.y=Math.max(v.y,st.gr?6:3)}}
 /* how much of the man is visible, 0..1 */
 export const manScale=()=>vs.k===0?(vs.f?clamp(vs.t*2.2-1.1):1):vs.f===0?Math.max(0,1-vs.t*2.6):0;
 export function vehDraw(dt,t,p,v,st,floor){skid.tick(dt);trail.tick(dt);wake.tick(dt);if(!vs.k&&vs.t>=1){if(VG.visible){VG.visible=false;glow.visible=false;calm()}return}
  const h=st.f,N=parts.length;if(vs.t<1||VG.userData.f!==vs.k){vs.t=Math.min(1,vs.t+dt/.62);VG.userData.f=vs.t>=1?vs.k:-1;for(let i=0;i<N;i++){const u=clamp((vs.t-i/N*.42)/.58),c=1.35,e=1+(c+1)*(u-1)**3+c*(u-1)**2;pose(parts[i],parts[i].f[vs.f],parts[i].f[vs.k],e,vs.f&&vs.k||u>=1?0:(1-u)*(i%2?5:-5))}}
  let rx=0,rz=0,yw=0;const fy=floor(p.x,p.z,p.y+.5);if(vs.k===3){const q=Math.min(1,Math.abs(vs.vf)/30);rx=(p.y-fy>.4?-v.y*.02:-.02-q*.1+Math.sin(t*(2+q*7))*(.025+q*.012));rz=vs.w*.14*q+Math.sin(t*1.7)*.03*(1-q);yw=-vs.w*.12*vs.dr}else if(vs.k===1){const X=Math.sin(h),Z=Math.cos(h);if(p.y-fy<.4){const a=floor(p.x+X*1.5,p.z+Z*1.5,p.y+.5),b=floor(p.x-X*1.5,p.z-Z*1.5,p.y+.5),l=floor(p.x+Z,p.z-X,p.y+.5),q=floor(p.x-Z,p.z+X,p.y+.5);rx=-clamp(Math.atan2(a-b,3),-.7,.7);rz=clamp(Math.atan2(l-q,2),-.6,.6)}else rx=clamp(-v.y*.018,-.35,.4);rz+=-vs.w*.05*Math.min(1,Math.abs(vs.vf)/20);yw=-vs.w*.1*vs.dr}else if(vs.k===2){rx=-v.y*.021;rz=vs.w*.62}
- const k=Math.min(1,dt*(vs.k===1?14:vs.k===3?6:7));vs.rx+=(rx-vs.rx)*k;vs.rz+=(rz-vs.rz)*k;vs.yaw+=(yw-vs.yaw)*k;const b=vs.br,ro=b?b*b*(3-2*b)*PI*2:0;vs.yl+=(p.y-vs.yl)*Math.min(1,dt*20);if(Math.abs(p.y-vs.yl)>1.2)vs.yl=p.y-Math.sign(p.y-vs.yl)*1.2;
- VG.position.set(p.x,(vs.k===2?p.y:vs.yl)+.8+(vs.k===2?Math.sin(t*2.6)*.08:vs.k===3?Math.sin(t*1.9)*.07-.36:0),p.z);VG.rotation.set(vs.rx,h+vs.yaw,vs.rz+ro*vs.bd);
+ const k=Math.min(1,dt*(vs.k===1?14:vs.k===3?6:7));vs.rx+=(rx-vs.rx)*k;vs.rz+=(rz-vs.rz)*k;vs.yaw+=(yw-vs.yaw)*k;const ro=vs.k===2?vs.ra:0;vs.yl+=(p.y-vs.yl)*Math.min(1,dt*20);if(Math.abs(p.y-vs.yl)>1.2)vs.yl=p.y-Math.sign(p.y-vs.yl)*1.2;
+ VG.position.set(p.x,(vs.k===2?p.y:vs.yl)+.8+(vs.k===2?Math.sin(t*2.6)*.08:vs.k===3?Math.sin(t*1.9)*.07-.36:0),p.z);VG.rotation.set(vs.rx,h+vs.yaw,vs.rz+ro);
  for(const w of WH){w.sp.rotation.x+=(vs.k===1?vs.vf/.47:3)*dt;w.sg.rotation.y=w.front&&vs.k===1&&vs.t>=1?-vs.st:0}
  const thr=vs.k===2?.75+vs.spd/70:vs.k===1?.12+vs.dr*.5+Math.max(0,vs.vf-34)/40:vs.k===3?.1+Math.max(0,vs.vf)/45:0;for(const f of FL){f.scale.set(1,1,thr*rnd(.8,1.25)+.001);f.visible=thr>.2}
  glow.visible=vs.k===1;if(glow.visible){glow.position.set(p.x,fy+.09,p.z);glow.rotation.y=h;glow.material.opacity=Math.max(0,.7-(p.y-fy)*.5)*vs.t}}

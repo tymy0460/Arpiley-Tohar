@@ -263,13 +263,13 @@ body.crew #toasts{top:auto;bottom:90px}
       if (Math.hypot(tx - c.p.x, tz - c.p.z) > 25 || !c.seen) { c.p.set(s.x, s.y, s.z); c.seen = true; c.ph = s.ph; }
       const k = 1 - Math.exp(-dt * 14);
       c.p.x += (tx - c.p.x) * k; c.p.y += (ty - c.p.y) * k; c.p.z += (tz - c.p.z) * k;
-      c.f = turn(c.f, s.f, k); c.lean += (s.lean - c.lean) * k; c.roll += (s.roll - c.roll) * k; c.vz = turn(c.vz, s.vr[2], k);
+      c.f = turn(c.f, s.f, k); c.lean = turn(c.lean, s.lean, k); c.roll += (s.roll - c.roll) * k; c.vz = turn(c.vz, s.vr[2], k);
       c.ph += s.dph * dt; c.ph += (s.ph + s.dph * ahead - c.ph) * Math.min(1, dt * 4);
       for (const n of POSES) c.w[n] = (c.w[n] || 0) + ((s.w[n] || 0) - (c.w[n] || 0)) * k;
       const d = Math.hypot(c.p.x - G.p.x, c.p.z - G.p.z);
       if (s.out) { c.d = d; c.it.off(); c.tag.style.display = "none"; return; } /* יצא מהקרב ורק צופה */
       if (d >= 420 || (s.k ? false : d >= 260)) c.it.off();
-      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skl[s.sk] : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); G.drawRide(s.rd, c.p.x, c.p.y - R.y, c.p.z, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0); } }
+      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skl[s.sk] : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); const a = c.lean, q = R.y * Math.sin(a); /* a bicycle turns over together with its rider */ G.drawRide(s.rd, c.p.x - Math.sin(c.f) * q, c.p.y - R.y * Math.cos(a), c.p.z - Math.cos(c.f) * q, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0, a); } }
       /* שם מעל הראש */
       const v = new V3(c.p.x, c.p.y + 2.25, c.p.z).project(G.R.cam), on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && !G.talk.live;
       c.tag.style.display = on ? "" : "none"; c.tag.classList.toggle("sp", now - (c.tk || -9999) < 450);
