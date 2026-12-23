@@ -4,7 +4,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--gold);-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.35 -apple-system,BlinkMacSystemFont,Heebo,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:linear-gradient(#ffd766,var(--gold) 620px) no-repeat}
+body{margin:0;min-height:100dvh;color:var(--ink);font:400 17px/1.35 -apple-system,BlinkMacSystemFont,Heebo,Arial,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse 75% 60% at 50% 38%,#fcf77b 0%,#fde659 32%,#fecb30 64%,#fdac0e 100%) no-repeat}
 body.up{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 svg{display:block;width:1em;height:1em;fill:currentColor}
