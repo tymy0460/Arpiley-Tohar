@@ -104,7 +104,7 @@ function status(t) { const e = $("#send"); if (e) e.textContent = t; }
 async function send() {
   clearTimeout(retry);
   if (!S) return;
-  if (!ENDPOINT) return status("מצב ניסיון: הציון עדיין לא נשלח למורה");
+  if (!ENDPOINT) return status("הראה את המסך הזה למורה");
   if (sending) return;
   const p = payload(), me = S;
   if (me.sent >= p.n + (p.done ? 1 : 0)) return status("✔ הציון נשלח למורה");
