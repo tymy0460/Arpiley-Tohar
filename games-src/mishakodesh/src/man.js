@@ -15,6 +15,8 @@ const POSE={
  down(o,a){const w=s(a.t*8);return set(o,{l:[24,9,42,12],r:[-20,9,48,20],la:[28+w*8,74,26,0],ra:[-6-w*8,78,28,0],lean:4,twist:-6,side:0,hx:12,hy:0,dy:0,w:[.08*w,.62,-.30]})},
  leap(o,a){return set(o,{l:[46,4,68,24],r:[-46,4,18,34],la:[-52,26,22,0],ra:[128,16,16,0],lean:14,twist:12,side:0,hx:-14,hy:0,dy:0,w:[.06*s(a.t*11),.10,-.85]})},
  charge(o,a){const q=a.ch;return set(o,{l:[46+q*26,9,78+q*38,-4],r:[30+q*26,9,86+q*34,-4],la:[-46-q*20,22,20,0],ra:[-46-q*20,22,20,0],lean:20+q*16,twist:0,side:0,hx:-22-q*8,hy:0,dy:-.17-q*.16,w:[0,.05*q,-.18]})},
+ /* waiting for the start of a run: tall, one leg back, arms ready */
+ ready(o,a){const b=s(a.t*9)*1.2;return set(o,{l:[24,4,16,0],r:[-24,4,10,16],la:[-34+b,12,58,0],ra:[34-b,12,58,0],lean:7,twist:8,side:0,hx:-4,hy:-6,dy:-.05,w:[.02*s(a.t*5),.06,-.24]})},
  fly(o,a){const w=s(a.t*2.4);return set(o,{l:[4+w*3,3,8,38],r:[-8-w*3,3,16,38],la:[-20,16+w*3,10,0],ra:[166,8,10,0],lean:0,twist:0,side:w*2,hx:-38,hy:0,dy:0,w:[.05*w,.10+.04*s(a.t*13),-.28]})},
  hover(o,a){const w=s(a.t*2);return set(o,{l:[12+w*3,4,22,22],r:[-6-w*3,4,28,24],la:[6,34+w*4,28,0],ra:[6,34-w*4,28,0],lean:0,twist:0,side:0,hx:2,hy:0,dy:0,w:[.05*w,-.04,-.22]})},
  swing(o,a){const k=clamp(a.vy/14,-1,1);return set(o,{l:[34+k*26,3,46-k*16,22],r:[2+k*30,3,64-k*22,26],la:[-22-k*20,34,36,0],ra:[172,4,8,0],lean:-6-k*12,twist:-14,side:-5,hx:-6,hy:0,dy:0,w:[.06*s(a.t*9),.10-k*.2,-.62]})},
