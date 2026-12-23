@@ -10,7 +10,7 @@ const UA=navigator.userAgent||'';export const COARSE=matchMedia('(pointer:coarse
 export const QP=new URLSearchParams(location.search);
 /* ---------- shared uniforms ---------- */
 export const SUN=new T.Vector3(-.55,.62,.36).normalize();
-export const U={uT:{value:0},uP:{value:new T.Vector3()},uB:{value:null},uG:{value:null},uL:{value:null},uM:{value:null},uK:{value:null},uTr:{value:null},uTn:{value:null},uV:{value:1},uSh:{value:62},uHt:{value:null}};
+export const U={uT:{value:0},uP:{value:new T.Vector3()},uB:{value:null},uG:{value:null},uL:{value:null},uM:{value:null},uK:{value:null},uTr:{value:null},uTn:{value:null},uV:{value:1},uSh:{value:62},uHt:{value:null},uD:{value:new T.Vector4()},uC:{value:Array.from({length:8},()=>new T.Vector3(1e5,1e5,1))}};
 import {ISL} from './isl.js';
 export const WS=2400,N=1024,ISLP={x:-320,z:-1000,r:92};let HG=null;
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=bakeS;');

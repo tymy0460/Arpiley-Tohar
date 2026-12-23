@@ -1,9 +1,18 @@
-const HD=`uniform sampler2D a,n,l,z,uB;uniform vec2 px;uniform float sc,asp,uT,uV;uniform mat4 ivp,vp;uniform vec3 cp,sun,sp,hp,hpc;
+const HD=`uniform sampler2D a,n,l,z,uB;uniform vec2 px;uniform float sc,asp,uT,uV;uniform mat4 ivp,vp;uniform vec3 cp,sun,sp,hp,hpc,uPl;uniform vec4 uD;uniform vec3 uC[8];
 vec3 ray(vec2 p){vec4 q=ivp*vec4(p*2.-1.,1.,1.);return normalize(q.xyz/q.w-cp);}
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
 bool ro(float x,float r){return abs(x-r)<.06;}
 /* the land of forgetting: a cloud of violet that lies on the ground */
 float mist(vec3 P,float D){vec2 w=vec2(uT*.35,uT*.2);float d=distance(P.xz,vec2(745.,-455.))+(texture(uB,(P.xz+w)*.0045).r-.5)*150.;return smoothstep(330.,150.,d)*exp(-max(P.y-26.,0.)*.016)*uV*clamp(.05+D*.0055,0.,.86);}`;
+const SKY=`
+ /* evening, night, rain, rainbow */
+ {float gE=D<=0.?0.:min(1.,A.a*1.3),dk=0.;if(sp.z>.5)dk=smoothstep(.047,.0455,length((v-sp.xy)*vec2(asp,1.)));
+ if(uD.w>.003&&D<=0.){vec3 as=normalize(vec3(-sun.x,-.42,-sun.z));float t=(acos(clamp(dot(rd,as),-1.,1.))-.80)/.13;if(t>0.&&t<1.){vec3 rb=clamp(abs(mod((1.-t)*5.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);c=mix(c,rb,uD.w*.62*smoothstep(0.,.12,t)*smoothstep(1.,.88,t));}}
+ if(uD.y>.003){vec3 w=D<=0.?mix(mix(vec3(1.,.74,.38),vec3(.99,.56,.46),smoothstep(-.02,.16,rd.y)),vec3(.36,.38,.74),smoothstep(.12,.62,rd.y)):c*vec3(1.05,.86,.80)+vec3(.045,.012,.03);w=mix(w,vec3(1.,.90,.58),dk*step(D,0.));c=mix(c,w,uD.y*(1.-gE));}
+ if(uD.x>.003){vec3 w;if(D<=0.){w=mix(vec3(.20,.24,.52),vec3(.035,.05,.21),smoothstep(-.02,.55,rd.y));vec3 g=rd*70.,id=floor(g);float h=fract(sin(dot(id,vec3(12.99,78.23,37.7)))*43758.5);w+=step(.972,h)*smoothstep(.30*fract(h*91.)+.08,.02,length(fract(g)-.5))*(.7+.3*sin(uT*2.+h*90.))*smoothstep(.02,.2,rd.y);float mo=length((v-sp.xy)*vec2(asp,1.)),mb=length((v-sp.xy-vec2(.017,.012))*vec2(asp,1.));if(sp.z>.5){w+=vec3(.30,.34,.55)*exp(-mo*9.)*.6;w=mix(w,vec3(1.,.97,.84),smoothstep(.053,.0515,mo)*smoothstep(.0455,.047,mb));}}
+  else{float la=0.;if(!ro(L.z,.4)){la=smoothstep(13.,1.,distance(P,uPl))*.9;for(int i=0;i<8;i++){float q=distance(P.xz,uC[i].xy);la=max(la,smoothstep(uC[i].z,uC[i].z*.1,q)*.72*smoothstep(1.,-.1,(P.y-cp.y)*.0-0.+.0));}la=floor(la*6.+.5)/6.;}w=mix(c*vec3(.34,.42,.80)+vec3(.015,.025,.07),c*vec3(1.02,.80,.58),la);w=mix(w,A.rgb*1.15,gE);}c=mix(c,w,uD.x);}
+ if(uD.z>.003){c=mix(c,c*vec3(.74,.80,.88)+.02,uD.z);for(int i=0;i<2;i++){float z=i==0?46.:84.;vec2 w=vec2((v.x+v.y*.07)*asp*z,v.y);float h=hs(vec2(floor(w.x),float(i)+3.)),y=fract(w.y*(1.1+float(i)*.5)+uT*(1.9+h)+h*9.);c=mix(c,vec3(.88,.96,1.),step(.45,h)*smoothstep(.16,.04,abs(fract(w.x)-.5))*smoothstep(.84,.99,y)*uD.z*.55);}}}
+`;
 export const COMP={
 /* 7: flat colour, one hard shadow, pen line from id/normal/depth breaks. colours and sky of 8 */
 sable:HD+`
@@ -29,7 +38,7 @@ void main(){vec4 A=texture(a,v),N=texture(n,v),L=texture(l,v);gl_FragDepth=textu
   if(ro(L.z,.2))c=mix(c,s,smoothstep(900.,4600.,D));
   mi=mist(P,D);if(mi>.01){mi=floor(mi*7.+.5)/7.;c=mix(c,mix(vec3(.47,.33,.86),vec3(.66,.50,.98),smoothstep(0.,60.,P.y)),mi);}}
  float fa;float r=mix(1.25,.62,smoothstep(8.,60.,D<=0.?200.:D))*sc;float e=ed(v,r,fa,rd);vec3 ink=vec3(.21,.11,.25);e*=mix(1.,.55,smoothstep(28.,95.,fa));float ff=1.-exp(-max(0.,min(fa,3000.)-25.)/420.);ink=mix(ink,vec3(.45,.46,.68),ff*.9);c=mix(c,ink,e*(1.-min(1.,A.a)*.8)*(1.-ff*.45)*(ro(L.z,.2)&&D>1500.?0.:1.)*(D<=0.&&fa>5000.?0.:1.)*(1.-mi*.8));
- o=vec4(c,1.);}`,
+`+SKY+` o=vec4(c,1.);}`,
 astro:HD+`
 /* 8: no pen line. soft sun, contact shade, sky light from above and warm bounce from below, coloured haze in layers */
 vec3 sky(vec3 d){float y=d.y,w=smoothstep(-.3,1.,dot(normalize(d.xz+1e-4),normalize(sun.xz)));vec3 t=mix(mix(vec3(.78,.84,.98),vec3(1.,.80,.62),w),vec3(.42,.80,.93),smoothstep(-.02,.20,y));t=mix(t,vec3(.14,.47,.88),smoothstep(.15,.72,y));return t;}
