@@ -1,5 +1,5 @@
 [
- {"id":"ahavat-chinam","title":"אהבת חינם","parasha":"פרשת ויחי","dur":282},
- {"id":"anashim-achim","title":"אנשים אחים אנחנו","parasha":"פרשת ויחי","dur":186},
- {"id":"gam-zo-letova","title":"גם זו לטובה","parasha":"פרשת ויגש","dur":205}
+ {"id": "ahavat-chinam", "title": "אהבת חינם", "parasha": "פרשת ויחי", "dur": 282, "soon": true},
+ {"id": "anashim-achim", "title": "אנשים אחים אנחנו", "parasha": "פרשת ויחי", "dur": 186, "soon": true},
+ {"id": "gam-zo-letova", "title": "גם זו לטובה", "parasha": "פרשת ויגש", "dur": 205, "soon": true}
 ]

@@ -1,6 +1,8 @@
 "use strict";
 (() => {
 const $ = s => document.querySelector(s), au = $("#au"), root = document.body, sheet = $("#sheet"), mini = $("#mini"), page = $("#page"), seek = $("#seek");
+/* בתוך מסגרת של אתר אחר הדפדפן חוסם את השמירה בטלפון, והנגן עובד גם בלעדיה */
+let sw = null; try { sw = navigator.serviceWorker || null; } catch { /* חסום */ }
 let songs = [], cur = -1, order = [], shuffle = false, repeat = false, seeking = false, up = false;
 const time = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const src = s => new URL(`songs/${s.id}.mp3${s.v ? "?v=" + s.v : ""}`, location.href).href;
@@ -14,7 +16,7 @@ function draw() {
   w.onclick = () => pick(0); $("#week").append(w);
   songs.forEach((x, i) => {
     const li = el("li"), b = el("button", "song", `<img alt="" loading="lazy" width="62" height="62"><span><b></b><small></small></span><div class="eq" aria-hidden="true"><i></i><i></i><i></i></div><time></time>`);
-    b.querySelector("img").src = cover(x, true); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = time(x.dur);
+    b.querySelector("img").src = cover(x, true); b.querySelector("b").textContent = x.title; b.querySelector("small").textContent = x.parasha; b.querySelector("time").textContent = x.soon ? "בקרוב" : time(x.dur);
     b.onclick = () => pick(i); li.append(b); $("#list").append(li);
   });
   paint();
@@ -22,7 +24,7 @@ function draw() {
 function pick(i) { if (i === cur) toggle(); else load(i); }
 function load(i) {
   cur = i; const s = songs[i];
-  au.src = src(s); play();
+  if (s.soon) { au.removeAttribute("src"); au.load(); toast("השיר יעלה לכאן בקרוב."); } else { au.src = src(s); play(); }
   $("#m-img").src = cover(s, true); $("#s-img").src = cover(s); $("#s-bg").src = cover(s, true);
   $("#m-title").textContent = $("#s-title").textContent = s.title; $("#s-par").textContent = s.parasha;
   $("#open").setAttribute("aria-label", `פתיחת הנגן: ${s.title}`);
@@ -30,7 +32,7 @@ function load(i) {
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: "מוזיקודש", album: s.parasha, artwork: [{ src: new URL(cover(s), location.href).href, sizes: "800x800", type: "image/jpeg" }] });
 }
 function play() { const p = au.play(); if (p) p.catch(e => { if (e.name === "NotAllowedError") paint(); }); }
-function toggle() { if (cur < 0) return load(0); if (au.error) return load(cur); au.paused ? play() : au.pause(); }
+function toggle() { if (cur < 0) return load(0); if (au.error || songs[cur].soon) return load(cur); au.paused ? play() : au.pause(); }
 function step(d) {
   if (!songs.length) return;
   if (d < 0 && au.currentTime > 4) { au.currentTime = 0; return; }
@@ -58,9 +60,9 @@ au.addEventListener("timeupdate", tick); au.addEventListener("durationchange", t
 au.addEventListener("ended", () => { if (repeat) { au.currentTime = 0; play(); } else step(1); });
 au.addEventListener("error", () => { paint(); toast(navigator.onLine ? "השיר לא נטען. נסו שוב בעוד רגע." : "אין אינטרנט, והשיר הזה עוד לא נשמר בטלפון."); });
 /* אחרי עשר שניות האזנה השיר נשמר בטלפון, כדי שיתנגן גם בלי אינטרנט */
-let kept = ""; au.addEventListener("timeupdate", () => { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c && au.currentTime > 10 && kept !== au.src) { kept = au.src; c.postMessage({ keep: kept }); } });
+let kept = ""; au.addEventListener("timeupdate", () => { const c = sw && sw.controller; if (c && au.currentTime > 10 && kept !== au.src) { kept = au.src; c.postMessage({ keep: kept }); } });
 seek.addEventListener("input", () => { seeking = true; tick(); });
-seek.addEventListener("change", () => { const t = seek.value / 100 * len(); seeking = false; au.currentTime = t; tick(); });
+seek.addEventListener("change", () => { const t = seek.value / 100 * len(); seeking = false; if (!songs[cur].soon) au.currentTime = t; tick(); });
 
 const acts = { toggle, next: () => step(1), prev: () => step(-1),
   shuffle: b => { shuffle = !shuffle; if (shuffle) mix(); b.setAttribute("aria-pressed", shuffle); },
@@ -70,7 +72,7 @@ if ("mediaSession" in navigator) for (const [k, f] of Object.entries({ play, pau
 
 function show(v) { up = v; root.classList.toggle("up", v); sheet.style.transform = ""; sheet.inert = !v; page.inert = v; mini.inert = v; (v ? $("#close") : $("#open")).focus({ preventScroll: true }); }
 const open = () => { if (up) return; history.pushState({ player: 1 }, ""); show(true); };
-const close = () => { if (up) history.back(); };
+const close = () => { if (up) { show(false); history.back(); } };
 addEventListener("popstate", () => { if (up) show(false); });
 if (history.state && history.state.player) history.replaceState(null, "");
 $("#open").onclick = open; $("#close").onclick = close;
@@ -85,7 +87,7 @@ sheet.addEventListener("pointerup", drop); sheet.addEventListener("pointercancel
 
 /* התקנה למסך הבית */
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches, btn = $("#install"); let ask = null;
+const app = navigator.standalone === true || matchMedia("(display-mode:standalone)").matches || self !== top, btn = $("#install"); let ask = null;
 if (ios && !app) btn.hidden = false;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; if (!app) btn.hidden = false; });
 addEventListener("appinstalled", () => { btn.hidden = true; });
@@ -95,6 +97,6 @@ btn.onclick = async () => {
   $("#how").showModal();
 };
 $("#how-x").onclick = () => $("#how").close();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (sw && self === top) sw.register("sw.js").catch(() => {});
 fetch("songs.json", { cache: "no-cache" }).then(r => r.json()).then(j => { songs = j; draw(); }).catch(() => { $("#week").append(el("div", "empty", "רשימת השירים לא נטענה. בדקו את החיבור לאינטרנט ופתחו שוב.")); });
 })();

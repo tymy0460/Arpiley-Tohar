@@ -11,9 +11,7 @@ svg{display:block;width:1em;height:1em;fill:currentColor}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 h1,h2,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
 
-.sky{position:absolute;inset:0 0 auto;height:900px;overflow:hidden;z-index:-1;background:radial-gradient(75% 340px at 50% 200px,#ffe27a,#fdd257 42%,transparent),linear-gradient(#f3a125,#f7b030 60%);-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
-.rays{position:absolute;left:50%;top:215px;width:1500px;height:1500px;margin:-750px;border-radius:50%;background:repeating-conic-gradient(#fff6c800 0 5deg,#fff6c88c 9deg,#fff6c800 13deg 17deg,#fff6c85c 20deg,#fff6c800 24deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 22%,#000 40%,transparent 88%);mask:radial-gradient(closest-side,transparent 22%,#000 40%,transparent 88%);animation:turn 160s linear infinite}
-@keyframes turn{to{transform:rotate(1turn)}}
+.sky{position:absolute;inset:0 0 auto;height:900px;z-index:-1;background:radial-gradient(ellipse 85% 420px at 50% 210px,#fedb67,#fccf54 35%,#f9bd3e 68%,var(--gold))}
 
 #page{max-width:680px;margin:auto;padding:calc(6px + env(safe-area-inset-top)) 18px calc(130px + var(--b))}
 header{text-align:center}
