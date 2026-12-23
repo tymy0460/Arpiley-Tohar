@@ -266,6 +266,7 @@ body.crew #toasts{top:auto;bottom:90px}
       c.ph += s.dph * dt; c.ph += (s.ph + s.dph * ahead - c.ph) * Math.min(1, dt * 4);
       for (const n of POSES) c.w[n] = (c.w[n] || 0) + ((s.w[n] || 0) - (c.w[n] || 0)) * k;
       const d = Math.hypot(c.p.x - G.p.x, c.p.z - G.p.z);
+      if (s.out) { c.d = d; c.it.off(); c.tag.style.display = "none"; return; } /* יצא מהקרב ורק צופה */
       if (d >= 420 || (s.k ? false : d >= 260)) c.it.off();
       else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skl[s.sk] : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); G.drawRide(s.rd, c.p.x, c.p.y - R.y, c.p.z, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0); } }
       /* שם מעל הראש */
@@ -311,9 +312,9 @@ body.crew #toasts{top:auto;bottom:90px}
       if (m && (!G.run || G.run.m !== m)) G.begin(m, clamp(c.s.st, 0, m.st.length - 1));
       G.tell("הצטרפתם אל " + c.name, "gold", 2600);
     }
-    const free = () => G.mode === "play" && !G.busy && !G.talk.live;
+    const free = () => G.mode === "play" && !G.busy && !G.talk.live && !(window.__ar && window.__ar.A);
     const nearest = () => [...crew.values()].filter(c => c.can).sort((a, b) => a.d - b.d)[0];
-    addEventListener("keydown", e => { if (e.code === "KeyJ" && !e.repeat && free()) { const c = nearest(); if (c) join(c); } });
+    addEventListener("keydown", e => { if (e.code === "KeyJ" && !e.repeat && free()) { if (window.__brJoin && window.__brJoin()) return; const c = nearest(); if (c) join(c); } });
     window.__crewJoin = () => { const c = free() && nearest(); if (c) join(c); return !!c; };
 
     /* ── שידור: 12 פעמים בשנייה בתנועה, פעם בשנייה בעמידה ── */
@@ -322,10 +323,10 @@ body.crew #toasts{top:auto;bottom:90px}
     setInterval(() => {
       if (!mine) mine = { x: G.p.x, y: G.p.y, z: G.p.z, f: G.st.f, w: [0, 1], ph: 0, amp: 0, sp: 0, vy: 0, ch: 0, lean: 0, roll: 0 };
       const r = G.run, f2 = v => Math.round(v * 100) / 100;
-      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0 };
+      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0, br: window.__br ? window.__br() : 0 };
       const moving = Math.hypot(w.vx, w.vz) > .2 || w.air, now = performance.now();
       const key = [w.x, w.y, w.z, w.mi, w.st, w.n, w.h, w.g, w.w.join()].join("|");
-      if (key === sent && !moving && now - sentAt < 1000) return;
+      if (key === sent && !moving && !w.br && now - sentAt < 1000) return;
       if (!crew.size && now - sentAt < 1000) return; /* אף אחד עוד לא כאן */
       sent = key; sentAt = now;
       if (V.talking) V.take(w); else room.presence({ w }).catch(() => {}); /* בזמן דיבור המיקום נוסע יחד עם הקול */
@@ -335,6 +336,7 @@ body.crew #toasts{top:auto;bottom:90px}
     room.onPeers(({ peers }) => {
       const here = new Set();
       for (const p of peers) {
+        if (p.sameTab) window.__crewMe = p.peer;
         const w = p.presence.w; if (p.sameTab || p.kind !== "viewer" || !w || typeof w !== "object") continue;
         if (!here.has(p.peer) && here.size >= MAX - 1) break;
         here.add(p.peer);
@@ -345,7 +347,7 @@ body.crew #toasts{top:auto;bottom:90px}
         if (Array.isArray(w.w)) for (let i = 0; i + 1 < Math.min(w.w.length, 26); i += 2) if (POSES[w.w[i]]) pose[POSES[w.w[i]]] = clamp(num(w.w[i + 1]), 0, 1);
         const s = { h: hero, sk: Number.isInteger(w.sk) && w.sk >= 0 && w.sk < 6 ? w.sk : -1, rd: typeof w.rd === "string" && Object.hasOwn(G.rk, w.rd) ? w.rd : "", x: num(w.x), y: num(w.y), z: num(w.z), f: num(w.f), vx: clamp(num(w.vx), -90, 90), vz: clamp(num(w.vz), -90, 90), vy2: clamp(num(w.vy2), -60, 60), air: !!w.air, w: pose, ph: num(w.ph), dph: 0, amp: clamp(num(w.amp), 0, 2), sp: num(w.sp), vy: num(w.vy), ch: num(w.ch), lean: clamp(num(w.lean), -3, 3), roll: clamp(num(w.roll), -3, 3), mi: missions[w.mi] ? w.mi : "", st: Math.max(0, Math.round(num(w.st))), n: Math.max(0, Math.round(num(w.n))), g: !!w.g };
         const tri = v => (Array.isArray(v) && v.length === 3 ? v.map(num) : null);
-        Object.assign(s, { k: [0, 1, 2, 3].includes(w.k) ? w.k : 0, vr: tri(w.vr) || [0, 0, 0], vo: clamp(num(w.vo), -2, 3), op: clamp(num(w.op), 0, 1.25), fl: !!w.fl, ra: tri(w.ra) });
+        Object.assign(s, { k: [0, 1, 2, 3].includes(w.k) ? w.k : 0, vr: tri(w.vr) || [0, 0, 0], vo: clamp(num(w.vo), -2, 3), op: clamp(num(w.op), 0, 1.25), fl: !!w.fl, ra: tri(w.ra), out: !!w.br && w.br.st === "P" && num(w.br.hp) <= 0 });
         if (!c) {
           wake();
           c = { p: new V3(s.x, s.y, s.z), f: s.f, ph: s.ph, lean: 0, roll: 0, vz: 0, w: {}, d: 0, it: G.ghost(), tag: document.createElement("div"), seen: false };
@@ -377,6 +379,7 @@ body.crew #toasts{top:auto;bottom:90px}
       }));
       const cd = document.createElement("div"), cb = document.createElement("b");
       cd.className = "cd"; cb.textContent = code; cd.append("קוד העולם: ", cb); panel.append(cd);
+      if (rows.length && window.__brGo) { const f = document.createElement("button"); f.className = "b"; f.textContent = "👑 קרב המילים יחד"; f.onclick = () => { f.blur(); if (free()) window.__brGo(); }; panel.append(f); }
     }, 400);
     /* מי שהצטרף עם קוד מתחיל ליד החבר שלו */
     if (guest) { const t = setInterval(() => { const c = [...crew.values()].find(q => !q.s.g); if (c && free()) { clearInterval(t); c.d = 0; join(c); } }, 300); }
