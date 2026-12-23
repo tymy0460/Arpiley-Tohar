@@ -1,0 +1,2 @@
+{"name":"מוזיקודש","short_name":"מוזיקודש","description":"השירים של פרשת השבוע","lang":"he","dir":"rtl","id":"/Arpiley-Tohar/muzikodesh/","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#f7b030","theme_color":"#f7b030","categories":["music","education"],
+"icons":[{"src":"icon/192.png","sizes":"192x192","type":"image/png"},{"src":"icon/512.png","sizes":"512x512","type":"image/png"},{"src":"icon/mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
