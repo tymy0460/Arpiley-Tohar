@@ -111,7 +111,7 @@ dialog button{width:100%;min-height:50px;border-radius:16px;background:var(--tin
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-height:620px) and (orientation:portrait){.art img{width:min(100%,100dvh - 350px)}.keys{margin-top:4px}.seek{margin-top:8px}.keys .big{font-size:48px}}
-@media (min-width:900px){#page{max-width:1040px;padding-inline:32px}header img{width:400px;margin-bottom:18px}main{grid-template-columns:440px minmax(0,1fr);gap:28px;align-items:stretch}.panel{padding:30px 32px 16px;margin-top:0;display:flex;flex-direction:column}.panel h2{font-size:30px}.install{display:none!important}}
+@media (min-width:900px){#page{max-width:1040px;padding-inline:32px;padding-bottom:24px}.dock #page{padding-bottom:calc(120px + var(--b))}header img{width:250px;margin-bottom:4px}main{grid-template-columns:440px minmax(0,1fr);gap:28px;align-items:stretch}.panel{padding:30px 32px 16px;margin-top:0;display:flex;flex-direction:column}.panel h2{font-size:30px}.install{display:none!important}}
 @media (max-height:520px) and (orientation:landscape){.sheet{flex-direction:row;gap:40px;padding:14px max(40px,env(safe-area-inset-left))}.close{position:absolute;top:0;left:calc(50% - 50px)}.art{padding:0}.art img{width:min(100%,74dvh)}.ctl{flex:1}}
 @media (prefers-reduced-transparency:reduce){.mini{background:#fff}}
 
