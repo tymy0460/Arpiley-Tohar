@@ -670,10 +670,12 @@
    "k": "מוזיקודש · ויחי",
    "t": "השיר של פרשת ויחי",
    "d": "שיר על דבר התורה של השבוע: אהבת חינם והתיקון השלם.",
-   "u": "https://suno.com/s/rn4cVazcQrS37OEm",
+   "u": "muzikodesh/",
    "dt": "2026-12-24",
    "pub": true,
-   "wk": "2026-12-26"
+   "wk": "2026-12-26",
+   "img": "muzikodesh/covers/ahavat-chinam.jpg",
+   "logo": "muzikodesh/logo.webp"
   }
  ]
 }
