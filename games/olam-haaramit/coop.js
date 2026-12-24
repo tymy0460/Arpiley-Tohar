@@ -29,7 +29,7 @@ body.crew #toasts{top:auto;bottom:90px}
 #crew:not(.on){display:none!important}#crew{max-height:min(60vh,420px);overflow:auto;pointer-events:auto;z-index:7}#crb{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));width:44px;height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(31,18,44,.8);color:#fff;display:grid;place-items:center;cursor:pointer}#crb svg{width:25px;height:25px;fill:currentColor}#crb b{position:absolute;bottom:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#2f9e58;border:2px solid #fff;font:700 12px/16px sans-serif}#crb.on{background:#7a4a14;border-color:#ffd76a}body.title #crb,body.talk #crb{display:none}@media (pointer:coarse){#crb{left:calc(160px + var(--l));width:40px;height:40px;top:calc(16px + var(--t))}body.ar:not(.arw) #crb{display:none}}
 .crewtag.sp::after{content:" 🔊";font-size:14px}
 #ml{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:#361f4b;border:2px solid var(--gd);border-radius:11px;padding:7px 14px;color:var(--tx)}#ml[hidden]{display:none}#ml>span{display:flex;align-items:center;gap:10px}#ml output{direction:ltr;font:400 32px/1 "Suez One",serif;letter-spacing:.1em;color:#fff;user-select:text;-webkit-user-select:text}#ml small{color:#e6c68a;font-size:14px}
-#mlm{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;font-size:17px}#mlm svg,#micl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mlm.on{background:#1f7a45;border-color:#8fe0a8;color:#fff}#mlt{flex-basis:100%;color:#ffd98a}#mlt:empty{display:none}
+#mlm{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;font-size:17px}#mlm svg,#micl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mlm{width:50px;height:46px;padding:0;justify-content:center;background:#8c2430;border-color:#ff8d8d;color:#fff}#mlm svg{width:26px;height:26px}#mlm .no{stroke:#fff;stroke-width:2.6}#mlm.on .no,#micl .no{display:none}#mlm.on{background:#1f7a45;border-color:#8fe0a8;color:#fff}#mlm.bz{opacity:.6}#ml small:empty{display:none}#mlt{flex-basis:100%;color:#ffd98a}#mlt:empty{display:none}
 #micl{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(31,18,44,.8);color:#8fe0a8;font-size:14px;pointer-events:none}#micl[hidden],body.title #micl{display:none}#micl.tk{background:#1f7a45;color:#fff}
 @media (pointer:coarse){#ml{padding:5px 10px;gap:6px 12px}#ml output{font-size:26px}#ml .hn{display:none}#micl{left:calc(160px + var(--l));top:calc(19px + var(--t));padding:0 9px}#micl span{display:none}}
 @media (pointer:coarse){#crew{left:calc(14px + var(--l));top:calc(112px + var(--t));max-width:180px}body.crew #toasts{top:auto;bottom:calc(14px + var(--e));left:50%;transform:translateX(-50%);width:min(250px,34vw)}#crew .wt{display:none}}@media (pointer:coarse) and (orientation:portrait){body.crew #toasts{bottom:calc(240px + var(--e));width:min(250px,60vw)}}`;
@@ -167,12 +167,12 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   /* ───────────── תפריט Esc: הקוד של המשחק, והמיקרופון ───────────── */
   /* חצי מסך: ברגע שמתחילים לשחק נכנסים לעולם המשותף עם החצי השני */
   if (window.__lp) started.then(G => { const t = setInterval(() => { if (G.mode === "title" || session) return; clearInterval(t); const r = window.__lpRoom(); r.presence({ mp: 1 }); play(G, null, r, "שחקן " + window.__lp, "", false); strip.hidden = true; }, 100); });
-  const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+  const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="no" d="M4 3.5 20 20.5"/></svg>';
   const strip = document.createElement("div"); strip.id = "ml"; strip.hidden = true;
-  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}<b></b></button><small id="mlw"></small><small id="mlt" role="status"></small>`;
+  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}</button><small id="mlw"></small><small id="mlt" role="status"></small>`;
   $("bar").after(strip);
-  const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC + "<span>המיקרופון פתוח</span>"; document.body.append(lamp);
-  const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.querySelector("b").textContent = V.busy ? "מבקש אישור…" : V.live ? "המיקרופון פתוח" : "המיקרופון סגור"; lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
+  const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC; document.body.append(lamp);
+  const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.classList.toggle("bz", !!V.busy); b.setAttribute("aria-label", V.live ? "המיקרופון פתוח. לסגור" : "המיקרופון סגור. לפתוח"); lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
   const MICOFF = false; /* true סוגר את המיקרופון לכולם */
   if (MICOFF) { V.off(); V.on = async () => "no"; V.hear = () => false; $("mlm").hidden = true; }
   V.watch(mic); mic();
@@ -209,7 +209,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     if (box) $("mpx").click();
     code = o.c; r.presence({ mp: 1 }).catch(() => {});
     play(G, lobby, r, myName(), code, false, !o.m); G.start(); G.go(num(o.x), num(o.z));
-    if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else G.tell("המיקרופון פתוח", "gold", 3000);
+    if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else 0;
   })();
 
   if (guestOf) invited();
@@ -373,7 +373,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     /* ── לוח החבורה ── */
     let shown = "";
     setInterval(() => {
-      const w = $("mlw"), names = [...crew.values()].map(c => c.name + (performance.now() - (c.tk || -9999) < 900 ? " 🔊" : "")).join(", "), wt = names ? "איתכם: " + names : "עוד אין חברים בעולם";
+      const w = $("mlw"), names = [...crew.values()].map(c => c.name + (performance.now() - (c.tk || -9999) < 900 ? " 🔊" : "")).join(", "), wt = names ? "איתכם: " + names : "";
       if (w.textContent !== wt) w.textContent = wt;
       const list = [...crew.values()].sort((a, b) => a.d - b.d), run = G.run;
       for (const c of list) c.can = !!(c.s.mi && (!run || run.m.id !== c.s.mi)) || c.d > 90;
