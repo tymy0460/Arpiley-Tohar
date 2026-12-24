@@ -4,7 +4,9 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id), get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === "1"; } catch { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* מצב פרטי */ } };
-  let on = get("mk-60", true), meter = get("mk-fps", false), R = null, sc = null, n = 0, box = null, stamps = [], fps = 0, hint = "", soft = false;
+  /* בטלפון ובטאבלט הציור נשאר כמו במקור: שינויי חדות וצל באמצע משחק נראים שם כקרטוע */
+  const TOUCH = matchMedia("(pointer:coarse)").matches;
+  let on = !TOUCH && get("mk-60", true), meter = get("mk-fps", false), R = null, sc = null, n = 0, box = null, stamps = [], fps = 0, hint = "", soft = false;
   let stage = 0, dirty = false, wait = 90, good = 0, fails = 0, trial = null, stuck = false, started = false, qBase = 2, grass = null;
   const base = q => { const D = devicePixelRatio || 1; return q === 2 ? Math.min(Math.max(D, 1.35), 1.75) : q === 1 ? Math.min(Math.max(D, 1.1), 1.4) : 1; };
   const px = () => innerWidth * innerHeight * base(R.q) ** 2;
@@ -77,7 +79,8 @@
   function inject() {
     const s = document.querySelector("#menu .ls.st"); if (!s || $("f60")) return;
     const make = (id, title, state, flip) => { const b = document.createElement("button"); b.id = id; b.dataset.f = ""; const pt = () => { b.innerHTML = `<b>${title}</b><small>${state() ? "פועל" : "כבוי"}</small>`; }; b.onclick = () => { flip(); pt(); }; pt(); return b; };
-    s.append(make("f60", "מצב חלק 60 FPS", () => on, () => { on = !on; set("mk-60", on ? "1" : "0"); if (R) { if (on) { stuck = false; started = false; } else stop(); } }), make("fpm", "הצגת מספר הפריימים", () => meter, () => { meter = !meter; set("mk-fps", meter ? "1" : "0"); paint(); }));
+    const all = [make("f60", "מצב חלק 60 FPS", () => on, () => { on = !on; set("mk-60", on ? "1" : "0"); if (R) { if (on) { stuck = false; started = false; } else stop(); } }), make("fpm", "הצגת מספר הפריימים", () => meter, () => { meter = !meter; set("mk-fps", meter ? "1" : "0"); paint(); })];
+    s.append(...(TOUCH ? all.slice(1) : all));
   }
   const m = $("menu"); if (m) new MutationObserver(inject).observe(m, { childList: true, subtree: true });
   window.__fps = { get now() { return { fps: Math.round(fps * 10) / 10, k: R && R.k0, q: R && R.q, stage, stuck, on, soft, w: R && R.G.width, h: R && R.G.height }; } };

@@ -9,8 +9,8 @@ f1f7cfaef5 f/3.woff2 12036
 b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
-0f6ccb6041 fps.js 8192
-8f81f2b34a game.js 1326187
+221c035c01 fps.js 8462
+b6de1976e1 game.js 1326146
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
