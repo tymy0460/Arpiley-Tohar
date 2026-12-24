@@ -11,6 +11,8 @@
     Slash: [2, " ", "Space"], Period: [2, "z", "KeyZ"], Enter: [2, "Enter", "Enter"], Comma: [2, "Control", "ControlLeft"], KeyM: [2, "x", "KeyX"], KeyN: [2, "c", "KeyC"], ShiftRight: [2, "Shift", "ShiftRight"], KeyP: [2, "m", "KeyM"], Backspace: [2, "Escape", "Escape"], Digit8: [2, "1", "Digit1"], Digit9: [2, "2", "Digit2"], Digit0: [2, "3", "Digit3"],
     Numpad0: [2, " ", "Space"], NumpadDecimal: [2, "z", "KeyZ"], NumpadEnter: [2, "Enter", "Enter"], NumpadAdd: [2, "Control", "ControlLeft"]
   };
+  /* הקרב: טעינה, חומה, רמפה, רפואה, כוח־על */
+  Object.assign(MAP, { KeyT: [1, "r", "KeyR"], KeyG: [1, "f", "KeyF"], KeyV: [1, "g", "KeyG"], KeyB: [1, "t", "KeyT"], KeyX: [1, "q", "KeyQ"], Digit4: [1, "4", "Digit4"], Digit5: [1, "5", "Digit5"], Semicolon: [2, "r", "KeyR"], KeyL: [2, "f", "KeyF"], KeyK: [2, "g", "KeyG"], KeyO: [2, "t", "KeyT"], KeyI: [2, "q", "KeyQ"], Minus: [2, "4", "Digit4"], Equal: [2, "5", "Digit5"] });
   for (const k in ARROW) MAP[k] = [1, ARROW[k], ARROW[k]];
   for (const k of Object.values(ARROW)) MAP[k] = [2, k, k];
   const KEYS = [0,
@@ -94,7 +96,7 @@
     Object.defineProperty(window, "__net", { configurable: true, get: () => real || window.__site ? wrap : undefined, set: v => { real = v; } });
     window.__lpRoom = () => up.join("mp-local");
     const css = document.createElement("style");
-    css.textContent = `html.lp #title #dock #gw #rc,html.lp #title #dock #gw #mpb,html.lp #rc,html.lp #mpb,html.lp #ml,html.lp #crew,html.lp #insb,html.lp #micl,html.lp #trl,html.lp #s5,html.lp #rcb{display:none!important}
+    css.textContent = `html.lp #crb,html.lp #title #dock #gw #rc,html.lp #title #dock #gw #mpb,html.lp #rc,html.lp #mpb,html.lp #ml,html.lp #crew,html.lp #insb,html.lp #micl,html.lp #trl,html.lp #s5,html.lp #rcb{display:none!important}
 html.lp #lpc{box-sizing:border-box;width:100%;margin-top:8px;display:grid;gap:4px;padding:8px 12px;border-radius:14px;background:#251534;border:2px solid var(--pc);color:#ffe9b8;font:500 15px/1.75 Heebo,Arial,sans-serif;text-align:center}
 #lpc b{font:400 25px/1.1 "Suez One",serif;color:#fff}#lpc kbd{display:inline-block;direction:ltr;min-width:20px;padding:0 7px;margin:0 2px 0 6px;border-radius:7px;background:#fff;color:#251534;font:700 15px/1.6 Heebo,Arial,sans-serif}#lpc u{text-decoration:none;direction:ltr;display:inline-block;font:400 23px/1 "Suez One",serif;letter-spacing:.1em;color:#ffd76a}
 html.lp #lpn{position:fixed;z-index:3;bottom:8px;left:50%;transform:translateX(-50%);padding:2px 13px;border-radius:12px;background:var(--pc);color:#fff;font:400 17px "Suez One",serif;pointer-events:none}html.lp body.title #lpn{display:none}`;

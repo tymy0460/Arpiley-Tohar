@@ -1,3 +1,4 @@
+import './guard.js';
 import * as T from 'three';
 T.ColorManagement.enabled=false;
 export {T};export const S8=!!window.__S8;/* false: pen line, true: soft faceted */

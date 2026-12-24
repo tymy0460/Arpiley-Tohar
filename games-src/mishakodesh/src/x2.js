@@ -15,8 +15,12 @@ const SKL=SKN.map(s=>look(s[3])),SKF=[
  A=>{for(const s of[-1,1])for(let k=0;k<5;k++)A(S14,M(s*(.13+k*.05),1.53-k*.018,.06-k*.02,.055,.022,.04,.3,0,s*.4),k%2?'#9ccf3f':'#6a9a2f',{id:.6+k*.03});for(let k=0;k<9;k++)A(S14,M(.20+((k*5)%3-1)*.035,.92-Math.floor(k/3)*.05,.17,.03,.03,.03),'#7a3fa8',{id:.72+(k%3)*.03})},
  A=>{for(const s of[-1,1]){const P2=[[.14,1.42],[.36,1.62],[.33,1.42],[.60,1.68]];for(let k=0;k<3;k++){const[a1,b1]=P2[k],[c1,d1]=P2[k+1],l=Math.hypot(c1-a1,d1-b1);A(UB,M(s*(a1+c1)/2,(b1+d1)/2,-.26,.05,l,.03,0,0,-s*Math.atan2(c1-a1,d1-b1)),'#59f0ff',{glow:.9,id:.8})}}},
  /* thirty small lights in the shape of an hourglass */A=>{for(let k=0;k<30;k++){const r=Math.floor(k/5),u=r/5,w=.10+.34*Math.abs(u-.5)*2,c=(k%5)/4-.5;A(S10,M(c*2*w,.92+u*.72,-.27,.026,.026,.02),k%2?'#ffd25a':'#fff3c8',{glow:1.1,id:.4})}}];
-const skM=[];const skinInit=()=>{SKF.forEach((f,i)=>{const m=solidMesh(f);m.matrixAutoUpdate=false;m.visible=false;sc.add(m);skM.push(m)})};const skinMesh=i=>{const m=skM[i].clone();m.matrixAutoUpdate=false;return m};
-const dressUp=()=>{skM.forEach((m,i)=>{m.visible=i===S.skin&&manScale()>.6;if(m.visible){m.matrix.copy(crowd.back);m.matrixWorldNeedsUpdate=true}});decoUp()};
+/* a cape keeps its shape and its trim, and takes the colours of whoever wears it */
+const skC={},skM={};const heroHSL={},hslOf=c=>new T.Color(c).getHSL({});
+const skPal=(i,id)=>skC[i+id]||(skC[i+id]=(()=>{const a=SKL[i].slice(),h=HL[id];for(const k of['cloak','scarf','kippah','tunic','vest','pants']){const j=SLOT.indexOf(k)*4;for(let q=0;q<3;q++)a[j+q]=h[j+q]}return a})());
+const skTint=(c,id)=>{const o=hslOf(c),h=heroHSL[id]||(heroHSL[id]=hslOf(HEROES.find(q=>q.id===id).c));if(o.s<.08||o.l>.93||o.l<.12)return c;return'#'+new T.Color().setHSL(h.h,clamp(h.s*1.05,.35,1),clamp(o.l,.34,.74)).getHexString()};
+const skinInit=()=>{};const skMesh=(i,id)=>skM[i+id]||(skM[i+id]=(()=>{const m=solidMesh(A=>SKF[i]((g,x,c,o)=>A(g,x,skTint(c,id),o)));m.matrixAutoUpdate=false;m.visible=false;sc.add(m);return m})());const skinMesh=(i,id=HR.id)=>{const m=skMesh(i,id).clone();m.matrixAutoUpdate=false;return m};let skOn=null;
+const dressUp=()=>{const m=S.skin>=0&&manScale()>.6?skMesh(S.skin,HR.id):null;if(skOn&&skOn!==m)skOn.visible=false;skOn=m;if(m){m.visible=true;m.matrix.copy(crowd.back);m.matrixWorldNeedsUpdate=true}decoUp()};
 /* the heroes after the first six stay in the trial only */
 const NHERO=window.__pub?6:HEROES.length;
 const hasHero=i=>i>=0&&i<NHERO&&(i<6||(S.own||[]).includes(HEROES[i].id));
@@ -54,7 +58,7 @@ const shopIn=q=>{busy=true;v.set(0,0,0);tk=[q.x,q.z];const w=words(lvl()>2?2:1,1
 /* everything the shop sells, shelf by shelf. a new thing = one more line in a list: id, name, a few words, price, picture */
 const RSHOP=[['donkey','חמרא, חמור','סבלני ומגיע לכל מקום',100],['bike','אופניים','מהירים ושקטים',150],['horse','סוסיא, סוס','דוהר וקופץ',250],['camel','גמלא, גמל','גבוה ויציב, רואים רחוק',300],['cart','עגלתא, כרכרה','כרכרה סגולה רתומה לסוס',350],['boat','ארבא, סירה','קוראים לה כשעומדים במים',300],['plane','גמלא פרחא','מטוס בצורת גמל פורח',1500]];
 const SHELF=()=>[
- {h:'גלימות',l:SKN.map((s,i)=>i===6&&!S.own.includes('c6')&&!evOn()?null:({id:'c'+i,lock:i===6&&!S.own.includes('c6')?'פרס ״תא שמע״':'',t:s[0],s:s[2],pr:s[1],on:S.skin===i,pic:'c'+i,own:'שלכם · ללבוש',now:'לבוש עכשיו',buy:'גלימת '+s[0],use(first){S.skin=S.skin===i&&!first?-1:i}})).filter(Boolean)},
+ {h:'גלימות',n:'כל גלימה מתלבשת בצבעים של הגיבור, ומתחלפת איתו',l:SKN.map((s,i)=>i===6&&!S.own.includes('c6')&&!evOn()?null:({id:'c'+i,lock:i===6&&!S.own.includes('c6')?'פרס ״תא שמע״':'',t:s[0],s:s[2],pr:s[1],on:S.skin===i,pic:'c'+i,own:'שלכם · ללבוש',now:'לבוש עכשיו',buy:'גלימת '+s[0],use(first){S.skin=S.skin===i&&!first?-1:i}})).filter(Boolean)},
  {h:'גיבורים חדשים',l:HEROES.map((h,i)=>i<6||i>=NHERO?null:{id:h.id,t:h.n+' · '+h.pn,s:TT(h.d),pr:h.cost||0,on:S.hero===i,pic:h.id,own:'שלכם · לבחור',now:'הגיבור שלכם עכשיו',buy:h.n,lock:h.prize&&!hasHero(i)?'פרס האירוע הגדול':'',use(first){if(first)return;close();setHero(i)}}).filter(Boolean)},
  {h:'בהמות וכלי רכב',n:COARSE?'מה שבוחרים מגיע מכאן ישר אליכם':'מה שבוחרים מגיע אליכם בכל מקום בלחיצה על R',l:RSHOP.map(q=>({id:'r_'+q[0],t:q[1],s:q[2],pr:q[3],on:S.my===q[0],pic:'r_'+q[0],own:'שלכם · לבחור',now:COARSE?'לקרוא לו עכשיו':'שלכם · R קורא לו',buy:q[1],use(first){const was=S.my===q[0];S.my=q[0];if(first)return;if(was||COARSE){close();myRide()}}}))},
  {h:'שובלים',l:TRL.map(q=>({id:'t_'+q[0],t:q[1],s:'נשאר מאחוריכם כשרצים ועפים',pr:q[2],on:S.tr===q[0],pic:'t_'+q[0],own:'שלכם · להפעיל',now:'פועל עכשיו',buy:q[1],use(first){S.tr=S.tr===q[0]&&!first?'':q[0]}}))}];

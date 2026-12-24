@@ -26,6 +26,7 @@
 #crew button{pointer-events:auto;margin-top:4px;padding:3px 12px;min-height:34px;font-size:15px}
 .crewtag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font:400 16px "Suez One",serif;color:#fff;text-shadow:0 0 3px #251534,0 2px 4px #251534,0 0 6px #251534;white-space:nowrap;will-change:transform}
 body.crew #toasts{top:auto;bottom:90px}
+#crew:not(.on){display:none!important}#crew{max-height:min(60vh,420px);overflow:auto;pointer-events:auto;z-index:7}#crb{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));width:44px;height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(31,18,44,.8);color:#fff;display:grid;place-items:center;cursor:pointer}#crb svg{width:25px;height:25px;fill:currentColor}#crb b{position:absolute;bottom:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#2f9e58;border:2px solid #fff;font:700 12px/16px sans-serif}#crb.on{background:#7a4a14;border-color:#ffd76a}body.title #crb,body.talk #crb{display:none}@media (pointer:coarse){#crb{left:calc(160px + var(--l));width:40px;height:40px;top:calc(16px + var(--t))}body.ar:not(.arw) #crb{display:none}}
 .crewtag.sp::after{content:" 🔊";font-size:14px}
 #ml{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:#361f4b;border:2px solid var(--gd);border-radius:11px;padding:7px 14px;color:var(--tx)}#ml[hidden]{display:none}#ml>span{display:flex;align-items:center;gap:10px}#ml output{direction:ltr;font:400 32px/1 "Suez One",serif;letter-spacing:.1em;color:#fff;user-select:text;-webkit-user-select:text}#ml small{color:#e6c68a;font-size:14px}
 #mlm{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;font-size:17px}#mlm svg,#micl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mlm.on{background:#1f7a45;border-color:#8fe0a8;color:#fff}#mlt{flex-basis:100%;color:#ffd98a}#mlt:empty{display:none}
@@ -224,10 +225,12 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     };
     const crew = new Map(), men = G.men, V3 = G.p.constructor;
     const panel = document.createElement("div"); panel.id = "crew";
+    const crb = document.createElement("button"); crb.id = "crb"; crb.type = "button"; crb.setAttribute("aria-label", "מי נמצא בעולם"); crb.setAttribute("aria-expanded", "false"); crb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7.5" r="3.8"/><path d="M1.5 20c0-4.4 3-7 7-7s7 2.6 7 7z"/><circle cx="17" cy="8.5" r="3"/><path d="M16.2 13.1c3.700-.6 6.300 1.700 6.300 5.900h-5c-.1-2.300-.5-4.200-1.300-5.900z"/></svg><b>1</b>';
+    crb.onclick = () => { const o = panel.classList.toggle("on"); crb.classList.toggle("on", o); crb.setAttribute("aria-expanded", o); crb.blur(); };
     let live = false;
     function wake() {
       if (live) return; live = true;
-      window.__coop = seeded; document.body.classList.add("crew"); document.body.append(panel);
+      window.__coop = seeded; document.body.classList.add("crew"); document.body.append(panel, crb);
       if (!silent) return;
       /* השלב הנוכחי נבנה מחדש באותה פריסה שהחבר רואה */
       const t = setInterval(() => { if (!free()) return; clearInterval(t); const r = G.run; if (r && r.s && SHARED[r.m.st[r.i].t]) G.begin(r.m, r.i); }, 200);
@@ -276,7 +279,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       const d = Math.hypot(c.p.x - G.p.x, c.p.z - G.p.z);
       if (s.out) { c.d = d; c.it.off(); c.tag.style.display = "none"; return; } /* יצא מהקרב ורק צופה */
       if (d >= 420 || (s.k ? false : d >= 260)) c.it.off();
-      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skl[s.sk] : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); const a = c.lean, q = R.y * Math.sin(a); /* a bicycle turns over together with its rider */ G.drawRide(s.rd, c.p.x - Math.sin(c.f) * q, c.p.y - R.y * Math.cos(a), c.p.z - Math.cos(c.f) * q, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0, a); } }
+      else { if (!s.k) men.raw("hero", c.p, c.f, c.w, { ph: c.ph, ph0: 0, amp: s.amp, sp: s.sp, vy: s.vy, t: now / 1000, ch: s.ch }, s.sk >= 0 ? G.skPal(s.sk, G.HEROES[s.h].id) : G.cols[G.HEROES[s.h].id], 1.04, c.lean, c.roll, s.air ? 1 : 0); c.it.draw(c, s); if (s.rd) { const R = G.rk[s.rd], v = Math.hypot(s.vx, s.vz); c.rp = (c.rp || 0) + dt * (3 + v * .62); const a = c.lean, q = R.y * Math.sin(a); /* a bicycle turns over together with its rider */ G.drawRide(s.rd, c.p.x - Math.sin(c.f) * q, c.p.y - R.y * Math.cos(a), c.p.z - Math.cos(c.f) * q, c.f, c.rp, v > .6 ? clamp(v / R.run * 1.15, .25, 1) : 0, a); } }
       /* שם מעל הראש */
       const v = new V3(c.p.x, c.p.y + 2.25, c.p.z).project(G.R.cam), on = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && !G.talk.live;
       c.tag.style.display = on ? "" : "none"; c.tag.classList.toggle("sp", now - (c.tk || -9999) < 450);
@@ -353,7 +356,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
         if (c && c.raw === w) continue;
         const now = performance.now(), hero = clamp(Math.round(num(w.h)), 0, G.HEROES.length - 1), pose = {};
         if (Array.isArray(w.w)) for (let i = 0; i + 1 < Math.min(w.w.length, 26); i += 2) if (POSES[w.w[i]]) pose[POSES[w.w[i]]] = clamp(num(w.w[i + 1]), 0, 1);
-        const s = { h: hero, sk: Number.isInteger(w.sk) && w.sk >= 0 && w.sk < 6 ? w.sk : -1, rd: typeof w.rd === "string" && Object.hasOwn(G.rk, w.rd) ? w.rd : "", x: num(w.x), y: num(w.y), z: num(w.z), f: num(w.f), vx: clamp(num(w.vx), -90, 90), vz: clamp(num(w.vz), -90, 90), vy2: clamp(num(w.vy2), -60, 60), air: !!w.air, w: pose, ph: num(w.ph), dph: 0, amp: clamp(num(w.amp), 0, 2), sp: num(w.sp), vy: num(w.vy), ch: num(w.ch), lean: clamp(num(w.lean), -3, 3), roll: clamp(num(w.roll), -3, 3), mi: missions[w.mi] ? w.mi : "", st: Math.max(0, Math.round(num(w.st))), n: Math.max(0, Math.round(num(w.n))), g: !!w.g };
+        const s = { h: hero, sk: Number.isInteger(w.sk) && w.sk >= 0 && w.sk < G.skl.length ? w.sk : -1, rd: typeof w.rd === "string" && Object.hasOwn(G.rk, w.rd) ? w.rd : "", x: num(w.x), y: num(w.y), z: num(w.z), f: num(w.f), vx: clamp(num(w.vx), -90, 90), vz: clamp(num(w.vz), -90, 90), vy2: clamp(num(w.vy2), -60, 60), air: !!w.air, w: pose, ph: num(w.ph), dph: 0, amp: clamp(num(w.amp), 0, 2), sp: num(w.sp), vy: num(w.vy), ch: num(w.ch), lean: clamp(num(w.lean), -3, 3), roll: clamp(num(w.roll), -3, 3), mi: missions[w.mi] ? w.mi : "", st: Math.max(0, Math.round(num(w.st))), n: Math.max(0, Math.round(num(w.n))), g: !!w.g };
         const tri = v => (Array.isArray(v) && v.length === 3 ? v.map(num) : null);
         Object.assign(s, { k: [0, 1, 2, 3].includes(w.k) ? w.k : 0, vr: tri(w.vr) || [0, 0, 0], vo: clamp(num(w.vo), -2, 3), op: clamp(num(w.op), 0, 1.25), fl: !!w.fl, ra: tri(w.ra), out: !!w.br && w.br.st === "P" && num(w.br.hp) <= 0 });
         if (!c) {
@@ -375,7 +378,8 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       const list = [...crew.values()].sort((a, b) => a.d - b.d), run = G.run;
       for (const c of list) c.can = !!(c.s.mi && (!run || run.m.id !== c.s.mi)) || c.d > 90;
       const first = list.find(c => c.can);
-      const rows = list.slice(0, 4).map(c => ({ c, t: c.s.g ? "במשחק מילים" : c.s.mi ? missions[c.s.mi].n : "מסתובב באי", d: Math.round(c.d / 10) * 10, j: c === first }));
+      crb.querySelector("b").textContent = list.length + 1;
+      const rows = list.map(c => ({ c, t: c.s.g ? "במשחק מילים" : c.s.mi ? missions[c.s.mi].n : "מסתובב באי", d: Math.round(c.d / 10) * 10, j: c === first }));
       const key = rows.map(r => [r.c.name, r.c.s.h, r.t, r.d, r.j].join()).join("|") + list.length;
       if (key === shown) return; shown = key;
       panel.replaceChildren(...(rows.length ? rows : [null]).map(r => {
