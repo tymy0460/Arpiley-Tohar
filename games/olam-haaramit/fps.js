@@ -61,6 +61,8 @@
         if (wait > 0) { if (!waitT) waitT = now; if (--wait <= 0 || now - waitT > 1200) { wait = 0; waitT = 0; stamps = []; } } else if (full) { judge(); stamps = []; }
       }
       skip = on && n > 30 && n % (stage ? 3 : 2) !== 0;
+      /* טלפון בחיסכון בסוללה מוגבל ל־30 בדיוק: זה לא עומס, ואסור לטשטש בגלל זה */
+      if (TOUCH && a[0] > 0.030 && a[0] < 0.0365) a[0] = 0.030;
       let r; try { r = draw(s, ...a); } finally { skip = false; }
       if (dirty) { dirty = false; setTimeout(thin); return true; } return r;
     };
