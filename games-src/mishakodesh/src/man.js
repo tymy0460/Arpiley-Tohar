@@ -28,6 +28,7 @@ const POSE={
  swim(o,a){const x=s(a.ph);return set(o,{l:[x*24,4,22,40],r:[-x*24,4,22,40],la:[92+x*76,18,20,0],ra:[92-x*76,18,20,0],lean:0,twist:x*10,side:0,hx:-46,hy:-x*8,dy:0,w:[0,.05,-.10]})},
  wave(o,a){const w=s(a.t*9);return set(o,{l:[3,5,4,0],r:[-4,5,3,0],la:[2,9,14,0],ra:[24,142,34+w*20,-10],lean:0,twist:-4,side:0,hx:-3,hy:4,dy:-.01,w:[0,0,-.05]})},
  sit(o,a){const b=s(a.t*2+a.ph0);return set(o,{l:[78,26,72,0],r:[78,26,72,0],la:[46+b*2,10,52,14],ra:[46-b*2,10,52,14],lean:4,twist:0,side:0,hx:-2,hy:0,dy:0,w:[.04*b,.06,-.16-clamp(a.sp/40)*.7]})},
+ free(o,a){return set(o,a.po)},
  climb(o,a){const x=s(a.t*13);return set(o,{l:[58+x*34,12,78-x*30,10],r:[58-x*34,12,78+x*30,10],la:[138+x*30,16,34,0],ra:[138-x*30,16,34,0],lean:6,twist:x*8,side:0,hx:-18,hy:0,dy:0,w:[.05*x,-.12,-.35]})}};
 const MD=Object.keys(POSE),tmp=mk(),out=mk(),mt=Array.from({length:NB},()=>new T.Matrix4()),inv=fk(B,{l:[0,3,0],r:[0,3,0],la:[0,14,6,0],ra:[0,14,6,0],lean:0,twist:0,side:0,hx:0,hy:0,dy:0},Array.from({length:NB},()=>new T.Matrix4())).map(m=>m.invert());
 export const blend=(ws,a)=>{zero(out);let q=0;for(const k of MD){const w=ws[k];if(w>.004){addp(out,POSE[k](tmp,a),w);q+=w}}if(q<.01){addp(out,POSE.idle(tmp,a),1);q=1}if(q!==1){for(const k of KS2)out[k]/=q;for(const k of KA)for(let i=0;i<out[k].length;i++)out[k][i]/=q}return out};
