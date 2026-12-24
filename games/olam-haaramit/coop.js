@@ -173,7 +173,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   $("bar").after(strip);
   const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC + "<span>המיקרופון פתוח</span>"; document.body.append(lamp);
   const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.querySelector("b").textContent = V.busy ? "מבקש אישור…" : V.live ? "המיקרופון פתוח" : "המיקרופון סגור"; lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
-  const MICOFF = true; /* המיקרופון סגור לכולם. כדי להחזיר אותו: false */
+  const MICOFF = false; /* true סוגר את המיקרופון לכולם */
   if (MICOFF) { V.off(); V.on = async () => "no"; V.hear = () => false; $("mlm").hidden = true; }
   V.watch(mic); mic();
   /* האישור הראשון למיקרופון טוען את הדף מחדש. זוכרים לכמה שניות איפה היינו, וחוזרים לאותו עולם */
