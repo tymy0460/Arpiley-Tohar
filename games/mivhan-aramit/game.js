@@ -114,11 +114,11 @@ const app = $("#app");
 const shelf = () => `<div id="shelf">${Array.from({ length: 30 }, (_, i) => `<i>${i < S.got.length ? gem(S.got[i]) : hole}</i>`).join("")}</div>`;
 const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-function home() {
+function home(left) {
   app.className = "home";
   app.innerHTML = `<h1>מבחן<br>הארמית</h1><p class="sub">30 המילים הראשונות בגמרא</p>${chest()}
   <form id="join"><label for="name">איך קוראים לך? (שם פרטי ומשפחה)</label><input id="name" maxlength="30" autocomplete="off" enterkeyhint="go"><button class="big-btn">מתחילים!</button></form>
-  <p class="note">אין שעון ואין פסילות. רק ידע.</p>`;
+  <p class="note">${left ? `<b class="left">יצאת מהמשחק, ולכן המבחן מתחיל מההתחלה.</b>` : ""}אין שעון ואין פסילות. רק ידע.<br>יציאה מהמשחק באמצע המבחן מתחילה אותו מחדש.</p>`;
   $("#join").onsubmit = e => {
     e.preventDefault(); const n = $("#name").value.trim().replace(/\s+/g, " ");
     if (n.length < 2) { $("#name").focus(); $("#name").classList.add("shake"); setTimeout(() => $("#name")?.classList.remove("shake"), 500); return; }
@@ -138,7 +138,7 @@ function question() {
 }
 async function answer(btn) {
   if (busy) return; busy = true;
-  const i = S.got.length, q = S.q[i], ok = +btn.dataset.w === q.w;
+  const me = S, i = S.got.length, q = S.q[i], ok = +btn.dataset.w === q.w;
   S.got.push(ok); save(); send();
   app.querySelectorAll(".ans button").forEach(b => { const w = +b.dataset.w; b.classList.add(w === q.w ? "good" : b === btn ? "bad" : "dim"); b.disabled = true; });
   $("#chest").classList.add("open", ok ? "ok" : "no");
@@ -146,7 +146,8 @@ async function answer(btn) {
   msg.textContent = ok ? "מצוין! אבן ירוקה לאוצר" : `״${WORDS[q.w][0]}״ – ${WORDS[q.w][1]}`;
   ok ? chime() : low();
   await fly(ok, $("#shelf").children[i]);
-  const next = () => done() ? finish() : S.got.length % 5 ? question() : milestone();
+  if (S !== me) return;   /* יצא מהמשחק באמצע, והמבחן אופס */
+  const next = () => S !== me ? null : done() ? finish() : S.got.length % 5 ? question() : milestone();
   if (ok) return setTimeout(next, 500);
   /* אחרי טעות התלמיד ממשיך כשהוא מוכן, בלי לחץ זמן */
   const b = document.createElement("button"); b.className = "big-btn next"; b.textContent = "הבנתי, ממשיכים"; b.onclick = next;
@@ -177,6 +178,16 @@ function finish() {
   let n = 0; const fire = setInterval(() => { burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .4), ["#7dffb0", "#ffe27a", "#45e0ff", "#ff8fb0", "#fff"], 60, 7); if (++n > 7) clearInterval(fire); }, 420);
 }
 
+/* ---------- יציאה מהמשחק באמצע המבחן מאפסת אותו. אחרי הסיום הציון נשאר ---------- */
+function reset() {
+  if (!S || done()) return;
+  S = { left: true }; save(); S = null;   /* נשאר רק סימן שיצא, כדי להסביר לו גם אחרי רענון */
+  home(true);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") reset(); });
+addEventListener("pagehide", reset);
+addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus()) reset(); }, 300));   /* מעבר לחלון אחר במחשב */
+
 S = load();
-if (!S || !S.q) home(); else if (done()) finish(); else { question(); send(); }
+if (!S || !S.q) { home(S?.left); S = null; } else if (done()) finish(); else reset();   /* מבחן שנקטע (רענון או סגירה) מתחיל מחדש */
 addEventListener("online", send);

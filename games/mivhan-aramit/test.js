@@ -29,11 +29,12 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
     assert(await page.locator(".ans button.good").count() === 1);
     if (i === 0) { await page.waitForTimeout(450); await shot("g2"); }
     if (wrong) { await page.waitForSelector(".next"); if (i === 2) await shot("g3"); await page.click(".next"); }
-    if (i === 7) { await page.waitForSelector(".ans button[data-w]:not([disabled])"); await page.reload(); assert.equal(await page.textContent(".pill"), "מילה 9 מתוך 30", "reload keeps progress"); }
+    if (i === 7) { await page.waitForSelector(".ans button[data-w]:not([disabled])"); }
     if (i === 27) offline = true;
     if ((i + 1) % 5 === 0 && i < 29) { await page.waitForSelector(".mile"); if (i === 4) { await page.waitForTimeout(300); await shot("g4"); } await page.click(".big-btn"); }
   }
   await page.waitForSelector(".finish");
+  await page.evaluate(() => dispatchEvent(new Event("pagehide"))); assert(await page.isVisible(".finish"), "a finished score stays");
   await page.waitForTimeout(1600);
   assert.equal(await page.textContent("#num"), "100");
   assert(/מנסה שוב/.test(await page.textContent("#send")), "offline is reported");
@@ -49,5 +50,14 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
   await page.click("#other"); assert(await page.isVisible("#join"));
   await page.setViewportSize({ width: 360, height: 600 }); await page.fill("#name", "דוד לוי"); await page.click(".big-btn");
   const last = await page.locator(".ans button[data-w]").last().boundingBox(); assert(last.y + last.height <= 600, "answers fit a small phone"); await shot("g6");
+  const restarted = async why => { await page.waitForSelector("#join", { timeout: 3000 }); assert(await page.isVisible(".left"), why); assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem("mivhan-aramit-v1"))), { left: true }, why); };
+  const begin = async () => { await page.fill("#name", "משה"); await page.click(".big-btn"); await page.click(".ans button[data-w] >> nth=0"); };
+  await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); delete document.visibilityState; });
+  await restarted("home screen resets");
+  await page.waitForTimeout(2500); assert(await page.isVisible("#join"), "a pending answer animation must not bring the old test back");
+  await begin(); await page.evaluate(() => { document.hasFocus = () => false; dispatchEvent(new Event("blur")); }); await restarted("another window resets");
+  await page.evaluate(() => delete document.hasFocus);
+  await begin(); await page.evaluate(() => dispatchEvent(new Event("blur"))); await page.waitForTimeout(500); assert(await page.isVisible(".ans"), "a blur that keeps focus is ignored");
+  await page.reload(); await restarted("reload resets");
   assert.deepEqual(errors, []); await b.close(); console.log("all passed");
 })().catch(e => { console.error(e); process.exit(1); });
