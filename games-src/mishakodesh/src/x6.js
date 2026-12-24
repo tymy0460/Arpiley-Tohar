@@ -99,7 +99,7 @@ const brIn=()=>crewE().filter(([,c])=>{const b=brOf(c);return b&&b.m===BN.m&&(b.
 const brRnd=k=>{let h=(BN.m^Math.imul(k+1,2654435761))|0;return()=>{h=(h+0x6d2b79f5)|0;let t=Math.imul(h^(h>>>15),1|h);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}};
 const brOff=()=>{BN.m=0;BN.st='';BN.own=false;BN.pk=null};
 window.__br=()=>{if(!BN.st)return 0;const o={m:BN.m,st:BN.st,o:BN.own?1:0,g:BN.def&&BN.def.net||0};if(BN.st==='L')o.cd=Math.max(0,Math.ceil((BN.end-performance.now())/1000));return BN.pk?Object.assign(o,BN.pk()):o};
-const brDef=g=>EVG.some(q=>q.w&&q.k===g)&&evOn()?evDef(g):ARL.find(d=>d.id==='battle');const brInv=()=>BN.st||AR||mode!=='play'?null:crewE().find(([,c])=>{const b=brOf(c);return b&&b.st==='L'&&b.o===1&&n0(b.m)});
+const brDef=g=>EVG.some(q=>q.w&&q.k===g)&&evOn()?evDef(g):g>16&&ARL.find(d=>d.net===g)||ARL.find(d=>d.id==='battle');const brInv=()=>BN.st||AR||mode!=='play'?null:crewE().find(([,c])=>{const b=brOf(c);return b&&b.st==='L'&&b.o===1&&n0(b.m)});
 const brJoin=()=>{const i=brInv();if(!i||busy||talk.live)return false;BN.m=brOf(i[1]).m;BN.st='L';BN.own=false;BN.o=i[0];BN.def=brDef(n0(brOf(i[1]).g));snd.fan();brTick();return true};window.__brJoin=brJoin;
 /* asked to start the battle: with friends around it opens a short waiting room, alone it starts at once */
 const brAsk=d=>{if(BN.st==='L')return true;if(brJoin())return true;if(!crewE().length||!brMe())return false;brOff();BN.m=1+(Math.random()*2e9|0);BN.st='L';BN.own=true;BN.def=d;BN.end=performance.now()+20000;snd.power();brTick();return true};window.__brGo=()=>{const d=ARL.find(d=>d.id==='battle');if(!AR&&!busy&&!talk.live&&(mode==='play'||mode==='menu'))arGo(d,1)};
