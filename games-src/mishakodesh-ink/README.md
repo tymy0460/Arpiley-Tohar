@@ -1,0 +1,1 @@
+Ink-look trial of משחקודש. Only the files that differ from ../mishakodesh are kept here; copy them over a copy of that folder, then run rebuild.sh. The two sky pictures are drawn by tool/sky.py and are served from w/.
