@@ -32,8 +32,8 @@ function draw() {
 }
 /* עד שיש קובץ שיר, מתנגן הנגן הרשמי של סונו בתוך הבר */
 const ext = s => !!(s && s.suno);
-const open_suno = s => window.open("https://suno.com/song/" + s.suno, "_blank", "noopener");
-function pick(i) { if (i === cur) { if (!ext(songs[i])) toggle(); } else load(i); }
+const open_suno = s => { const u = "https://suno.com/song/" + s.suno; if (!window.open(u, "_blank", "noopener")) location.href = u; };
+function pick(i) { if (i === cur && !ext(songs[i])) toggle(); else load(i); }
 function load(i) {
   cur = i; const s = songs[i];
   /* שיר של סונו נפתח אצלם בלשונית חדשה: הנגן המוטמע לא מנגן כאן */
