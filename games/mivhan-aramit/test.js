@@ -34,6 +34,7 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
     if ((i + 1) % 5 === 0 && i < 29) { await page.waitForSelector(".mile"); if (i === 4) { await page.waitForTimeout(300); await shot("g4"); } await page.click(".big-btn"); }
   }
   await page.waitForSelector(".finish");
+  assert.equal(await page.textContent(".exits"), "✔ בלי יציאות מהמשחק");
   await page.evaluate(() => dispatchEvent(new Event("pagehide"))); assert(await page.isVisible(".finish"), "a finished score stays");
   await page.waitForTimeout(1600);
   assert.equal(await page.textContent("#num"), "100");
@@ -50,7 +51,7 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
   await page.click("#other"); assert(await page.isVisible("#join"));
   await page.setViewportSize({ width: 360, height: 600 }); await page.fill("#name", "דוד לוי"); await page.click(".big-btn");
   const last = await page.locator(".ans button[data-w]").last().boundingBox(); assert(last.y + last.height <= 600, "answers fit a small phone"); await shot("g6");
-  const restarted = async why => { await page.waitForSelector("#join", { timeout: 3000 }); assert(await page.isVisible(".left"), why); assert.deepEqual(JSON.parse(await page.evaluate(() => localStorage.getItem("mivhan-aramit-v1"))), { left: true }, why); };
+  const restarted = async why => { await page.waitForSelector("#join", { timeout: 3000 }); assert(await page.isVisible(".left"), why); assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("mivhan-aramit-v1"))).left, true, why); };
   const begin = async () => { await page.fill("#name", "משה"); await page.click(".big-btn"); await page.click(".ans button[data-w] >> nth=0"); };
   await page.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); delete document.visibilityState; });
   await restarted("home screen resets");
@@ -59,5 +60,15 @@ const wordsCtx = vm.createContext({}); const WORDS = vm.runInContext(fs.readFile
   await page.evaluate(() => delete document.hasFocus);
   await begin(); await page.evaluate(() => dispatchEvent(new Event("blur"))); await page.waitForTimeout(500); assert(await page.isVisible(".ans"), "a blur that keeps focus is ignored");
   await page.reload(); await restarted("reload resets");
+  await page.fill("#name", "משה"); await page.click(".big-btn");
+  for (let i = 0; i < 30; i++) {
+    await page.waitForSelector(".ans button[data-w]:not([disabled])");
+    const w = await page.evaluate(() => { const s = JSON.parse(localStorage.getItem("mivhan-aramit-v1")); return s.q[s.got.length].w; });
+    await page.click(`.ans button[data-w="${w}"]`);
+    if ((i + 1) % 5 === 0 && i < 29) { await page.waitForSelector(".mile"); await page.click(".big-btn"); }
+  }
+  await page.waitForSelector(".finish"); assert.equal(await page.textContent(".exits"), "⚠ יציאות מהמשחק באמצע המבחן: 3");
+  await page.waitForTimeout(1500); await shot("g7");
+  await page.reload(); await page.waitForSelector(".finish"); assert((await page.textContent(".exits")).endsWith("3"), "exit count survives reload");
   assert.deepEqual(errors, []); await b.close(); console.log("all passed");
 })().catch(e => { console.error(e); process.exit(1); });

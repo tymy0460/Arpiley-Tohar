@@ -122,7 +122,7 @@ function home(left) {
   $("#join").onsubmit = e => {
     e.preventDefault(); const n = $("#name").value.trim().replace(/\s+/g, " ");
     if (n.length < 2) { $("#name").focus(); $("#name").classList.add("shake"); setTimeout(() => $("#name")?.classList.remove("shake"), 500); return; }
-    S = newTest(n); save(); chime(); question(); send();
+    const exits = load()?.exits || 0; S = newTest(n); S.exits = exits; save(); chime(); question(); send();
   };
 }
 function question() {
@@ -166,6 +166,7 @@ function finish() {
   app.className = "finish";
   app.innerHTML = `<h2>${s >= 85 ? "מדהים" : s >= 60 ? "כל הכבוד" : "סיימת את המבחן"}, ${esc(S.name)}!</h2>${shelf()}<div id="stage">${chest()}<svg class="crown" viewBox="0 0 180 110"><path d="M20 100L6 20l48 40L90 6l36 54 48-40-14 80Z" fill="#f5b81f" stroke="#fff3b0" stroke-width="5" stroke-linejoin="round"/>${[[50, 82], [90, 76], [130, 82]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#16b755" stroke="#fff" stroke-width="2"/>`).join("")}</svg></div>
   <div class="result"><div class="num" id="num">0</div><div class="of">מתוך 100</div><div>${right()} תשובות נכונות מתוך 30</div><div id="send" role="status"></div></div>
+  <div class="exits ${S.exits ? "bad" : ""}">${S.exits ? `⚠ יציאות מהמשחק באמצע המבחן: ${S.exits}` : "✔ בלי יציאות מהמשחק"}</div>
   ${wrong.length ? `<div class="review"><b>כדאי לחזור על:</b>${wrong.map(q => `<p>״${WORDS[q.w][0]}״ – ${WORDS[q.w][1]}</p>`).join("")}</div>` : `<div class="review"><b>ידעת את כל המילים!</b></div>`}
   <button class="link" id="other">תלמיד אחר בטלפון הזה</button>`;
   $("#chest").classList.add("open", "ok"); fanfare(); send();
@@ -181,7 +182,7 @@ function finish() {
 /* ---------- יציאה מהמשחק באמצע המבחן מאפסת אותו. אחרי הסיום הציון נשאר ---------- */
 function reset() {
   if (!S || done()) return;
-  S = { left: true }; save(); S = null;   /* נשאר רק סימן שיצא, כדי להסביר לו גם אחרי רענון */
+  S = { left: true, exits: (S.exits || 0) + 1 }; save(); S = null;   /* נשאר רק סימן שיצא, כדי להסביר לו גם אחרי רענון */
   home(true);
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") reset(); });
