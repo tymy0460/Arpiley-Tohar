@@ -172,6 +172,8 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   $("bar").after(strip);
   const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC + "<span>המיקרופון פתוח</span>"; document.body.append(lamp);
   const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.querySelector("b").textContent = V.busy ? "מבקש אישור…" : V.live ? "המיקרופון פתוח" : "המיקרופון סגור"; lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
+  const MICOFF = true; /* המיקרופון סגור לכולם. כדי להחזיר אותו: false */
+  if (MICOFF) { V.off(); V.on = async () => "no"; V.hear = () => false; $("mlm").hidden = true; }
   V.watch(mic); mic();
   /* האישור הראשון למיקרופון טוען את הדף מחדש. זוכרים לכמה שניות איפה היינו, וחוזרים לאותו עולם */
   const BACK = "mk-crew-back", keep = (G, on) => { try { on ? localStorage.setItem(BACK, JSON.stringify({ c: code, x: G.p.x, z: G.p.z, m: session && session.awake() ? 1 : 0, t: Date.now() })) : localStorage.removeItem(BACK); } catch { /* לא חיוני */ } };
@@ -197,7 +199,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   }
   const myName = () => { try { return plain(localStorage.getItem("mk-crew-name")); } catch { return ""; } };
   new MutationObserver(() => { if ($("menu").classList.contains("on")) solo(); }).observe($("menu"), { attributes: true, attributeFilter: ["class"] });
-  (async () => { /* חזרה אחרי אישור המיקרופון */
+  if (!MICOFF) (async () => { /* חזרה אחרי אישור המיקרופון */
     let o = null; try { o = JSON.parse(localStorage.getItem(BACK)); localStorage.removeItem(BACK); } catch { /* אין */ }
     if (!o || !CODE.test(o.c) || !(Date.now() - o.t < 20000)) return;
     const lobby = await roomP, G = await started; if (!lobby || G.mode !== "title") return;
