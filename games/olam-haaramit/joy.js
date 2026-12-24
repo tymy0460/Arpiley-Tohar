@@ -3,7 +3,8 @@
    במסך מפוצל השלט הראשון הוא של שחקן 1 והשני של שחקן 2. */
 (() => {
   "use strict";
-  if (!navigator.getGamepads) return;
+  if (!navigator.getGamepads || !window.__keys) return;
+  const KS = window.__keys;
   const $ = id => document.getElementById(id), G = () => window.__G, lp = window.__lp || 0;
   /* סדר הכפתורים במיפוי הרגיל של הדפדפן */
   const X = 0, O = 1, SQ = 2, TR = 3, L1 = 4, R1 = 5, L2 = 6, R2 = 7, SHARE = 8, OPT = 9, L3 = 10, R3 = 11, UP = 12, DN = 13, LT = 14, RT = 15, TOUCH = 17;
@@ -97,34 +98,29 @@
       else if (i === SHARE) g.leave();
       return;
     }
-    if (m === "game") {
-      const k = { [X]: " ", [SQ]: "z", [R2]: "z", [TR]: "Enter", [O]: "x", [R1]: "x", [L1]: "c", [OPT]: "Escape" }[i];
-      if (k) press(i, k, true); else if (i === SHARE) g.leave();
+    const A = ar(), fight = m === "play" && A && A.dbg && A.dbg.pickSlot, a = (fight ? KS.b : KS.w)[i];
+    if (m === "game") { /* במשחקי הצד: אותן פעולות, במקשים שלהם */
+      const k = { jump: " ", power: "z", act: "Enter", down: "c", ride: "x", hero: "x", menu: "Escape" }[a];
+      if (ARROWS[i]) return; /* מוחזקים כחיצים */
+      if (k) press(i, k, true); else if (a === "map") g.leave();
       return;
     }
     if (m !== "play") return;
-    const A = ar();
-    if (i === OPT) return press(i, "Escape");
-    if (i === SHARE || i === TOUCH) return press(i, "m");
-    if (i === X) return press(i, " ");
-    if (i === O) return press(i, "c");
-    if (A && A.dbg && A.dbg.pickSlot) { /* קרב המילים */
+    if (fight) { /* קרב המילים */
       const q = asks();
       if (q && ARROWS[i]) { const s = seats(q).find(s => s[0] === i); if (s) A.pick(+s[1].dataset.l); return; }
-      if (i === R2) press(i, "Enter"); else if (i === SQ) press(i, "r"); else if (i === TR) slot(1); else if (i === L1) press(i, "f"); else if (i === R1) press(i, "g"); else if (i === R3) press(i, "z");
-      else if (i === LT) slot(-1); else if (i === RT) slot(1); else if (i === UP) press(i, "q"); else if (i === DN) press(i, "t");
+      if (a === "next") return slot(1);
+      if (a === "back") return slot(-1);
+      const k = { fire: "Enter", load: "r", wall: "f", ramp: "g", heal: "t", super: "q", jump: " ", down: "c", power: "z", map: "m", menu: "Escape" }[a];
+      if (k) press(i, k);
       return;
     }
-    if (i === SQ || i === R2) return press(i, "z");
-    if (i === TR) { if ($("act").hidden && window.__crewJoin && window.__crewJoin()) return; return press(i, "Enter"); }
-    if (i === R1) return press(i, "Control");
-    if (i === L1) return press(i, "x");
-    if (i === L2) return press(i, "c");
-    if (ARROWS[i]) {
-      if (A) return press(i, ARROWS[i]); /* באירועים החיצים בוחרים מסלול */
-      press(i, { [UP]: "h", [DN]: "b", [LT]: "r", [RT]: "Control" }[i]);
-    }
+    if (A && ARROWS[i]) return press(i, ARROWS[i]); /* באירועים החיצים בוחרים מסלול */
+    if (a === "act" && $("act").hidden && window.__crewJoin && window.__crewJoin()) return;
+    const k = { jump: " ", power: "z", act: "Enter", down: "c", hero: "Control", ride: "x", mine: "r", map: "m", heroes: "h", shop: "b", menu: "Escape" }[a];
+    if (k) press(i, k);
   }
+  const holds = (a, fight) => KS.btns(a, fight).some(i => prev[i]);
 
   /* ───────────── כל פריים ───────────── */
   let was = "", on = false, prev = [], last = 0, navAt = 0, navDir = "", shook = 0, rumAt = 0, used = false;
@@ -144,20 +140,20 @@
       const p = prev[i] ? v > HOLD * .6 : v > HOLD;
       if (p !== !!prev[i]) { prev[i] = p; if (p) { if (!((m === "ui" || m === "gmenu") && ARROWS[i])) down(i, m); } else free(i); }
     });
+    KS.show(prev, s.l[0] || s.l[1], s.r[0] || s.r[1]);
     if (m === "load" || m === "film") return;
-    const [x, y] = s.l, [cx, cy] = s.r;
+    const [[x, y], [cx, cy]] = KS.o.swap && m === "play" ? [s.r, s.l] : [s.l, s.r];
     if (m === "play") {
       const go = !!(x || y);
       if (go || moving) g.stick(x, y);
       moving = go;
-      const run = go && (Math.hypot(x, y) > .92 || !!prev[L3]);
+      const A = ar(), fight = !!(A && A.dbg), run = go && (Math.hypot(x, y) > .92 || holds("sprint", fight));
       if (run !== ran) { g.keys.Shift = run; ran = run; }
-      const A = ar();
-      if (A) aim(!!prev[L2]); else if (aimed) aim(false);
+      if (fight) aim(holds("aim", true)); else if (aimed) aim(false);
       if (cx || cy) {
-        const k = aimed ? .45 : 1, c = v => v * (.45 + .55 * Math.abs(v));
+        const k = (aimed ? .45 : 1) * [.6, 1, 1.55][KS.o.sp], c = v => v * (.45 + .55 * Math.abs(v));
         g.cam.yaw -= c(cx) * 3.1 * k * dt;
-        g.cam.pitch = Math.max(-1.25, Math.min(.7, g.cam.pitch - c(cy) * 1.9 * k * dt));
+        g.cam.pitch = Math.max(-1.25, Math.min(.7, g.cam.pitch - (KS.o.inv ? -1 : 1) * c(cy) * 1.9 * k * dt));
         g.cam.drag = 1.6;
       }
       /* רטט קצר כשהמצלמה רועדת: נחיתה, זינוק, פגיעה */
@@ -196,19 +192,21 @@ html.joy #brs .sl kbd{display:none}`;
   const k = t => `<span class="joyk">${t}</span>`;
   function hello() {
     const quiet = navigator.userActivation && !navigator.userActivation.hasBeenActive;
-    say(`<b>השלט מחובר</b><br>${k("✕")} קפיצה ואישור ${k("□")} כוח ${k("△")} פעולה ${k("○")} למטה וחזרה${quiet ? "<br>כדי לשמוע צלילים, לחצו פעם אחת בעכבר." : ""}`, 6000);
+    const p = [["jump", "קפיצה"], ["power", "כוח"], ["act", "פעולה"], ["down", "למטה"]].filter(([a]) => KS.btn(a)).map(([a, t]) => `${k(KS.btn(a))} ${t}`).join(" ");
+    say(`<b>השלט מחובר</b><br>${p}<br>את הכפתורים משנים בהגדרות.${quiet ? "<br>כדי לשמוע צלילים, לחצו פעם אחת בעכבר." : ""}`, 6000);
     mark();
   }
   const pairs = L => L.map(([b, t]) => `<span style="white-space:nowrap;margin-inline-end:12px">${b.split(" ").map(k).join("")} ${t}</span>`).join(" ");
-  const HELP = () => `<p class="joyh"><b>שלט פלייסטיישן:</b> ${pairs([["סטיק־שמאל", "הליכה, עד הסוף: ריצה"], ["סטיק־ימין", "מבט"], ["✕", "קפיצה"], ["□ R2", "כוח־על"], ["△", "פעולה"], ["○ L2", "למטה"], ["R1", "החלפת גיבור"], ["L1", "עלייה על רכב וירידה"], ["←", "הרכב שלכם"], ["↑", "גיבורים"], ["↓", "חנות"], ["Options", "תפריט"], ["Share", "מפה, ובמשחק צד חזרה לעולם"]])}<br><b>בקרב המילים:</b> ${pairs([["R2", "ירי"], ["L2", "כיוון"], ["□", "טעינה"], ["△", "החלפת כלי"], ["L1", "חומה"], ["R1", "רמפה"], ["↑", "כוח־על"], ["↓", "רפואה"]])} תשובה בתיבה: חץ לכיוון המילה.</p>`;
-  const TL = { q: "↑", f: "L1", g: "R1", t: "↓", r: "□" }, orig = new WeakMap();
-  const put = (e, t) => { if (!e) return; if (on && used) { if (!orig.has(e)) orig.set(e, e.textContent); if (e.textContent !== t) e.textContent = t; } else if (orig.has(e)) { e.textContent = orig.get(e); orig.delete(e); } };
+  const HELP = () => `<p class="joyh"><b>שלט פלייסטיישן:</b> ${pairs([["jump", "קפיצה"], ["power", "כוח־על"], ["act", "פעולה"], ["hero", "החלפת גיבור"], ["ride", "רכב"], ["map", "מפה"]].map(([a, t]) => [KS.btns(a).map(i => KS.NAME[i]).filter(n => n[0] !== "מ").join(" "), t]).filter(q => q[0]))} את כל הכפתורים רואים ומשנים ב״כפתורי השלט״.</p>`;
+  const TL = { q: "super", f: "wall", g: "ramp", t: "heal", r: "load" }, KT = { q: "KeyQ", f: "KeyF", g: "KeyG", t: "KeyT", r: "KeyR" }, orig = new WeakMap();
+  const put = (e, t) => { if (!e) return; if (t) { if (!orig.has(e)) orig.set(e, e.textContent); if (e.textContent !== t) e.textContent = t; } else if (orig.has(e)) { e.textContent = orig.get(e); orig.delete(e); } };
   /* הסימנים שעל המסך מתחלפים לסימני השלט כשמשחקים איתו */
   function mark() {
     document.documentElement.classList.toggle("joy", on && used);
-    put(document.querySelector("#act kbd"), ar() && ar().dbg ? "R2" : "△");
-    document.querySelectorAll("#brs [data-t] kbd").forEach(e => { const t = TL[e.parentElement.dataset.t]; if (t) put(e, t); });
-    document.querySelectorAll(".kh").forEach(h => { if ((on || (blocked && !matchMedia("(pointer:coarse)").matches)) && !h.querySelector(".joyh")) h.insertAdjacentHTML("beforeend", blocked ? `<p class="joyh"><b>שלט פלייסטיישן:</b> כאן הדפדפן חוסם שלטים. באתר של המשחק השלט עובד.</p>` : HELP()); });
+    const pad = on && used, fight = !!(ar() && ar().dbg), own = KS.custom() && !lp;
+    put(document.querySelector("#act kbd"), pad ? KS.btn(fight ? "fire" : "act", fight) || " " : own ? KS.real("Enter") : "");
+    document.querySelectorAll("#brs [data-t] kbd").forEach(e => { const q = e.parentElement.dataset.t; if (TL[q]) put(e, pad ? KS.btn(TL[q], true) || " " : own ? KS.real(KT[q]) : ""); });
+    document.querySelectorAll(".kh").forEach(h => { const old = h.querySelector(".joyh"), v = JSON.stringify([KS.w, KS.b, KS.o]); if (old && old.dataset.v !== v) old.remove(); if ((on || (blocked && !matchMedia("(pointer:coarse)").matches)) && !h.querySelector(".joyh")) h.insertAdjacentHTML("beforeend", blocked ? `<p class="joyh"><b>שלט פלייסטיישן:</b> כאן הדפדפן חוסם שלטים. באתר של המשחק השלט עובד.</p>` : HELP()); const n = h.querySelector(".joyh"); if (n) n.dataset.v = v; });
     const note = ar() && ar().dbg && document.querySelector("#arq > i"), q = note && asks();
     if (q) put(note, "בשלט: חץ " + seats(q).map(([i]) => SIDE[i]).join(", ").replace(/, ([^,]*)$/, " או $1"));
   }

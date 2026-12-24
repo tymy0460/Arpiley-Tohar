@@ -9,7 +9,7 @@ f1f7cfaef5 f/3.woff2 12036
 b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
-1b692a4007 game.js 1326152
+8f81f2b34a game.js 1326187
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -32,7 +32,7 @@ add9912b15 games/a/waternormals.jpg 248813
 36bed7f50f games/boost.html 78381
 1ecf36a8f2 games/box.html 610662
 0209a0a9f3 games/champions.html 70089
-e68a13e334 games/k.js 8056
+83fb803efb games/k.js 8183
 8ef69e05c1 games/nehardea.html 139206
 568ce5dd26 games/ninja.html 49868
 932acf6060 games/run.html 96847
@@ -47,7 +47,8 @@ e06068bbbc games/trickshot.html 68177
 0125897142 icon/512.png 261026
 eb84856839 icon/mask.png 209250
 95fef25d24 install.js 10066
-25675d71ea joy.js 16004
+a77c63e85f joy.js 16307
+d0988287a0 keys.js 21813
 514166d720 logo.webp 93068
 52ba3259cd mic.js 733
 92b17d8cc1 music.js 4028
