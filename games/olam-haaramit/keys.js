@@ -109,13 +109,21 @@
     const line = (i, x, r, dx) => `<polyline data-l="${i}" points="${x},${Y(r)} ${x + dx},${Y(r)} ${P[i]}"/>`;
     const c = (i, r, t = "") => `<circle class="c" data-c="${i}" cx="${P[i][0]}" cy="${P[i][1]}" r="${r}"/>${t ? `<text class="g" x="${P[i][0]}" y="${P[i][1]}">${t}</text>` : ""}`;
     const bar = (i, h) => `<rect class="c" data-c="${i}" x="${P[i][0] - 38}" y="${P[i][1] - h / 2}" width="76" height="${h}" rx="10"/><text class="g" x="${P[i][0]}" y="${P[i][1]}">${NAME[i]}</text>`;
+    /* כפתורי החיצים: ארבעה חלקים נפרדים שמצביעים פנימה */
+    const petal = (i, a) => { const [x, y] = P[i]; return `<path class="c" data-c="${i}" transform="rotate(${a} ${x} ${y})" d="M${x - 11} ${y - 14}H${x + 11}Q${x + 14} ${y - 14} ${x + 14} ${y - 10}V${y + 2}L${x + 3} ${y + 13}Q${x} ${y + 16} ${x - 3} ${y + 13}L${x - 14} ${y + 2}V${y - 10}Q${x - 14} ${y - 14} ${x - 11} ${y - 14}Z"/><text class="g" x="${x}" y="${y}">${NAME[i]}</text>`; };
+    /* שלט בסגנון הדור החדש, מצויר מחדש: שני גוונים, ידיות ארוכות, משטח מגע רחב. בלי לוגו ובלי שם של חברה */
     return `<svg viewBox="0 0 1000 590" aria-hidden="true">
-<path d="M352 142C392 132 440 140 462 140H538C560 140 608 132 648 142C690 150 706 196 718 262C730 330 742 400 722 446C708 478 676 474 656 440C640 412 626 372 598 368H402C374 372 360 412 344 440C324 474 292 478 278 446C258 400 270 330 282 262C294 196 310 150 352 142Z" fill="#f4f0fa" stroke="#251534" stroke-width="5"/>
-<path d="M402 368C390 340 380 300 440 262H560C620 300 610 340 598 368Z" fill="#251534"/>
-<circle cx="430" cy="306" r="34" fill="#120a1b"/><circle cx="570" cy="306" r="34" fill="#120a1b"/>${LEFT.map((i, r) => line(i, 262, r, 14)).join("")}${RIGHT.map((i, r) => line(i, 738, r, -14)).join("")}<polyline data-l="17" points="500,60 500,150"/>${bar(6, 34)}${bar(7, 34)}${bar(4, 26)}${bar(5, 26)}
-<rect class="c" data-c="17" x="444" y="150" width="112" height="66" rx="12"/>
-${c(10, 25, "L3")}${c(11, 25, "R3")}
-${[12, 13, 14, 15].map(i => c(i, 14, NAME[i])).join("")}${[0, 1, 2, 3].map(i => c(i, 15, NAME[i])).join("")}${[8, 9].map(i => `<rect class="c" data-c="${i}" x="${P[i][0] - 7}" y="${P[i][1] - 14}" width="14" height="26" rx="7"/>`).join("")}
+<path d="M372 138C400 130 430 134 446 140H554C570 134 600 130 628 138C668 146 694 172 708 214C726 268 750 366 752 428C754 480 736 514 710 514C684 514 668 488 650 446C634 408 620 378 590 372H410C380 378 366 408 350 446C332 488 316 514 290 514C264 514 246 480 248 428C250 366 274 268 292 214C306 172 332 146 372 138Z" fill="#f4f0fa" stroke="#251534" stroke-width="5" stroke-linejoin="round"/>
+<path d="M420 140C424 190 428 222 440 236C420 246 392 268 386 306C382 336 392 360 410 372H590C608 360 618 336 614 306C608 268 580 246 560 236C572 222 576 190 580 140Z" fill="#251534"/>
+<path d="M292 214C276 262 258 350 254 410M708 214C724 262 742 350 746 410" fill="none" stroke="#c9bfda" stroke-width="3"/>
+<path d="M436 148L441 208Q443 224 458 227M564 148L559 208Q557 224 542 227" fill="none" stroke="#59f0ff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="430" cy="306" r="36" fill="#120a1b" stroke="#c9bfda" stroke-width="3"/><circle cx="570" cy="306" r="36" fill="#120a1b" stroke="#c9bfda" stroke-width="3"/>
+<circle cx="500" cy="300" r="7" fill="#6a4a8a"/><rect x="486" y="338" width="28" height="7" rx="3.5" fill="#6a4a8a"/>
+${LEFT.map((i, r) => line(i, 262, r, 14)).join("")}${RIGHT.map((i, r) => line(i, 738, r, -14)).join("")}<polyline data-l="17" points="500,60 500,150"/>
+${bar(6, 34)}${bar(7, 34)}${bar(4, 26)}${bar(5, 26)}
+<path class="c" data-c="17" d="M448 146H552Q566 146 564 160L558 206Q556 220 542 220H458Q444 220 442 206L436 160Q434 146 448 146Z"/>
+${c(10, 26, "L3")}${c(11, 26, "R3")}${petal(12, 0)}${petal(13, 180)}${petal(14, -90)}${petal(15, 90)}${[0, 1, 2, 3].map(i => c(i, 15, NAME[i])).join("")}
+${[8, 9].map(i => `<rect class="c" data-c="${i}" x="${P[i][0] - 6}" y="${P[i][1] - 15}" width="12" height="28" rx="6" transform="rotate(${i === 8 ? -14 : 14} ${P[i][0]} ${P[i][1]})"/>`).join("")}
 </svg>`;
   }
   function draw(f) {
