@@ -59,7 +59,7 @@ export const push=(p,r,step=1.15)=>{let hit=null;for(const b of near(p.x,p.z)){i
 export const blocked=(x,y,z,r=.3)=>{if(y<H(x,z)+.25)return true;for(const b of near(x,z))if(y>b.y0-.2&&y<top(b,x,z)+.2&&inside(b,x,z,r))return true;return false};
 /* ---------- instanced LOD ---------- */
 const _s=new T.Sphere(),_m=new T.Matrix4(),_c=new T.Color();
-export class Lod{constructor(sc,items,levels,o={}){/* items:{x,y,z,ry,s,r?,tint?} levels:[{g,m,d,sh}] */
+export class Lod{constructor(sc,items,levels,o={}){(Lod.all=Lod.all||[]).push(this);/* items:{x,y,z,ry,s,r?,tint?} levels:[{g,m,d,sh}] */
   this.n=items.length;this.pos=new Float32Array(this.n*4);this.mat=new Float32Array(this.n*16);this.tn=new Float32Array(this.n*3);this.r=o.r||6;this.cy=o.cy||4;this.lv=levels;this.o=o;const q=new T.Object3D();
   items.forEach((a,i)=>{q.position.set(a.x,a.y,a.z);q.rotation.set(a.rx||0,a.ry||0,a.rz||0,'YXZ');q.scale.setScalar(a.s||1);if(a.sy)q.scale.y*=a.sy;q.updateMatrix();q.matrix.toArray(this.mat,i*16);this.pos.set([a.x,a.y,a.z,a.s||1],i*4);const t=a.t||[1,1,1];this.tn.set(t,i*3)});
   this.im=levels.map(l=>{const m=new T.InstancedMesh(l.g,l.m,Math.max(1,Math.min(this.n,l.max||this.n)));m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.castShadow=!!l.sh;m.receiveShadow=true;m.count=0;m.visible=false;sc.add(m);return m})}

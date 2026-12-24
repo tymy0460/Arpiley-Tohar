@@ -1,7 +1,7 @@
 e46f807661 app.webmanifest 1021
 75ded5b395 apple-touch-icon.png 48239
-ba1dbf2ddc coop.js 36761
-664275c4c6 count.js 6916
+9e66353b7f coop.js 37592
+5abdc2c8cd count.js 6931
 f1f7cfaef5 f/1.woff2 12036
 50dae2e12d f/2.woff2 30116
 f1f7cfaef5 f/3.woff2 12036
@@ -9,7 +9,7 @@ f1f7cfaef5 f/3.woff2 12036
 b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
-ebe243e1f0 game.js 1270912
+140f48eea2 game.js 1288578
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -46,10 +46,10 @@ e06068bbbc games/trickshot.html 68177
 25186b661b icon/192.png 54104
 0125897142 icon/512.png 261026
 eb84856839 icon/mask.png 209250
-4ea94adc19 install.js 10039
+95fef25d24 install.js 10066
 514166d720 logo.webp 93068
 52ba3259cd mic.js 733
-8ef1892119 music.js 3930
+92b17d8cc1 music.js 4028
 b41b91e21f n/ari.webp 64014
 4bc6f3c51a n/arn.webp 61962
 0c1e37580b n/boss.webp 64930
@@ -99,7 +99,7 @@ b5a88eb541 p/t_sea.webp 21550
 eaa15eec64 p/t_star.webp 21566
 1b27295e73 p/tzur.webp 24192
 75309d6188 p/tzvi.webp 31242
-5a71d7a888 pad.js 42305
+37d69fc58c pad.js 42510
 3e4e074967 s/boat.mp3 36720
 4f6860921d s/car.mp3 36720
 932095defd s/jet.mp3 36720
@@ -108,8 +108,9 @@ c7c25c87d8 s/jump.mp3 7254
 8ee9103e2d s/power.mp3 12897
 a7589f1827 s/splash.mp3 15091
 ca9d4dede1 s/win.mp3 30451
+2b34d21058 split.js 12290
 ab646a1bb2 sw.js 2845
-86bf49558c up.js 3299
+01708de6bd up.js 3314
 62b7768350 voice.js 6934
 4c96286ad7 w/ground.webp 315134
 986de244f8 w/ground2.webp 121238

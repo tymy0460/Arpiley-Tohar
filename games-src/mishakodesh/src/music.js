@@ -2,7 +2,7 @@
 (() => {
   const F = ['theme', 1, 2, 3, 4, 5], N = ['משחקודש', 'העולם הפתוח א', 'העולם הפתוח ב', 'העולם הפתוח ג', 'מסע ודרך א', 'מסע ודרך ב'], KEY = 'mk-music2';
   let s = { t: 0, on: true, v: 1 }; try { Object.assign(s, JSON.parse(localStorage.getItem(KEY))); } catch {}
-  s.t = N[s.t] ? s.t : 0; s.v = [0, 1, 2].includes(s.v) ? s.v : 1;
+  s.t = N[s.t] ? s.t : 0; s.v = [0, 1, 2].includes(s.v) ? s.v : 1; if (window.__lp === 2) s.on = false; /* מסך מפוצל: המוזיקה רק מחצי אחד */
   const VOL = [0.06, 0.14, 0.3], VN = ['חלשה', 'בינונית', 'חזקה'], a = new Audio(); a.loop = true; a.preload = 'none';
   let sfx = true, started = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };

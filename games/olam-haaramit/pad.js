@@ -19,7 +19,8 @@
   /* המקש 1: מסך מלא, וגם יציאה ממנו. נתפס לפני המשחק, שבו 1 בחר את הגיבור הראשון */
   function fullKey(e) {
     if (e.code !== "Digit1" && e.code !== "Numpad1" && e.key !== "1") return;
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.ctrlKey || e.altKey || e.metaKey || window.__lp) return;
+    if (window.__ar && window.__ar.A && window.__ar.A.world && !$("arq").hidden) return; /* בקרב 1 הוא תשובה */
     const el = e.target, d = (el && el.ownerDocument) || document;
     if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
     const quiz = d !== document && d.getElementById("quiz");
@@ -290,7 +291,7 @@
       }
     }
     requestAnimationFrame(spare);
-    window.__pad = { get code() { return code; }, get on() { return !!pad; } };
+    window.__pad = { get ready() { return !(SITE && room === lobby); }, get code() { return code; }, get on() { return !!pad; } };
 
     /* מה שהשלט צריך להציג */
     setInterval(() => {
@@ -544,7 +545,7 @@ ${face("hero", "גיבור")}${face("power", "כוח")}${face("down", "למטה"
   document.head.append(lay);
   if (low && $("rc")) low.append($("rc"));
   if (phone) return;
-  if (!SITE) { host(); return; }
+  if (!SITE || window.__lp) { host(); return; }
   /* באתר מתחברים רק כשמבקשים שלט, כדי לא להחזיק חיבור פתוח לכל מי שמשחק לבד */
   let had = ""; try { had = sessionStorage.getItem("mk-pad-code") || ""; } catch { /* לא חיוני */ }
   if (CODE.test(had)) { host(); return; }

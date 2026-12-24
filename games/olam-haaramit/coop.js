@@ -48,6 +48,7 @@ body.crew #toasts{top:auto;bottom:90px}
   const others = r => r.peers().filter(p => !p.sameTab && p.kind === "viewer" && (p.presence.mp || p.presence.w));
   const wait = ms => new Promise(f => setTimeout(f, ms));
   let code = "", box = null, session = null;
+  const phoneish = matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 700;
   /* מי שיוצא לוואטסאפ והטלפון סגר לו בינתיים את הדף חוזר לאותו קוד, כדי שהקישור ששלח ימשיך לעבוד */
   const LAST = "mk-crew-code";
   const hold = c => { try { if (window.__site) sessionStorage.setItem(LAST, JSON.stringify({ c, t: Date.now() })); } catch { /* לא חיוני */ } };
@@ -83,6 +84,7 @@ body.crew #toasts{top:auto;bottom:90px}
     const el = box = document.createElement("div");
     el.id = "mp"; if (LEN === 6) el.className = "six"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "משחק עם חברים");
     el.innerHTML = `<div><h2>משחק עם חברים</h2><label>השם שלי <input id="mpn" maxlength="14" autocomplete="off" placeholder="לא חובה"></label>
+${window.__split && !phoneish ? `<section class="s2"><button data-f type="button" class="b" id="mp2" style="width:100%;min-height:50px;font-size:20px">מסך מפוצל: שניים על מחשב אחד</button></section>` : ""}
 <section><h3>פותחים עולם</h3><p>תנו את הקוד הזה לחבר:</p><output>${DOTS}</output><div class="iv">${INV}</div><button data-f class="b go" id="mpgo" disabled>כניסה לעולם</button></section>
 <section><h3>קיבלתם קוד מחבר?</h3><form><input id="mpc" inputmode="numeric" maxlength="${LEN}" autocomplete="off" aria-label="הקוד של החבר" placeholder="${"0".repeat(LEN)}"><button data-f class="b" id="mpj">הצטרפות</button></form></section>
 <p id="mps" role="status"></p><button data-f id="mpx" aria-label="חזרה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`;
@@ -95,6 +97,7 @@ body.crew #toasts{top:auto;bottom:90px}
     const drop = () => { off && off(); off = null; const r = room; room = null; if (r) r.leave().catch(() => {}); };
     const shut = () => { gone = true; drop(); el.remove(); box = null; G.nav.set($("title"), ENTRY); };
     $("mpx").onclick = shut;
+    if ($("mp2")) $("mp2").onclick = () => { gone = true; drop(); window.__split.open(); };
     G.nav.set(el, $("mpx"));
     const lobby = await roomP;
     if (gone) return;
@@ -161,6 +164,8 @@ body.crew #toasts{top:auto;bottom:90px}
   }
 
   /* ───────────── תפריט Esc: הקוד של המשחק, והמיקרופון ───────────── */
+  /* חצי מסך: ברגע שמתחילים לשחק נכנסים לעולם המשותף עם החצי השני */
+  if (window.__lp) started.then(G => { const t = setInterval(() => { if (G.mode === "title" || session) return; clearInterval(t); const r = window.__lpRoom(); r.presence({ mp: 1 }); play(G, null, r, "שחקן " + window.__lp, "", false); strip.hidden = true; }, 100); });
   const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
   const strip = document.createElement("div"); strip.id = "ml"; strip.hidden = true;
   strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}<b></b></button><small id="mlw"></small><small id="mlt" role="status"></small>`;
@@ -182,7 +187,7 @@ body.crew #toasts{top:auto;bottom:90px}
   $("mlm").onclick = async () => speak(await started);
   let opening = false;
   async function solo() { /* משחק רגיל נפתח לחברים ברגע שפותחים את התפריט */
-    if (session || opening) return; opening = true;
+    if (session || opening || window.__lp) return; opening = true;
     try {
       const lobby = await roomP, G = await started; if (!lobby || session) return;
       strip.hidden = false;

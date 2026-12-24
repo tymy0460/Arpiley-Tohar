@@ -2,7 +2,7 @@
    מה שצריך לזכור (למשל שכבר שיחקו היום) נשאר בטלפון עצמו. אפשר לכבות בהגדרות */
 (() => {
   "use strict";
-  if (!window.__site) return;
+  if (!window.__site || window.__lp) return;
   const base = (window.__relay || "wss://mishakodesh-play.netlify.app/play").replace(/^ws/, "http"), KEY = "mk-stat", OFF = "mk-stat-off";
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* לא חיוני */ } };
   let off = !!get(OFF) || navigator.globalPrivacyControl === true;

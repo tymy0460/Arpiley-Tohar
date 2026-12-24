@@ -1,6 +1,7 @@
 /* התקנה למסך הבית. מי שפותח את הברקוד בטלפון רואה קודם את חלון ההתקנה, ומי שכבר התקין נכנס ישר למשחק */
 (() => {
   "use strict";
+  if (window.__lp) return;
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const touch = matchMedia("(pointer:coarse)").matches, app = navigator.standalone === true || ["fullscreen", "standalone"].some(m => matchMedia(`(display-mode:${m})`).matches) && !document.fullscreenElement;
   const inside = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(ua); /* דפדפן שבתוך אפליקציה אחרת לא יודע להתקין */

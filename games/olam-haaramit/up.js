@@ -22,7 +22,7 @@
     if (put(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text())) location.reload();
   })().catch(() => {});
 
-  const mine = window.__v; if (!mine) return;
+  const mine = window.__v; if (!mine || window.__lp) return;
   let btn = null, busy = false;
   const load = v => { try { if (sessionStorage.getItem("mk-up") === v) return false; sessionStorage.setItem("mk-up", v); } catch { return false; } location.reload(); return true; };
   async function look() {
