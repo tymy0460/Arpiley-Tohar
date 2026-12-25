@@ -57,7 +57,7 @@ function n7Set(kind,t){const N=NET[kind],{HD,cup,wt,sp,tw,br,no}=H7;H7.G.visible
  sp.forEach((m,j)=>{m.visible=!!on&&pour>.5;if(!m.visible)return;const c=(t*2.6+j*.618)%1,an=j*2.4,r=.4+c*(1.6+(j%3)*.5);m.position.set(to*5.1+Math.cos(an)*r*.9+(lx+to*.35-to*5.1)*(1-c)*.6,.9+Math.sin(c*3.14)*1.3-c*c*4.6,-.9+Math.sin(an)*r*1.3);m.scale.setScalar(1.25-c*.7)});
  no.forEach((l,j)=>{l.visible=kind==='boker'&&/^[RL]$/.test(k)&&n===j+1;l.position.set(k==='R'?7.6:-7.6,7,-3)});cap7(w,s);return{k,u,i}}
 const n7Cam=t=>{const O=H7.O,a=Math.sin(t*.22)*.10;return[[O.x+Math.sin(a)*20,O.y+10.4,O.z+Math.cos(a)*20],[O.x,O.y+3.5,O.z-1],46]};
-function n7End(){H7.on=null;H7.G.visible=false;cap7()}
+function n7End(){if(H7.on&&H7.on.rm)return rmEnd();H7.on=null;H7.G.visible=false;cap7()}
 H7.set=n7Set;H7.cam=n7Cam;H7.end=n7End;H7.cap=cap7;H7.L=n7L;H7.day=dayAt;
 
 /* ---- the places of the island: what is learned in each of them, once a visit ---- */
@@ -74,7 +74,7 @@ const n7Off=()=>{$('n7b').classList.remove('on');nav.set(null)};
 function n7Go(kind,act){for(const k in keys)keys[k]=false;v.set(0,0,0);H7.on={kind,t:0,act:!!act,i:-1,bad:0};busy=true;document.body.classList.add('n7');$('cap7').classList.remove('tp');n7Off()}
 function n7Stop(){if(!H7.on)return;n7Off();document.body.classList.remove('n7');n7End();busy=false;cam.cd=0}
 function n7Done(){const o=H7.on,f=!(S.hd||(S.hd={}))[o.kind+(o.act?2:1)];S.hd[o.kind+(o.act?2:1)]=1;o.end=1;if(f)gain(o.act?40:15);save();if(o.act){snd.fan();cap7(o.bad?'יפה! זה הסדר':'מצוין! בלי אף טעות',o.kind==='boker'?SRC7('א','ה׳'):SRC7('כז','כ״א'));n7Btn([['סיום',n7Stop],['שוב',()=>n7Go(o.kind,1)]],1)}else{cap7('עכשיו אתם');n7Btn([['מתחילים',()=>n7Go(o.kind,1)],['סיום',n7Stop]],1)}}
-function n7Play(dt){const o=H7.on,N=NET[o.kind],T_=n7L(o.kind);const c=n7Cam(o.t);R.cam.position.set(...c[0]);R.cam.lookAt(...c[1]);if(R.cam.fov!==c[2]){H7.fv=H7.fv||R.cam.fov;R.cam.fov=c[2];R.cam.updateProjectionMatrix()}R.cam.updateMatrixWorld();if(o.end)return;
+function n7Play(dt){if(H7.on.rm)return rmPlay(dt);const o=H7.on,N=NET[o.kind],T_=n7L(o.kind);const c=n7Cam(o.t);R.cam.position.set(...c[0]);R.cam.lookAt(...c[1]);if(R.cam.fov!==c[2]){H7.fv=H7.fv||R.cam.fov;R.cam.fov=c[2];R.cam.updateProjectionMatrix()}R.cam.updateMatrixWorld();if(o.end)return;
  if(o.act){const[i]=n7Seg(o.kind,o.t);if(i!==o.i&&N[i]&&/^[RL]$/.test(N[i][3])){if(!o.ask){o.ask=1;n7Set(o.kind,o.t);cap7('על איזו יד שופכים עכשיו?');const go_=k=>{if(k===N[i][3]){o.i=i;o.ask=0;n7Off();return}o.bad++;snd.no();cap7(N[i][3]==='R'?'קודם יד <i>ימין</i>':'עכשיו תורה של יד <i>שמאל</i>')};n7Btn([['ימין',()=>go_('R')],['שמאל',()=>go_('L')]])}return}}
  o.t+=dt;if(o.t>=T_-.02){n7Set(o.kind,T_-.03);n7Done();return}n7Set(o.kind,o.t);const g=N[n7Seg(o.kind,o.t)[0]];if(g&&/^[RL]$/.test(g[3])&&o.sp!==n7Seg(o.kind,o.t)[0]&&o.t-n7Seg(o.kind,o.t)[1]>.75){o.sp=n7Seg(o.kind,o.t)[0];snd.splash&&snd.splash()}}
 function hal7(dt){if(WID!=='hal'||H7.on)return;if(H7.fv){R.cam.fov=H7.fv;R.cam.updateProjectionMatrix();H7.fv=0}const O=H7.O,gx=O.x,gz=O.z+6;if(!H7.lb){H7.lb=[['נטילת ידיים בבוקר',-9],['נטילת ידיים ללחם',9]].map(([t,x])=>{const l=lab(t,{s:1.1,bg:'#ffc62e',br:'#1d1526',c:'#1d1526'});l.position.set(gx+x,gy(gx+x,gz)+4.6,gz);l.userData.b=l.scale.clone();sc.add(l);return l})}H7.lb.forEach(l=>{l.scale.copy(l.userData.b).multiplyScalar(ncl(l));l.visible=Math.hypot(p.x-l.position.x,p.z-l.position.z)>7&&!(pt7>0)});
