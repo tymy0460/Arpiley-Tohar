@@ -9,8 +9,8 @@
   /* סדר הכפתורים במיפוי הרגיל של הדפדפן */
   const X = 0, O = 1, SQ = 2, TR = 3, L1 = 4, R1 = 5, L2 = 6, R2 = 7, SHARE = 8, OPT = 9, L3 = 10, R3 = 11, UP = 12, DN = 13, LT = 14, RT = 15, TOUCH = 17;
   const ARROWS = { [UP]: "ArrowUp", [DN]: "ArrowDown", [LT]: "ArrowLeft", [RT]: "ArrowRight" };
-  const CODE = { " ": "Space", Enter: "Enter", Escape: "Escape", Control: "ControlLeft" };
-  const NUM = { Enter: 13, Escape: 27, " ": 32, Control: 17, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+  const CODE = { " ": "Space", Enter: "Enter", Escape: "Escape", Control: "ControlLeft", Shift: "ShiftLeft" };
+  const NUM = { Enter: 13, Escape: 27, " ": 32, Control: 17, Shift: 16, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
   let blocked = false;
 
   /* ───────────── קריאת השלט ───────────── */
@@ -100,7 +100,7 @@
     }
     const A = ar(), fight = m === "play" && A && A.dbg && A.dbg.pickSlot, a = (fight ? KS.b : KS.w)[i];
     if (m === "game") { /* במשחקי הצד: אותן פעולות, במקשים שלהם */
-      const k = { jump: " ", power: "z", act: "Enter", down: "c", ride: "x", hero: "x", menu: "Escape" }[a];
+      const k = { jump: " ", power: "z", act: "Enter", down: "c", ride: "x", hero: "x", sprint: "Shift", menu: "Escape" }[a];
       if (ARROWS[i]) return; /* מוחזקים כחיצים */
       if (k) press(i, k, true); else if (a === "map") g.leave();
       return;
@@ -203,14 +203,19 @@ html.joy #brs .sl kbd{display:none}html.joy #act kbd{display:inline-block;min-wi
   /* ── הסימנים בכל הטקסטים שעל המסך ──
      כששלט מחובר, כל מקש שמוזכר (Enter, רווח, Z…) מוצג ככפתור של השלט. חוזרים למקלדת ברגע שלוחצים בה */
   const seen = new Set(), eyes = new Map();
-  const KEYW = /(?<![\w<\/&#"'=.א-ת-])(Enter|Shift|Ctrl|Esc|[ZXCRM])(?![\w"'=א-ת-])|(?<![א-ת])רווח(?![א-ת])|(?<![א-ת])([בה]?)(?:חיצים|חצים)(?![א-ת])|(?<=(?<![א-ת])(?:עם|בלי) )חץ(?![א-ת])/g;
+  const KEYW = /(?<![\w<\/&#"'=.א-ת-])(Enter|Shift|Ctrl|Esc|[ZXCRM])(?![\w"'=א-ת-])|(?<![א-ת])רווח(?![א-ת])|(?<![א-ת])([בה]?)(?:(?<!(?:מטח|ירי|יורה|קשת) [בה]?)חיצים(?! (?:בוערים|עפים))|(?<=(?:זזים|מכוונים) ב)חצים|חצים(?= ל(?:נהוג|שוט)|:))(?![א-ת])|(?<=(?<![א-ת])(?:עם|בלי) )חץ(?![א-ת])/g;
   const ACTS = { Enter: "act", Shift: "sprint", Ctrl: "hero", Esc: "menu", Z: "power", X: "ride", C: "down", R: "mine", M: "map", "רווח": "jump" };
   const word = (w, pre, ui) => pre !== undefined ? pre + "סטיק" : w === "חץ" ? "סטיק" : w === "Enter" && ui ? KS.NAME[X] : KS.btn(ACTS[w]) || w;
+  /* במשחקי הצד: מה שהשלט באמת מפעיל שם. גם WASD, E ו־Q */
+  const side = t => t.replace(/מקשי חצים או WASD|(?:חצים|חיצים) או WASD|W A S D|WASD/g, "סטיק").replace(/\(גם החצים\)/g, "(גם הסטיק)")
+    .replace(/עכבר לכיוון וירי|עכבר לכיוון ולחיצה לירי/g, KS.btn("power") + " לירי").replace(/(?<![\w"'])E(?= (?:לפתיחת|— ))/g, KS.btn("act")).replace(/(?<![\w"'])Q(?= ל)/g, KS.btn("ride"));
+  const CAP = () => ({ W: "↑", S: "↓", A: "←", D: "→", Space: KS.btn("jump"), Q: KS.btn("ride"), E: "סטיק" });
   function swap(n) {
     const e = n.parentElement; if (!e || e.closest("script,style,textarea,#kset,.joyh,#joyb,#brs kbd,#act kbd,.ky,#dq [data-n]")) return;
-    const v = n.nodeValue; if (n._t === v || !KEYW.test(v)) return; KEYW.lastIndex = 0;
-    const ui = e.ownerDocument !== document ? !/^(game)$/.test(mode()) : !!e.closest("#menu,#title,#card,#news,#lrn,#dlg");
-    const t = v.replace(KEYW, (w, a, pre) => word(w, pre, ui));
+    const v = n.nodeValue; if (n._t === v || !/\S/.test(v)) return; const out = e.ownerDocument !== document, one = out && /^(KBD|B)$/.test(e.tagName) && v.trim();
+    const ui = !out && !!e.closest("#menu,#title,#card,#news,#lrn,#dlg");
+    const cap = one && (e.tagName === "KBD" ? (one === "E" && e.previousElementSibling?.tagName !== "KBD" ? KS.btn("act") : CAP()[one]) : one === "WASD" && /^\s*— ירי/.test(e.nextSibling?.nodeValue || "") ? KS.btn("power") : "");
+    KEYW.lastIndex = 0; const t = cap || (out ? side(v) : v).replace(KEYW, (w, a, pre) => out && /^[RM]$/.test(w) ? w : word(w, pre, ui));
     if (t !== v) { n._o = v; n._t = t; seen.add(n); n.nodeValue = t; }
   }
   const walk = (e, d) => { if (e.nodeType === 3) return void (KEYW.lastIndex = 0, swap(e)); if (e.nodeType !== 1) return; const w = d.createTreeWalker(e, 4); let n; while ((n = w.nextNode())) { KEYW.lastIndex = 0; swap(n); } };
