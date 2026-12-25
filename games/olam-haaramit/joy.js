@@ -48,6 +48,7 @@
   const free = i => { const h = held[i]; if (h) { delete held[i]; key("keyup", ...h); } };
   const letAll = () => { for (const i in held) free(i); const g = G(); if (g) { if (moving) g.stick(0, 0); if (ran) g.keys.Shift = false; aim(false); } moving = ran = false; };
   let moving = false, ran = false, aimed = false;
+  const race = () => { const A = window.__ar && window.__ar.A; return A && A.pedals ? A : null; };
   const ar = () => { const A = window.__ar && window.__ar.A; return A && A.world ? A : null; };
   const aim = on => { if (on === aimed) return; aimed = on; const A = ar(); if (A && A.dbg && "aim" in A.dbg) A.dbg.aim = on; };
 
@@ -115,7 +116,7 @@
       if (k) press(i, k);
       return;
     }
-    if (A && A.pedals && (i === L2 || i === R2)) return; /* במרוץ: גז ובלם */
+    if (race() && (i === L2 || i === R2)) return; /* במרוץ: גז ובלם */
     if (A && ARROWS[i]) return press(i, ARROWS[i]); /* באירועים החיצים בוחרים מסלול */
     if (a === "act" && $("act").hidden && window.__crewJoin && window.__crewJoin()) return;
     const k = { jump: " ", power: "z", act: "Enter", down: "c", hero: "Control", ride: "x", mine: "r", map: "m", heroes: "h", shop: "b", menu: "Escape" }[a];
@@ -149,7 +150,7 @@
       if (go || moving) g.stick(x, y);
       moving = go;
       const A = ar(), fight = !!(A && A.dbg), run = go && (Math.hypot(x, y) > .92 || holds("sprint", fight));
-      if (A && A.pedals) A.pedals(s.b[R2] || 0, s.b[L2] || 0);
+      const rc = race(); if (rc) rc.pedals(s.b[R2] || 0, s.b[L2] || 0);
       if (run !== ran) { g.keys.Shift = run; ran = run; }
       if (fight) aim(holds("aim", true)); else if (aimed) aim(false);
       if (cx || cy) {

@@ -50,7 +50,7 @@ e06068bbbc games/trickshot.html 68177
 a3c6f56939 icon/512.png 306965
 e45b1a245f icon/mask.png 232393
 95fef25d24 install.js 10066
-f1b2478059 joy.js 22976
+fb3d66350e joy.js 23077
 b0142a74f3 kartis.js 4007
 a0fb50e014 keys.js 23355
 d7f23afa85 logo.webp 152722
