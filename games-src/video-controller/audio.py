@@ -1,6 +1,6 @@
 # every sound here is synthesised: no samples, no licences
 import numpy as np, wave
-R=44100;D=87.5;N=int(D*R);mix=np.zeros((N,2));rng=np.random.default_rng(3)
+R=44100;D=90.5;N=int(D*R);mix=np.zeros((N,2));rng=np.random.default_rng(3)
 def add(at,sig,pan=0,g=1):
     i=int(at*R)
     if i>=N: return
@@ -10,7 +10,7 @@ def hz(m): return 440*2**((m-69)/12)
 def env(x,a,r):
     d=len(x)/R;tt=t(d)[:len(x)]
     return x*np.minimum(1,tt/a)*np.minimum(1,(d-tt)/r)
-starts=[0,6.5,12,20,27,31.5,39.5,46.5,53.5,61.5,67.5,78.5]
+starts=[0,6.5,12,20,27,31.5,39.5,46.5,53.5,63.5,69.5,80.5]
 BPM=100;beat=60/BPM;bar=beat*4
 chords=[(50,57,62,65,69),(46,53,58,62,65),(41,48,57,60,65),(48,55,60,64,67)]
 n=0
@@ -46,10 +46,9 @@ click(12.8,900);chime(16.6);click(21.0);click(21.3);click(23.4);click(28.9)
 for u in (1.6,3.4,5.4): click(31.5+u,1400)
 for u in (1.7,3.2,3.45,3.7,3.95,4.2,4.45): click(39.5+u,1100)
 chime(46.5+4.8,(76,83,88))
-for k in range(20): click(53.5+.5+k*.16,2600+rng.integers(-300,300))
-click(53.5+5.5);click(61.5+1.1);chime(61.5+1.35)
-for j in range(8): click(67.5+1.2+j*.9,700+j*110)
-click(81.5);click(84.7);chime(84.1,(69,76,81,86))
+click(53.5+3.4);click(53.5+7.0,900);click(63.5+1.1);chime(63.5+1.35)
+for j in range(8): click(69.5+1.2+j*.9,700+j*110)
+click(80.5+2.33);click(80.5+7.0);chime(80.5+8.2,(69,76,81,86))
 tt=t(D);fade=np.minimum(1,tt/1)*np.minimum(1,(D-tt)/1.8);mix*=fade[:,None]
 mix=np.tanh(mix*1.2);mix*=.89/np.abs(mix).max()
 w=wave.open('a.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(R);w.writeframes((mix*32767).astype(np.int16).tobytes());w.close()

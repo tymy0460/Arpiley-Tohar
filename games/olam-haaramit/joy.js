@@ -186,6 +186,9 @@
   css.textContent = `#joyb{position:fixed;z-index:95;left:50%;top:14px;transform:translateX(-50%);max-width:min(620px,92vw);padding:10px 20px;border-radius:14px;background:#251534;border:2px solid #d9a441;color:#ffe9b8;font:500 17px/1.5 Heebo,Arial,sans-serif;text-align:center;pointer-events:none}#joyb b{font:400 21px "Suez One",serif;color:#fff}#joyb[hidden]{display:none}
 .joyk{display:inline-block;direction:ltr;min-width:22px;padding:0 6px;margin:0 2px 0 5px;border-radius:7px;background:#fff;color:#251534;font:700 15px/1.6 Arial,sans-serif;text-align:center}
 html.joy #brs .sl kbd{display:none}html.joy #act kbd{display:inline-block;min-width:26px;box-sizing:border-box;text-align:center;font-size:18px;line-height:1.25}html.joy #dq [data-n] i{font-size:24px;line-height:1.2;min-width:40px;text-align:center}html.joy #tb button::before{content:attr(data-j);position:absolute;top:-6px;right:-4px;min-width:26px;padding:2px 5px;border-radius:9px;background:#fff;color:#251534;font:700 15px/1.3 Arial,sans-serif;text-shadow:none;direction:ltr}`;
+  /* מצב סלון: משחקים בשלט על מסך גדול, ולכן כל הסימנים שעל המסך גדלים בפרופורציה. zoom מצייר אותם מחדש, כך שהכתב נשאר חד.
+     תיבת שם הגיבור לא גדלה */
+  css.textContent += `@media (pointer:fine) and (min-width:1100px) and (min-height:620px){html.joy :is(#mb,#top,#obj,#toasts,#act,#dlg,#boss,#arq,#joyb){zoom:1.4}}`;
   document.head.append(css); document.body.append(box);
   let boxT = 0;
   const say = (h, ms) => { clearTimeout(boxT); box.innerHTML = h; box.hidden = false; boxT = setTimeout(() => { box.hidden = true; }, ms); };

@@ -19,11 +19,12 @@ svg.o,#tags,#gl{left:0;top:0}
 .key{display:inline-block;direction:ltr;background:#fff;color:#071226;border-radius:10px;padding:0 16px;margin:0 6px;font-weight:700;box-shadow:0 0 18px #6cbcff}
 #flash{inset:0;background:#cfe6ff;opacity:0}
 #black{inset:0;background:#000;opacity:0}
+#wm{left:44px;top:36px;width:190px;filter:drop-shadow(0 0 18px #1d8cff99)}#big{left:960px;top:780px;width:470px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 40px #1d8cffcc)}
 #vig{inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#000c 100%)}
 </style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
 <div id="gl"></div><div id="vig" class="o"></div><svg class="o" id="lines" width="1920" height="1080"></svg><div id="tags" class="o"></div>
-<div id="title" class="o"><b></b><span></span></div>
+<img id="wm" class="o" src="logo.webp"><img id="big" class="o" src="logo.webp"><div id="title" class="o"><b></b><span></span></div>
 <div id="cap" class="o"><div id="num"></div><div id="h"></div><div id="s"></div></div>
 <div id="flash" class="o"></div><div id="black" class="o"></div>
 <script type="module">
@@ -106,7 +107,7 @@ for(const s of[-1,1]){const sh=new THREE.Mesh(new RoundedBoxGeometry(.78,.22,.3,
 
 /* ───── TV ───── */
 function screenTex(){const c=document.createElement('canvas');c.width=1280;c.height=720;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return{c,g:c.getContext('2d'),t}}
-const tvS=screenTex(),lapS=screenTex();
+const tvS=screenTex(),lapS=screenTex();tvS.c.width=1600;tvS.c.height=900;tvS.g.scale(1.25,1.25);
 const tv=new THREE.Group();scene.add(tv);tv.position.set(2.7,0,-1.6);tv.rotation.y=-.2;
 const frame=new THREE.Mesh(new RoundedBoxGeometry(5.3,3.06,.14,3,.04),black);frame.position.y=2.25;tv.add(frame);
 const tvScr=new THREE.Mesh(new THREE.PlaneGeometry(5.14,2.89),new THREE.MeshBasicMaterial({map:tvS.t,toneMapped:false,color:0xe6e6e6}));tvScr.position.set(0,2.25,.073);tv.add(tvScr);
@@ -142,7 +143,7 @@ const waves=Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.TorusGeo
 
 /* ───── screens ───── */
 const img=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
-const hello=await img('g/hello.png'),titleShot=await img('s0.png'),walk=await Promise.all(Array.from({length:48},(_,i)=>img(`g/w${String(i+1).padStart(2,'0')}.jpg`)));
+const hello=await img('g/hello.png'),titleShot=await img('s0.png'),qr=await img('qr.png'),logo=await img('logo.webp');let frameImg=null,frameNo=-1;
 await document.fonts.load('400 30px A','אבג abc');await document.fonts.load('700 30px A','אבג abc');await document.fonts.ready;
 const rr=(g,x,y,w,h,r,fill,stroke)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.stroke()}};
 const txt=(g,s,x,y,size,col='#fff',bold=0,align='center')=>{g.fillStyle=col;g.font=`${bold?700:400} ${size}px A`;g.textAlign=align;g.textBaseline='middle';g.direction=/[א-ת]/.test(s)?'rtl':'ltr';g.fillText(s,x,y)};
@@ -179,10 +180,10 @@ const S=[
  {d:8,id:'bt',n:'שלב 3',h:'מפעילים Bluetooth במחשב',s:'הגדרות ← Bluetooth והתקנים ← הוספת מכשיר'},
  {d:7,id:'pair',n:'שלב 4',h:'מכניסים את השלט למצב חיבור',s:'מחזיקים יחד <span class="key">Create</span> ו־<span class="key">PS</span> עד שהאור מהבהב (בשלט PS4: <span class="key">Share</span>+<span class="key">PS</span>)'},
  {d:7,id:'list',n:'שלב 4',h:'בוחרים את השלט במחשב',s:'ממתינים לכיתוב ״מחובר״, והאור בשלט נשאר דלוק'},
- {d:8,id:'open',n:'שלב 5',h:'פותחים את משחקודש',s:'מקלידים את הכתובת ב־Chrome, ולוחצים <span class="key">1</span> במקלדת למסך מלא'},
- {d:6,id:'hello',n:'שלב 5',h:'לוחצים על כפתור בשלט',s:'מופיע ״השלט מחובר״. לצלילים לוחצים פעם אחת בעכבר'},
+ {d:10,id:'open',n:'שלב 5',h:'פותחים את משחקודש',s:'לוחצים על הקישור שצורף לברקוד, ואז על <span class="key">1</span> במקלדת למסך מלא'},
+ {d:6,id:'hello',n:'שלב 5',h:'לוחצים על כפתור בשלט',s:'מופיע ״השלט מחובר״. אין קול? לוחצים פעם אחת עם העכבר על המשחק'},
  {d:11,id:'keys',h:'הכפתורים במשחק'},
- {d:9,id:'play'},
+ {d:10,id:'play'},
 ];
 let acc=0;for(const s of S){s.t=acc;acc+=s.d}
 window.DUR=acc;window.SC=S.map(s=>({id:s.id,t:s.t,d:s.d}));
@@ -192,7 +193,8 @@ function project(v){const p=v.clone().project(cam);return[(p.x+1)/2*W,(1-p.y)/2*
 function setTags(list,k){$('tags').innerHTML=list.map(([v,s])=>{const[x,y]=project(v);return`<div class="tag" style="left:${x}px;top:${y}px;opacity:${k}">${s}</div>`}).join('')}
 function glowBtn(n,on,press=on){const b=btn[n];b.userData.mat.emissiveIntensity=on*1.6;b.position.z=b.userData.z-press*.05}
 
-window.render=function(t){
+window.render=async function(t){
+ const P=S[S.length-1];if(t>=P.t){const f=Math.min(299,Math.floor((t-P.t)*30+1e-6));if(f!==frameNo){frameImg=await img(`s/${String(f).padStart(4,'0')}.jpg`);frameNo=f}}
  let i=S.length-1;while(i>0&&t<S[i].t)i--;const s=S[i],u=t-s.t,id=s.id,k=u/s.d;
  $('tags').innerHTML='';$('lines').innerHTML='';
  for(const p of parts){const a=p.a+t*p.sp;p.s.position.set(Math.cos(a)*p.r,((p.y+t*p.v)%9),Math.sin(a)*p.r*.7-3);p.s.material.rotation=Math.sin(t*p.rot)*.12}
@@ -241,9 +243,13 @@ window.render=function(t){
   lapD=g=>pairList(g,u);const ok=u>4.8;const blink=!ok&&((u*4)%2<1);lbMat.color.setHex(ok?0x2a8dff:blink?0x9fd4ff:0x06142a);glow.material.opacity=ok?.8:blink?.8:.05;
   if(ok)for(let j=0;j<3;j++){const w=waves[j],q=clamp((u-4.8-j*.2)*.9);w.visible=q<1&&q>0;w.position.copy(pad.position);w.scale.setScalar(.5+q*3);w.material.opacity=1-q}}
  if(id==='open'){move([-1.6,3.3,10],[.6,3.0,9.0],[.2,1.5,-.4],[.5,1.65,-.6]);cable.visible=true;amb.material.opacity=.8;
-  const n=Math.round(clamp((u-.5)/3.2)*URLT.length);
-  lapD=tvD=u<4.4?g=>{g.fillStyle='#0e121a';g.fillRect(0,0,1280,720);chrome(g,URLT.slice(0,n),titleShot);if(u<4){g.fillStyle='#0e121a';g.fillRect(0,86,1280,634);txt(g,'משחקודש',640,380,80,'#3b4a66',1)}}:u<6?g=>chrome(g,URLT,titleShot):g=>g.drawImage(titleShot,0,0,1280,720);
-  keys['0:0'].material.emissiveIntensity=(ss(5.4,5.7,u)-ss(6.6,7,u))*3}
+  const card=g=>{desk(g);rr(g,250,40,780,590,26,'#f4f7fc');const lw=170*logo.width/logo.height;g.drawImage(logo,640-lw/2,48,lw,170);
+   g.imageSmoothingEnabled=false;g.drawImage(qr,510,222,260,260);g.imageSmoothingEnabled=true;
+   const over=u>2.6;rr(g,330,506,620,86,16,u>3.4?'#0a58cc':over?'#dceaff':'#fff','#0a6cff');txt(g,'לחצו כאן לפתיחת משחקודש',640,549,38,u>3.4?'#fff':'#0a58cc',1);
+   g.fillStyle=u>3.4?'#fff':'#0a58cc';g.fillRect(400,576,480,3);cursor(g,lerp(1000,800,ss(1.2,2.8,u)),lerp(640,556,ss(1.2,2.8,u)))};
+  const URLT='tymy0460.github.io/Arpiley-Tohar/games/olam-haaramit/';
+  lapD=tvD=u<3.9?card:u<7?g=>chrome(g,URLT,titleShot):g=>g.drawImage(titleShot,0,0,1280,720);
+  keys['0:0'].material.emissiveIntensity=(ss(6.3,6.6,u)-ss(7.4,7.8,u))*3}
  if(id==='hello'){pad.visible=true;pad.position.set(-.9,1.15,2.2);pad.rotation.set(-.55,.4,0);pad.scale.setScalar(.7);lap.visible=false;cable.visible=false;amb.material.opacity=.9;
   move([-.4,3.3,10.4],[.7,2.9,8.9],[.8,1.7,-.4],[1.1,1.85,-.8]);
   const pr=ss(1,1.15,u)-ss(1.4,1.6,u);glowBtn('tri',pr);tvD=u<1.3?g=>g.drawImage(titleShot,0,0,1280,720):g=>g.drawImage(hello,0,0,1280,720)}
@@ -257,10 +263,13 @@ window.render=function(t){
   if(u>1.2){btn.ls.rotation.set(Math.sin(u*3)*.25,Math.cos(u*3)*.25,0)}
   $('tags').innerHTML=h;$('lines').innerHTML=ln}
  if(id==='play'){lap.visible=false;pad.visible=true;amb.material.opacity=1;
-  const fi=Math.floor(clamp(u/s.d)*47.9);tvD=g=>g.drawImage(walk[fi],0,0,1280,720);
-  const e=ss(0,4.5,u);pad.position.set(lerp(-.5,-.05,e),1.15,2.2);pad.rotation.set(-.75,Math.sin(u*.8)*.18,0);pad.scale.setScalar(.45);
-  move([-1.8,3.6,11],[2.2,2.55,7.4],[1,1.6,-.4],[2.45,2.0,-1.6],6);
-  btn.ls.rotation.set(-.35,Math.sin(u*1.7)*.12,0);const j1=ss(3,3.1,u)-ss(3.3,3.5,u),j2=ss(6.2,6.3,u)-ss(6.5,6.7,u);glowBtn('cross',Math.max(j1,j2))}
+  tvD=g=>g.drawImage(frameImg,0,0,1280,720);
+  pad.position.set(lerp(-.5,-.2,ss(0,3,u)),1.15,2.2);pad.rotation.set(-.75,Math.sin(u*.8)*.18,0);pad.scale.setScalar(.45);
+  const n=V(Math.sin(-.2),0,Math.cos(-.2)),c0=V(2.685,2.25,-1.528),z=ss(3,5.8,u);
+  const from=V(-1.0,3.4,10.6).lerp(V(.8,2.9,9.0),ss(0,3.5,u)),to=c0.clone().addScaledVector(n,4.75);
+  cam.position.copy(from.lerp(to,z));cam.lookAt(V(1.2,1.7,-.5).lerp(c0,z));cam.updateMatrixWorld(true);pad.visible=z<.75;
+  const f=Math.floor(clamp(u*30/300,0,.9999)*300);btn.ls.rotation.set(-.35,f>90&&f<200?.25*Math.sin((f-90)/110*6.28):0,0);
+  glowBtn('cross',(f>=70&&f<80)||(f>=210&&f<220)?1:0)}
  lapD(lapS.g);lapS.t.needsUpdate=true;tvD(tvS.g);tvS.t.needsUpdate=true;
 
  if(cable.visible){const g=id==='hdmi'?ss(.8,4.6,u):1;cgeo.setDrawRange(0,Math.floor(g*200)*60);
@@ -274,10 +283,12 @@ window.render=function(t){
  $('cap').style.opacity=s.h?tin*tout:0;$('cap').style.transform=`translateX(${(1-tin)*120}px)`;
  $('num').textContent=s.n||'';$('num').style.display=s.n?'inline-block':'none';$('h').textContent=s.h||'';$('s').innerHTML=s.s||'';
  if(id==='keys'){$('cap').style.bottom='44px';$('cap').style.right='0';$('cap').style.left='0';$('cap').style.margin='auto';$('cap').style.textAlign='center'}else{$('cap').style.cssText+=';left:auto;right:96px;bottom:74px;margin:0;text-align:right'}
- const T=$('title');
- if(id==='intro'){const a=ss(2.4,3.2,u)*tout;T.style.opacity=a;T.style.top='660px';T.querySelector('b').textContent='משחקודש';T.querySelector('span').textContent='על המסך הגדול, עם שלט ביד';T.style.transform=`scale(${1.15-.15*out((u-2.4)/1.2)})`}
- else if(id==='play'){const a=ss(5.6,6.3,u);T.style.opacity=a;T.style.top='790px';T.querySelector('b').textContent='משחקים!';T.querySelector('span').textContent='משחקודש · על המסך הגדול';T.style.transform=`translateX(520px) scale(${1.3-.3*out((u-5.6)/.9)})`}
- else T.style.opacity=0;
+ $('title').style.opacity=0;
+ const big=$('big'),wm=$('wm');
+ if(id==='intro'){const a=ss(2.3,3.1,u)*tout;big.style.opacity=a;big.style.top='790px';big.style.width='520px';big.style.transform=`translate(-50%,-50%) scale(${1.3-.3*out((u-2.3)/1.2)})`;wm.style.opacity=0}
+ else{const end=id==='play'?ss(8.2,8.9,u):0;big.style.opacity=end;big.style.top='860px';big.style.width='420px';big.style.transform=`translate(-50%,-50%) scale(${1.4-.4*out((u-8.2)/.8)})`;wm.style.opacity=1-end}
+ tvScr.material.color.setHex(id==='play'&&u>4?0xffffff:0xe6e6e6);
+ const zz=id==='play'?ss(3,5.8,u):0;$('vig').style.opacity=1-zz*.85;if(id==='play')wm.style.opacity=(1-ss(3,4,u));
  $('flash').style.opacity=i?(1-ss(0,.35,u))*.55:0;
  $('black').style.opacity=Math.max(1-ss(0,.7,t),ss(window.DUR-.9,window.DUR,t));
  composer.render();
