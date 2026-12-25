@@ -131,10 +131,10 @@
     if (window.__rc || (!lp && window.__split && window.__split.on)) { if (on) { letAll(); on = false; } return; }
     const s = read();
     if (!s) { if (on) { on = false; prev = []; letAll(); say("השלט התנתק.", 3500); mark(); } return; }
-    if (!on) { on = true; prev = s.b.map(v => v > HOLD); hello(); }
+    if (!on) { on = used = true; names(s.p.id); prev = s.b.map(v => v > HOLD); hello(); }
     const m = mode(), g = G();
     if (m !== was) { letAll(); was = m; navAt = now + 260; navDir = ""; }
-    const busy = s.b.some(v => v > HOLD) || s.l[0] || s.l[1] || s.r[0] || s.r[1];
+    const busy = s.b.some(v => v > HOLD) || Math.hypot(...s.l) > .35 || Math.hypot(...s.r) > .35;
     if (busy && !used) { used = true; mark(); }
     s.b.forEach((v, i) => {
       const p = prev[i] ? v > HOLD * .6 : v > HOLD;
@@ -185,7 +185,7 @@
   const css = document.createElement("style");
   css.textContent = `#joyb{position:fixed;z-index:95;left:50%;top:14px;transform:translateX(-50%);max-width:min(620px,92vw);padding:10px 20px;border-radius:14px;background:#251534;border:2px solid #d9a441;color:#ffe9b8;font:500 17px/1.5 Heebo,Arial,sans-serif;text-align:center;pointer-events:none}#joyb b{font:400 21px "Suez One",serif;color:#fff}#joyb[hidden]{display:none}
 .joyk{display:inline-block;direction:ltr;min-width:22px;padding:0 6px;margin:0 2px 0 5px;border-radius:7px;background:#fff;color:#251534;font:700 15px/1.6 Arial,sans-serif;text-align:center}
-html.joy #brs .sl kbd{display:none}`;
+html.joy #brs .sl kbd{display:none}html.joy #act kbd{display:inline-block;min-width:26px;box-sizing:border-box;text-align:center;font-size:18px;line-height:1.25}html.joy #dq [data-n] i{font-size:24px;line-height:1.2;min-width:40px;text-align:center}html.joy #tb button::before{content:attr(data-j);position:absolute;top:-6px;right:-4px;min-width:26px;padding:2px 5px;border-radius:9px;background:#fff;color:#251534;font:700 15px/1.3 Arial,sans-serif;text-shadow:none;direction:ltr}`;
   document.head.append(css); document.body.append(box);
   let boxT = 0;
   const say = (h, ms) => { clearTimeout(boxT); box.innerHTML = h; box.hidden = false; boxT = setTimeout(() => { box.hidden = true; }, ms); };
@@ -196,7 +196,47 @@ html.joy #brs .sl kbd{display:none}`;
     say(`<b>השלט מחובר</b><br>${p}<br>את הכפתורים משנים בהגדרות.${quiet ? "<br>כדי לשמוע צלילים, לחצו פעם אחת בעכבר." : ""}`, 6000);
     mark();
   }
+  /* שלט Xbox: אותם מקומות, שמות אחרים */
+  const SONY = KS.NAME.slice(), XBOX = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu"];
+  function names(id) { const x = /xbox|xinput|045e/i.test(id); SONY.forEach((n, i) => { KS.NAME[i] = x && XBOX[i] || n; }); }
   const pairs = L => L.map(([b, t]) => `<span style="white-space:nowrap;margin-inline-end:12px">${b.split(" ").map(k).join("")} ${t}</span>`).join(" ");
+  /* ── הסימנים בכל הטקסטים שעל המסך ──
+     כששלט מחובר, כל מקש שמוזכר (Enter, רווח, Z…) מוצג ככפתור של השלט. חוזרים למקלדת ברגע שלוחצים בה */
+  const seen = new Set(), eyes = new Map();
+  const KEYW = /(?<![\w<\/&#"'=.א-ת-])(Enter|Shift|Ctrl|Esc|[ZXCRM])(?![\w"'=א-ת-])|(?<![א-ת])רווח(?![א-ת])|(?<![א-ת])([בה]?)(?:חיצים|חצים)(?![א-ת])|(?<=(?<![א-ת])(?:עם|בלי) )חץ(?![א-ת])/g;
+  const ACTS = { Enter: "act", Shift: "sprint", Ctrl: "hero", Esc: "menu", Z: "power", X: "ride", C: "down", R: "mine", M: "map", "רווח": "jump" };
+  const word = (w, pre, ui) => pre !== undefined ? pre + "סטיק" : w === "חץ" ? "סטיק" : w === "Enter" && ui ? KS.NAME[X] : KS.btn(ACTS[w]) || w;
+  function swap(n) {
+    const e = n.parentElement; if (!e || e.closest("script,style,textarea,#kset,.joyh,#joyb,#brs kbd,#act kbd,.ky,#dq [data-n]")) return;
+    const v = n.nodeValue; if (n._t === v || !KEYW.test(v)) return; KEYW.lastIndex = 0;
+    const ui = e.ownerDocument !== document ? !/^(game)$/.test(mode()) : !!e.closest("#menu,#title,#card,#news,#lrn,#dlg");
+    const t = v.replace(KEYW, (w, a, pre) => word(w, pre, ui));
+    if (t !== v) { n._o = v; n._t = t; seen.add(n); n.nodeValue = t; }
+  }
+  const walk = (e, d) => { if (e.nodeType === 3) return void (KEYW.lastIndex = 0, swap(e)); if (e.nodeType !== 1) return; const w = d.createTreeWalker(e, 4); let n; while ((n = w.nextNode())) { KEYW.lastIndex = 0; swap(n); } };
+  /* הרשימה בראש ההגדרות, והתשובות בדו־קרב */
+  const LIST = () => [["סטיק שמאל", "הליכה"], ["סטיק ימין", "סיבוב המבט"], ...[["jump", "קפיצה"], ["power", "כוח־על"], ["act", "פעולה"], ["hero", "החלפת גיבור במקום"], ["sprint", "ריצה"], ["down", "למטה"], ["ride", "עלייה על רכב וירידה"], ["mine", "הרכב שלכם"], ["map", "מפה"], ["menu", "תפריט"]].map(([a, t]) => [KS.btn(a), t]).filter(q => q[0])];
+  function special(pad) {
+    document.querySelectorAll(".ky").forEach(u => {
+      if (pad) { const h = LIST().map(([b, t]) => `<li><kbd>${b}</kbd><span>${t}</span></li>`).join(""); if (u._j !== h) { if (!u._j) u._k = u.innerHTML; u._j = h; u.innerHTML = h; } }
+      else if (u._j) { u.innerHTML = u._k; u._j = ""; }
+    });
+    let two = 0; try { two = [...navigator.getGamepads()].filter(Boolean).length > 1; } catch { /* אין */ }
+    document.querySelectorAll("#dq [data-n]").forEach(b => { const g = [KS.NAME[O], KS.NAME[X], KS.NAME[SQ]][+b.dataset.n]; put(b.querySelector(".k0"), pad ? g : ""); put(b.querySelector(".k1"), pad && two ? g : ""); });
+    const f = !!(ar() && ar().dbg); for (const [id, a] of [["tj", "jump"], ["tp", "power"], ["td", "down"], ["ts", "hero"]]) { const e = $(id); if (e) e.dataset.j = KS.btn(a, f) || KS.btn(a); }
+  }
+  function look(d, pad) {
+    if (!d || !d.body) return;
+    if (pad && !eyes.has(d)) {
+      const m = new d.defaultView.MutationObserver(L => { let q = 0; for (const x of L) { if (x.type === "characterData") walk(x.target, d); else for (const n of x.addedNodes) { walk(n, d); q = 1; } } if (q && d === document) special(true); });
+      m.observe(d.body, { childList: true, subtree: true, characterData: true }); eyes.set(d, m); walk(d.body, d);
+    }
+  }
+  function signs(pad) {
+    if (pad) { special(true); for (const d of eyes.keys()) if (d !== document && !d.defaultView) eyes.delete(d); look(document, true); const w = frame(); if (w) try { look(w.document, true); } catch { /* עוד נטען */ } if (seen.size > 400) for (const n of seen) if (!n.isConnected) seen.delete(n); }
+    else if (eyes.size) { for (const m of eyes.values()) m.disconnect(); eyes.clear(); for (const n of seen) if (n.nodeValue === n._t) { n.nodeValue = n._o; n._t = ""; } seen.clear(); special(false); }
+  }
+  if (!lp) addEventListener("keydown", e => { if (e.isTrusted && used && on) { used = false; mark(); } }, true);
   const HELP = () => `<p class="joyh"><b>שלט פלייסטיישן:</b> ${pairs([["jump", "קפיצה"], ["power", "כוח־על"], ["act", "פעולה"], ["hero", "החלפת גיבור"], ["ride", "רכב"], ["map", "מפה"]].map(([a, t]) => [KS.btns(a).map(i => KS.NAME[i]).filter(n => n[0] !== "מ").join(" "), t]).filter(q => q[0]))} את כל הכפתורים רואים ומשנים ב״כפתורי השלט״.</p>`;
   const TL = { q: "super", f: "wall", g: "ramp", t: "heal", r: "load" }, KT = { q: "KeyQ", f: "KeyF", g: "KeyG", t: "KeyT", r: "KeyR" }, orig = new WeakMap();
   const put = (e, t) => { if (!e) return; if (t) { if (!orig.has(e)) orig.set(e, e.textContent); if (e.textContent !== t) e.textContent = t; } else if (orig.has(e)) { e.textContent = orig.get(e); orig.delete(e); } };
@@ -204,9 +244,9 @@ html.joy #brs .sl kbd{display:none}`;
   function mark() {
     document.documentElement.classList.toggle("joy", on && used);
     const pad = on && used, fight = !!(ar() && ar().dbg), own = KS.custom() && !lp;
-    put(document.querySelector("#act kbd"), pad ? KS.btn(fight ? "fire" : "act", fight) || " " : own ? KS.real("Enter") : "");
     document.querySelectorAll("#brs [data-t] kbd").forEach(e => { const q = e.parentElement.dataset.t; if (TL[q]) put(e, pad ? KS.btn(TL[q], true) || " " : own ? KS.real(KT[q]) : ""); });
-    document.querySelectorAll(".kh").forEach(h => { const old = h.querySelector(".joyh"), v = JSON.stringify([KS.w, KS.b, KS.o]); if (old && old.dataset.v !== v) old.remove(); if ((on || (blocked && !matchMedia("(pointer:coarse)").matches)) && !h.querySelector(".joyh")) h.insertAdjacentHTML("beforeend", blocked ? `<p class="joyh"><b>שלט פלייסטיישן:</b> כאן הדפדפן חוסם שלטים. באתר של המשחק השלט עובד.</p>` : HELP()); const n = h.querySelector(".joyh"); if (n) n.dataset.v = v; });
+    document.querySelectorAll(".kh").forEach(h => { const old = h.querySelector(".joyh"), v = JSON.stringify([KS.w, KS.b, KS.o]); if (old && old.dataset.v !== v) old.remove(); if ((on && !h.querySelector(".ky") || (blocked && !matchMedia("(pointer:coarse)").matches)) && !h.querySelector(".joyh")) h.insertAdjacentHTML("beforeend", blocked ? `<p class="joyh"><b>שלט פלייסטיישן:</b> כאן הדפדפן חוסם שלטים. באתר של המשחק השלט עובד.</p>` : HELP()); const n = h.querySelector(".joyh"); if (n) n.dataset.v = v; });
+    signs(pad);
     const note = ar() && ar().dbg && document.querySelector("#arq > i"), q = note && asks();
     if (q) put(note, "בשלט: חץ " + seats(q).map(([i]) => SIDE[i]).join(", ").replace(/, ([^,]*)$/, " או $1"));
   }
@@ -214,6 +254,6 @@ html.joy #brs .sl kbd{display:none}`;
   /* מי שעוזב את החלון לא נשאר עם כפתור תקוע */
   addEventListener("blur", e => { if (e.target === window) letAll(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) letAll(); });
-  window.__joy = { get on() { return on; }, get blocked() { return blocked; }, get mode() { return mode(); } };
+  window.__joy = { get on() { return on; }, key: ride => on && used ? KS.btn(ride ? "ride" : ar() && ar().dbg ? "fire" : "act", !ride && !!(ar() && ar().dbg)) || " " : "", get blocked() { return blocked; }, get mode() { return mode(); } };
   requestAnimationFrame(tick);
 })();

@@ -12,7 +12,7 @@ b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
 80e31b4c84 fps.js 14023
-a2a310a401 game.js 1325827
+2b86ed1e73 game.js 1325903
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -50,9 +50,9 @@ e06068bbbc games/trickshot.html 68177
 0125897142 icon/512.png 261026
 eb84856839 icon/mask.png 209250
 95fef25d24 install.js 10066
-a77c63e85f joy.js 16307
+2741b4a410 joy.js 21179
 b0142a74f3 kartis.js 4007
-3ec972e9e1 keys.js 23247
+a0fb50e014 keys.js 23355
 514166d720 logo.webp 93068
 52ba3259cd mic.js 733
 92b17d8cc1 music.js 4028

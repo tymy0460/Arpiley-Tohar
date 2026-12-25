@@ -68,7 +68,7 @@
 
   /* הסברים שמזכירים מקשים */
   const WORD = { Z: "KeyZ", X: "KeyX", C: "KeyC", R: "KeyR", F: "KeyF", G: "KeyG", T: "KeyT", Q: "KeyQ", M: "KeyM", Enter: "Enter", Shift: "ShiftLeft", Ctrl: "ControlLeft", "רווח": "Space" };
-  const tip = t => (!custom() || lp ? t : String(t).replace(/(?<![\w<\/&#"'=.א-ת-])(Enter|Shift|Ctrl|[ZXCRFGTQM])(?![\w"'=א-ת-])|(?<![א-ת])רווח(?![א-ת])/g, w => real(WORD[w])));
+  const tip = t => (!custom() || lp || document.documentElement.classList.contains("joy") ? t : String(t).replace(/(?<![\w<\/&#"'=.א-ת-])(Enter|Shift|Ctrl|[ZXCRFGTQM])(?![\w"'=א-ת-])|(?<![א-ת])רווח(?![א-ת])/g, w => real(WORD[w])));
 
   /* ───────────── שלט ───────────── */
   const btns = (a, fight) => (fight ? M.b : M.w).map((x, i) => (x === a && i !== 16 ? i : -1)).filter(i => i >= 0);
@@ -208,7 +208,7 @@ ${[8, 9].map(i => `<rect class="c" data-c="${i}" x="${P[i][0] - 6}" y="${P[i][1]
       if (coarse || lp) $("pds").insertAdjacentHTML("afterend", '<i id="kbs" hidden></i>');
     }
     /* ההסבר בהגדרות מראה את המקשים שנבחרו */
-    if (lp) return;
+    if (lp || document.documentElement.classList.contains("joy")) return;
     document.querySelectorAll(".kh > p:not(.joyh) > kbd, .ky kbd").forEach(e => { const t = { "רווח": "Space", Z: "KeyZ", Ctrl: "ControlLeft", Enter: "Enter", Shift: "ShiftLeft", X: "KeyX", R: "KeyR", M: "KeyM" }[e.dataset.k || e.textContent]; if (t) { e.dataset.k = e.dataset.k || e.textContent; const v = real(t); if (e.textContent !== v) e.textContent = v; } });
   }
   const start = () => { const m = $("menu"); if (m) new MutationObserver(inject).observe(m, { childList: true, subtree: true }); };
