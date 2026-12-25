@@ -35,7 +35,7 @@ body.crew #toasts{top:auto;bottom:90px}
 @media (pointer:coarse){#crew{left:calc(14px + var(--l));top:calc(112px + var(--t));max-width:180px}body.crew #toasts{top:auto;bottom:calc(14px + var(--e));left:50%;transform:translateX(-50%);width:min(250px,34vw)}#crew .wt{display:none}}@media (pointer:coarse) and (orientation:portrait){body.crew #toasts{bottom:calc(240px + var(--e));width:min(250px,60vw)}}`;
   css.textContent += `
 .iv{display:flex;gap:10px;margin:0 0 10px}.iv>*{flex:1 1 0}.iv [hidden],#ml [hidden]{display:none}.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 14px;font-size:18px;text-decoration:none;background:#1f7a45;border-color:#8fe0a8;color:#fff}.wa b{font-weight:400}.wa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}[data-cpy]{min-height:44px;padding:4px 12px;font-size:17px}
-#mp.inv>div{display:block;width:min(430px,100%)}#mp.inv #mpgo{margin:12px 0 14px}@media (pointer:coarse){#ml [data-cpy]{display:none}#ml .wa{white-space:nowrap;font-size:16px;padding:4px 11px}}`;
+#mp.inv>div{display:block;width:min(430px,100%)}#mp.inv #mpgo{margin:12px 0 14px}@media (pointer:coarse){#ml [data-cpy]{display:none}}#ml .wa{width:50px;height:46px;padding:0;margin-inline-start:12px;vertical-align:middle}#ml .wa svg{width:27px;height:27px}#ml .wa b,#ml [data-cpy]{display:none!important}`;
   document.head.append(css);
 
   const roomP = (async () => { try { return window.__site ? window.__net : await window.claude.use("room"); } catch { return null; } })();
@@ -62,7 +62,7 @@ body.crew #toasts{top:auto;bottom:90px}
   const INV = window.__site ? `<a data-f class="b wa" data-inv target="_blank" rel="noopener" hidden>${WA}<b>הזמן חבר</b></a><button data-f type="button" class="b" data-cpy hidden>העתקת קישור</button>` : "";
   function inviting(root, c, say) {
     const a = root.querySelector("[data-inv]"), b = root.querySelector("[data-cpy]"); if (!a) return;
-    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = b.hidden = false;
+    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = b.hidden = false; a.setAttribute("aria-label", "הזמן חבר"); a.title = "הזמן חבר";
     b.onclick = async () => {
       let ok = false; try { await navigator.clipboard.writeText(linkTo(c)); ok = true; } catch { /* הדפדפן לא מרשה */ }
       say(ok ? "הקישור הועתק. שלחו אותו לחבר." : linkTo(c));
