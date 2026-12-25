@@ -207,7 +207,7 @@ html.joy #brs .sl kbd{display:none}html.joy #act kbd{display:inline-block;min-wi
   const ACTS = { Enter: "act", Shift: "sprint", Ctrl: "hero", Esc: "menu", Z: "power", X: "ride", C: "down", R: "mine", M: "map", "רווח": "jump" };
   const word = (w, pre, ui) => pre !== undefined ? pre + "סטיק" : w === "חץ" ? "סטיק" : w === "Enter" && ui ? KS.NAME[X] : KS.btn(ACTS[w]) || w;
   /* במשחקי הצד: מה שהשלט באמת מפעיל שם. גם WASD, E ו־Q */
-  const side = t => t.replace(/מקשי חצים או WASD|(?:חצים|חיצים) או WASD|W A S D|WASD/g, "סטיק").replace(/\(גם החצים\)/g, "(גם הסטיק)")
+  const side = t => t.replace(/שליטה במקלדת/g, "שליטה בשלט").replace(/מקשי חצים או WASD|(?:חצים|חיצים) או WASD|W A S D|WASD/g, "סטיק").replace(/\(גם החצים\)/g, "(גם הסטיק)")
     .replace(/עכבר לכיוון וירי|עכבר לכיוון ולחיצה לירי/g, KS.btn("power") + " לירי").replace(/(?<![\w"'])E(?= (?:לפתיחת|— ))/g, KS.btn("act")).replace(/(?<![\w"'])Q(?= ל)/g, KS.btn("ride"));
   const CAP = () => ({ W: "↑", S: "↓", A: "←", D: "→", Space: KS.btn("jump"), Q: KS.btn("ride"), E: "סטיק" });
   function swap(n) {
