@@ -1,0 +1,70 @@
+import React from 'react';
+import {AbsoluteFill,Audio,Img,Sequence,interpolate as I,random,staticFile,useCurrentFrame} from 'remotion';
+import {Blk,Box,CITIES,CREAM,Clip,Embers,End,Flash,GOLD,HEROES,INK,Line,Rail,RailP,Rays,Shade,Speed,Vig,cl,ink,pad,railPass,sp} from './Teaser';
+import {V,useU} from './Teaser';
+const W='נהורא'.split('');
+const glow='0 0 26px rgba(255,214,110,.95),0 0 90px rgba(255,170,50,.8)';
+/* the five letters the whole film is about */
+const slotX=(i:number,g=172)=>540+(2-i)*g;
+const Slot=({i,on,y,z=1,g=172,pop=1}:{i:number;on:number;y:number;z?:number;g?:number;pop?:number})=> <div style={{position:'absolute',left:slotX(i,g)-74,top:y-82,width:148,height:164,transform:`scale(${z*pop})`,borderRadius:30,boxSizing:'border-box',background:on?'linear-gradient(#ffe59a,#f0a52c)':'rgba(30,12,48,.72)',border:on?`8px solid ${INK}`:'7px dashed rgba(255,226,160,.65)',boxShadow:on?`0 10px 0 ${INK},0 0 60px rgba(255,190,70,.75)`:'none',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Suez',fontSize:128,lineHeight:1,color:INK}}>{on?<span style={{marginTop:-22}}>{W[i]}</span>:null}</div>;
+const Slots=({have,at}:{have:number;at:number})=>{const f=useCurrentFrame();const t=I(f,[at,at+13],[0,1],{...cl,easing:x=>x*x*(3-2*x)});const land=f-at-13;const e=sp(f,4);
+ return <V a="b"><div style={{position:'absolute',inset:0,transform:`translateY(${(1-e)*320}px)`}}>{W.map((_,i)=> <Slot key={i} i={i} y={1735} on={i<have||(i===have&&land>=0)?1:0} pop={i===have&&land>=0?1+.5*Math.exp(-land/4):1}/>)}</div>
+ {f>=at&&land<0&&<div style={{position:'absolute',left:I(t,[0,1],[540,slotX(have)]),top:I(t,[0,1],[930,1735]),transform:`translate(-50%,-58%) scale(${I(t,[0,.3,1],[2.2,3.6,1])}) rotate(${(1-t)*-20}deg)`,fontFamily:'Suez',fontSize:150,lineHeight:1,color:'#fff3c4',textShadow:glow}}>{W[have]}</div>}
+ {land>=0&&land<14&&<svg viewBox="0 0 1080 1920" style={{position:'absolute',inset:0}}><circle cx={slotX(have)} cy={1735} r={60+land*22} fill="none" stroke={GOLD} strokeWidth={26*(1-land/14)}/></svg>}</V>;};
+
+const Peace=()=>{const f=useCurrentFrame();const u=useU();const [x,y]=u.OV.peace[Math.min(89,f)];const X=x*u.W,Y=u.w?510:Math.max(620,Math.min(760,y*1920));const b=1+.02*Math.sin(f/7);
+ return <AbsoluteFill><Clip id="peace" max={90} punch={0} grade="contrast(1.08) saturate(1.15) brightness(.8)"/>
+ <AbsoluteFill style={{background:`radial-gradient(circle at ${X}px ${Y}px,rgba(255,214,120,.55) 0,rgba(255,180,80,.3) 260px,rgba(255,170,60,0) 760px)`,mixBlendMode:'screen'}}/>
+ <svg viewBox={`0 0 ${u.W} ${u.H}`} style={{position:'absolute',inset:0,mixBlendMode:'screen'}}><g transform={`translate(${X},${Y}) rotate(${f*.4})`}>{Array.from({length:14},(_,i)=>{const a=i/14*6.283,w=.035+.03*random('r'+i),l=700+random('l'+i)*500;return <path key={i} fill="#ffe7a0" opacity={.16+.1*Math.sin(f/9+i)} d={`M0 0L${Math.cos(a-w)*l} ${Math.sin(a-w)*l}L${Math.cos(a+w)*l} ${Math.sin(a+w)*l}Z`}/>})}</g></svg>
+ <div style={{position:'absolute',left:X,top:Y,transform:`translate(-50%,-56%) scale(${b})`,fontFamily:'Suez',fontSize:u.w?250:300,lineHeight:1,color:'#fffbe6',textShadow:`${ink(14,8)},${glow}`,direction:'rtl'}}>נהורא</div>
+ <Embers n={30} s={.7}/><Shade top={.35}/><Vig o={.4}/><Box y={250}><Line t="מילה אחת" size={150} d={-12}/><Line t="האירה עולם שלם." size={136} d={20} c={GOLD}/></Box></AbsoluteFill>;};
+const FogB=()=>{const f=useCurrentFrame();return <AbsoluteFill><Clip id="fogw_b" max={90} punch={.1} grade={`contrast(1.18) saturate(${I(f,[0,80],[1.1,.8])}) brightness(${I(f,[0,85],[.86,.55])})`}/><AbsoluteFill style={{background:`linear-gradient(180deg,rgba(40,8,80,${I(f,[0,80],[.35,.75])}),rgba(60,20,110,.15) 55%,rgba(14,4,30,.75))`}}/><Vig o={.8} c="8,2,18"/><Box y={270}><Line t="ואז הגיע" size={150} d={3}/><Line t="ערפל השכחה." size={164} d={14} c="#d9b8ff"/></Box><Flash c="#1a0834" d={9} o={1}/></AbsoluteFill>;};
+const FogA=()=>{const f=useCurrentFrame();return <AbsoluteFill><Clip id="fogw_a" max={90} punch={.16} grade="contrast(1.2) saturate(1.05) brightness(.74)"/><AbsoluteFill style={{background:'linear-gradient(180deg,rgba(30,6,60,.55),rgba(60,20,110,.05) 50%,rgba(12,3,26,.8))'}}/><Vig o={.8} c="8,2,18"/>
+ <V a="c" k={.8}>{W.map((c,i)=>{const q=I(f,[12+i*12,52+i*12],[0,1],{...cl,easing:t=>t*t});const sh=(1-q)*7*(f>6?1:0);const dx=[620,330,-40,-380,-660][i],dy=[-420,-760,-900,-700,-360][i];return <div key={i} style={{position:'absolute',left:540+(2-i)*165+dx*q+(random('a'+f+i)-.5)*sh,top:820+dy*q+(random('b'+f+i)-.5)*sh,transform:`translate(-50%,-50%) rotate(${q*(i%2?-260:240)}deg) scale(${1-q*.72})`,opacity:1-q*q*q,fontFamily:'Suez',fontSize:270,lineHeight:1,color:I(q,[0,1],[1,0])>.55?'#fff3c4':'#d2b0ff',textShadow:glow}}>{c}</div>})}</V>
+ <Box y={1400}><Line t="הוא חטף" size={150} d={14}/><Line t="את האותיות שלה." size={136} d={24} c="#d9b8ff"/></Box><Flash c="#d9b8ff" d={5} o={.7}/></AbsoluteFill>;};
+const Five=()=>{const f=useCurrentFrame();return <AbsoluteFill style={{background:'radial-gradient(circle at 50% 46%,#3d1c62,#12051f 70%)'}}><Embers n={26} c="#b48cff" s={.6}/><V a="c" k={.72}>{W.map((_,i)=>{const s=sp(f,6+i*6.75,{stiffness:300});return <div key={i} style={{opacity:s>0.02?1:0}}><Slot i={i} on={0} y={900} g={190} z={I(s,[0,1],[2.4,1.14])}/></div>})}
+ <Box raw y={520}><Line t="5 אותיות." size={176} d={8}/></Box><Box raw y={1120}><Line t="5 אתגרים." size={176} d={44} c={GOLD}/></Box></V><Vig o={.7} c="8,2,18"/></AbsoluteFill>;};
+const Up=()=> <AbsoluteFill><Clip id="up" max={60} punch={.1}/><Speed o={.3}/><Shade top={.55} bot={.4}/><Vig/><Embers n={26} s={1.6}/><Box y={240}><Line t="גיבור אחד." size={184} d={3} c={GOLD}/></Box><Flash c="#0c0318" d={8} o={1}/><Blk/></AbsoluteFill>;
+
+export const V_GAMES:RailP[]=[{a:'sky_a',b:'sky_b',offb:12,cut:75,word:'נהורא',mean:'אור',kick:'בשמיים',kick2:'טסים אל המילה!',ky:1320},{a:'boat_a',b:'boat_b',offb:12,cut:75,word:'ימא',mean:'ים',kick:'בים',kick2:'שטים אל השער!',ky:1320},{a:'race_a',b:'race_b',offb:22,rb:.72,cut:75,word:'מלכא',mean:'מלך',kick:'במרוץ',kick2:'דוהרים לתשובה!',ky:1320}];
+export const HeroQ=({i}:{i:number})=>{const f=useCurrentFrame();const [id,n,p,c]=HEROES[i];const s=sp(f,0,{stiffness:330});const d=i%2?1:-1;return <AbsoluteFill><Clip id={id} off={[24,18,20,22,22,20][i]} max={60} punch={.3} drift={.2}/><Speed o={.55}/><Shade top={.4} bot={.7}/><V a="b">
+ <div style={{position:'absolute',left:-900,right:-900,top:1310,height:240,transform:`translateX(${(1-s)*900*d}px) rotate(-5deg)`,background:c,borderTop:`12px solid ${INK}`,borderBottom:`12px solid ${INK}`,backgroundImage:'repeating-linear-gradient(115deg,rgba(255,255,255,.13) 0 26px,rgba(255,255,255,0) 26px 62px)'}}/>
+ <div style={{position:'absolute',left:0,right:0,top:1240,textAlign:'center',direction:'rtl',transform:`rotate(-5deg) scale(${I(s,[0,1],[1.8,1])})`,fontFamily:'Suez',fontSize:280,lineHeight:1.2,color:'#fff',textShadow:ink(18,10)}}>{n}</div>
+ <div style={{position:'absolute',left:0,right:0,top:1585,textAlign:'center',direction:'rtl',transform:'rotate(-5deg)',fontFamily:'Suez',fontSize:92,color:GOLD,textShadow:ink(7,6)}}>{p}</div></V><Flash d={4} o={.8}/></AbsoluteFill>;};
+export const G_HIT=8,G_AT=60+Math.round(G_HIT/.9);
+export const Golem=()=>{const f=useCurrentFrame();const s=sp(f,4);const hit=f>=G_AT;const hp=hit?I(f,[G_AT,G_AT+22],[1,0],{...cl,easing:t=>1-(1-t)**3}):1;return <AbsoluteFill>
+ {f<60?<Clip id="golem_a" max={60} punch={.24} grade="contrast(1.14) saturate(1.1) brightness(.86)"/>:<Sequence from={60} layout="none"><Clip id="golem_b" max={54} rate={.9} punch={.2} grade="contrast(1.12) saturate(1.15)"/></Sequence>}
+ <Shade top={.6} bot={.55}/><Vig o={.6} c={hit?'60,40,10':'60,0,30'}/>
+ <V a="t"><div style={{position:'absolute',top:210,left:90,right:90,transform:`translateY(${(1-s)*-460}px)`}}><div style={{textAlign:'center',direction:'rtl',fontFamily:'Suez',fontSize:168,lineHeight:1.1,color:'#fff',textShadow:ink(12,8)}}>גולם השכחה</div><div style={{marginTop:26,height:58,border:`10px solid ${INK}`,borderRadius:30,background:'#1c0a2e',overflow:'hidden',boxShadow:`0 0 0 6px ${GOLD}`}}><div style={{width:`${hp*100}%`,height:'100%',background:'linear-gradient(#ff9a7a,#e0263f)',marginInlineStart:'auto'}}/></div></div></V>
+ <Box y={1330}>{hit?<Sequence from={G_AT} layout="none"><Line t="ניצחון!" size={210} c="#b8f28a"/></Sequence>:<><Line t="מנצחים אותו" size={140} d={12}/><Line t="במילה הנכונה!" size={150} d={20} c={GOLD}/></>}</Box>
+ {hit&&<Sequence from={G_AT} layout="none"><Flash d={9} o={.9} c="#fffbe0"/></Sequence>}<Slots have={3} at={G_AT+4}/><Flash d={6}/></AbsoluteFill>;};
+export const Frog=()=>{const f=useCurrentFrame();return <AbsoluteFill>{f<75?<><Clip id="frog_a" max={90} rate={1.18} punch={.05}/><Shade top={.55} bot={.4}/><Vig/><Box y={230} out={34}><Line t="רגע…" size={190} d={6}/></Box>{f>=36&&<Sequence from={36} layout="none"><Box y={230}><Line t="זאת צפרדע?!" size={186} c="#b8f28a"/></Box></Sequence>}</>:<Sequence from={75} layout="none"><Clip id="frog_b" max={60} punch={.34}/><Shade top={.5} bot={.5}/><Speed o={.45}/><Box y={1235}><Line t="אקרוקתא!" size={236} c={GOLD}/><div style={{height:18}}/><Line t="ענקית כמו עיר" size={120} d={8}/></Box><Flash/></Sequence>}<Slots have={4} at={86}/><Flash d={4} o={.6}/></AbsoluteFill>;};
+const Assemble=()=>{const f=useCurrentFrame();const k=I(f,[36,60],[0,1],{...cl,easing:t=>t*t});return <AbsoluteFill style={{background:'radial-gradient(circle at 50% 48%,#5a2a8c,#14061f 72%)',overflow:'hidden'}}><div style={{position:'absolute',inset:0,transform:'translateY(300px) scale(1.7)',transformOrigin:'50% 33%',opacity:I(f,[10,40],[0,1],cl)}}><Rays/></div><Speed o={I(f,[0,55],[.2,.8],cl)} c="#ffe39a" n={70}/>
+ <V a="c" k={.86}>{W.map((c,i)=>{const s=sp(f,i*7.5,{stiffness:360,damping:15});const jit=k*14;return <div key={i} style={{position:'absolute',left:540+(2-i)*I(k,[0,1],[196,172])+(random('p'+f+i)-.5)*jit,top:930+(random('q'+f+i)-.5)*jit,opacity:I(s,[0,.2],[0,1],cl),transform:`translate(-50%,-56%) scale(${I(s,[0,1],[5,1])}) rotate(${(1-s)*(i%2?40:-40)}deg)`,fontFamily:'Suez',fontSize:300,lineHeight:1,color:'#fff7d0',textShadow:`${ink(14,8)},${glow}`}}>{c}</div>})}</V>
+ <AbsoluteFill style={{background:'#fffbe8',opacity:I(f,[48,59],[0,1],cl)}}/></AbsoluteFill>;};
+const Light=()=>{const f=useCurrentFrame();const e=sp(f,40,{damping:11});const s=1+.5*Math.exp(-f/7);return <AbsoluteFill><Clip id="isle2" max={120} punch={0} drift={.03} grade="contrast(1.2) saturate(1.4) brightness(.9)"/><AbsoluteFill style={{background:'radial-gradient(circle at 50% 33%,rgba(255,214,110,.5),rgba(255,170,60,.06) 52%,rgba(0,0,0,0) 100%)',mixBlendMode:'screen'}}/><Rays o={.32}/><Embers n={60} s={1.3}/><Shade top={.35} bot={.3}/>
+ <V a="c" k={.76}><div style={{position:'absolute',left:0,right:0,top:430,textAlign:'center',direction:'rtl',transform:`scale(${s})`,fontFamily:'Suez',fontSize:320,lineHeight:1.05,color:'#fffbe0',textShadow:`${ink(18,10)},${glow}`}}>נהורא</div>
+ {f>=40&&<div style={{position:'absolute',left:0,right:0,top:800,textAlign:'center',direction:'rtl',transform:`scale(${I(e,[0,1],[2.4,1])})`,opacity:I(e,[0,.3],[0,1],cl),fontFamily:'Suez',fontSize:270,lineHeight:1.1,color:GOLD,textShadow:ink(16,9)}}>= אור</div>}
+ {f>=74&&<Sequence from={74} layout="none"><Box raw y={1420}><Line t="הרגע למדתם ארמית." size={118}/></Box></Sequence>}</V><Flash c="#fffbe8" d={20} o={1}/></AbsoluteFill>;};
+export const CityQ=()=>{const f=useCurrentFrame();const u=useU();const k=Math.min(7,Math.floor(f/7.5)),g=f-Math.ceil(k*7.5);const [id,n]=CITIES[k];return <AbsoluteFill><Img src={staticFile(`${u.dir}/c_${id}/${pad(Math.min(15,4+g))}.jpg`)} style={{width:u.W,height:u.H,transform:`scale(${1.05+.18*Math.exp(-g/2)})`,filter:'contrast(1.08) saturate(1.15)'}}/><Shade top={.55} bot={.65}/><Box y={230}><Line t="8 ערים לגלות." size={150} d={-10}/></Box><V a="b"><div style={{position:'absolute',top:1390,left:0,right:0,textAlign:'center',direction:'rtl',fontFamily:'Suez',fontSize:n.length>7?180:220,color:'#fff',textShadow:ink(14,9),transform:`rotate(${k%2?3:-3}deg)`}}>{n}</div></V></AbsoluteFill>;};
+
+export const Trailer=()=>{const wd=useU().w;return <AbsoluteFill style={{background:'#000'}}>
+ <Sequence durationInFrames={90}><Peace/></Sequence>
+ <Sequence from={90} durationInFrames={90}><FogB/></Sequence>
+ <Sequence from={180} durationInFrames={90}><FogA/></Sequence>
+ <Sequence from={270} durationInFrames={90}><Five/></Sequence>
+ <Sequence from={360} durationInFrames={60}><Up/></Sequence>
+ {V_GAMES.map((g,i)=> <Sequence key={g.a} from={420+i*120} durationInFrames={120}><Rail {...g}/><Slots have={i} at={railPass(g,wd)+3}/></Sequence>)}
+ {HEROES.map((_,i)=> <Sequence key={i} from={780+i*20} durationInFrames={20}><HeroQ i={i}/></Sequence>)}
+ <Sequence from={780} durationInFrames={120}><Box y={200}><Line t="לכל גיבור" size={140} d={2}/><Line t="כוח אחר." size={150} d={8} c={GOLD}/></Box></Sequence>
+ <Sequence from={900} durationInFrames={120}><Golem/></Sequence>
+ <Sequence from={1020} durationInFrames={120}><Frog/></Sequence>
+ <Sequence from={1140} durationInFrames={60}><Assemble/></Sequence>
+ <Sequence from={1200} durationInFrames={120}><Light/></Sequence>
+ <Sequence from={1320} durationInFrames={60}><CityQ/></Sequence>
+ <Sequence from={1380} durationInFrames={60}><Clip id="skyis_a" max={75} rate={1.2} punch={.2}/><Shade top={.6} bot={.3}/><Vig o={.4}/><Box y={230}><Line t="ואפילו איים" size={150} d={2}/><Line t="בלב השמיים." size={160} d={9} c={GOLD}/></Box><Flash/></Sequence>
+ <Sequence from={1440} durationInFrames={90}><Clip id="six" max={90} punch={.18}/><Speed o={.3}/><Shade top={.4}/><Vig o={.4}/><Box y={210}><Line t="לבד." size={170} d={3}/></Box><Sequence from={30} layout="none"><Box y={410}><Line t="או עם כל החברים!" size={136} c={GOLD}/></Box></Sequence><Flash d={8}/></Sequence>
+ <Sequence from={1530} durationInFrames={30}><Clip id="silon2" max={45} rate={1.4} punch={.2}/><Speed o={.75} n={70}/><Vig/><Flash/><Blk w/></Sequence>
+ <Sequence from={1560}><End/></Sequence>
+ <Audio src={staticFile('music_v.wav')}/>
+</AbsoluteFill>;};
