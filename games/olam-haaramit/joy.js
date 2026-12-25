@@ -115,6 +115,7 @@
       if (k) press(i, k);
       return;
     }
+    if (A && A.pedals && (i === L2 || i === R2)) return; /* במרוץ: גז ובלם */
     if (A && ARROWS[i]) return press(i, ARROWS[i]); /* באירועים החיצים בוחרים מסלול */
     if (a === "act" && $("act").hidden && window.__crewJoin && window.__crewJoin()) return;
     const k = { jump: " ", power: "z", act: "Enter", down: "c", hero: "Control", ride: "x", mine: "r", map: "m", heroes: "h", shop: "b", menu: "Escape" }[a];
@@ -148,6 +149,7 @@
       if (go || moving) g.stick(x, y);
       moving = go;
       const A = ar(), fight = !!(A && A.dbg), run = go && (Math.hypot(x, y) > .92 || holds("sprint", fight));
+      if (A && A.pedals) A.pedals(s.b[R2] || 0, s.b[L2] || 0);
       if (run !== ran) { g.keys.Shift = run; ran = run; }
       if (fight) aim(holds("aim", true)); else if (aimed) aim(false);
       if (cx || cy) {
