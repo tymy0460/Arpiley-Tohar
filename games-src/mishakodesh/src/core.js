@@ -49,7 +49,7 @@ export const hgrid=()=>HG;
 export const H=(x,z)=>{const u=(x+WS/2)/WS*N-.5,v=(z+WS/2)/WS*N-.5;let i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>N-2||j>N-2)return-16;const f=u-i,g=v-j,k=j*N+i,a=HG[k],b=HG[k+1],c=HG[k+N],d=HG[k+N+1];return(a+(b-a)*f)*(1-g)+(c+(d-c)*f)*g};
 /* ---------- solids ---------- */
 const CS=20,HG2=new Map(),key=(i,j)=>i*4096+j;export const SOL=[];
-export const solid=(x,z,w,d,ry,y0,y1,o)=>{const c=Math.cos(ry),s=Math.sin(ry),b={x,z,w:w/2,d:d/2,c,s,y0,y1,...o},r=Math.hypot(w,d)/2+1.5;SOL.push(b);for(let i=Math.floor((x-r)/CS);i<=Math.floor((x+r)/CS);i++)for(let j=Math.floor((z-r)/CS);j<=Math.floor((z+r)/CS);j++){const k=key(i+2048,j+2048);(HG2.get(k)||HG2.set(k,[]).get(k)).push(b)}return b};
+export const SOFF={v:0};export const solid=(x,z,w,d,ry,y0,y1,o)=>{if(SOFF.v)return{};const c=Math.cos(ry),s=Math.sin(ry),b={x,z,w:w/2,d:d/2,c,s,y0,y1,...o},r=Math.hypot(w,d)/2+1.5;SOL.push(b);for(let i=Math.floor((x-r)/CS);i<=Math.floor((x+r)/CS);i++)for(let j=Math.floor((z-r)/CS);j<=Math.floor((z+r)/CS);j++){const k=key(i+2048,j+2048);(HG2.get(k)||HG2.set(k,[]).get(k)).push(b)}return b};
 export const unsolid=b=>{for(const a of HG2.values()){const i=a.indexOf(b);if(i>=0)a.splice(i,1)}const j=SOL.indexOf(b);if(j>=0)SOL.splice(j,1)};
 const NO=[];export const near=(x,z)=>HG2.get(key(Math.floor(x/CS)+2048,Math.floor(z/CS)+2048))||NO;
 const loc=(b,x,z)=>{const dx=x-b.x,dz=z-b.z;return[dx*b.c-dz*b.s,dx*b.s+dz*b.c]};

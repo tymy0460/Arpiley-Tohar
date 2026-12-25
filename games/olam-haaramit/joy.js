@@ -216,7 +216,7 @@ html.joy #brs .sl kbd{display:none}html.joy #act kbd{display:inline-block;min-wi
   function swap(n) {
     const e = n.parentElement; if (!e || e.closest("script,style,textarea,#kset,.joyh,#joyb,#brs kbd,#act kbd,.ky,#dq [data-n]")) return;
     const v = n.nodeValue; if (n._t === v || !/\S/.test(v)) return; const out = e.ownerDocument !== document, one = out && /^(KBD|B)$/.test(e.tagName) && v.trim();
-    const ui = !out && !!e.closest("#menu,#title,#card,#news,#lrn,#dlg");
+    const ui = !out && !!e.closest("#menu,#title,#u7,#card,#news,#lrn,#dlg");
     const cap = one && (e.tagName === "KBD" ? (one === "E" && e.previousElementSibling?.tagName !== "KBD" ? KS.btn("act") : CAP()[one]) : one === "WASD" && /^\s*— ירי/.test(e.nextSibling?.nodeValue || "") ? KS.btn("power") : "");
     KEYW.lastIndex = 0; const t = cap || (out ? side(v) : v).replace(KEYW, (w, a, pre) => out && /^[RM]$/.test(w) ? w : word(w, pre, ui));
     if (t !== v) { n._o = v; n._t = t; seen.add(n); n.nodeValue = t; }

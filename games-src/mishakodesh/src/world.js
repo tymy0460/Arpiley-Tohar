@@ -12,3 +12,4 @@ export const WST={hal:{
  tib:st(['#fff6d8','#f4f0c4','#fffbe8'],['#e8503c','#d8402e','#f46a50'],['#4fae5a','#ea4a3c'],['#3f9c4a','#c8402e'],'#4fae5a'),
  pum:st(['#fbe8fc','#f2d4f6','#fff4ee'],['#a04cc0','#8e3eae','#b464d0'],['#ff8a5a','#a04cc0'],['#7a30a0','#ea6a4c'],'#a04cc0'),
  neh:st(['#dfe5ff','#c4cffc','#f4f0ff'],['#33429e','#2a3790','#4354b4'],['#ffc531','#33429e'],['#ffb03a','#2a3790'],'#ffc531')}}[WID];
+export const WTL={hal:{sur:'#ff7f70',yav:'#2fb8b8',tzi:'#3f7fe0',fog:'#ee9a34',mah:'#e2703a',tib:'#e8503c',pum:'#a04cc0',neh:'#33429e'}};
