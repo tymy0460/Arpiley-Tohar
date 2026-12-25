@@ -62,7 +62,7 @@ body.crew #toasts{top:auto;bottom:90px}
   const INV = window.__site ? `<a data-f class="b wa" data-inv target="_blank" rel="noopener" hidden>${WA}<b>הזמן חבר</b></a><button data-f type="button" class="b" data-cpy hidden>העתקת קישור</button>` : "";
   function inviting(root, c, say) {
     const a = root.querySelector("[data-inv]"), b = root.querySelector("[data-cpy]"); if (!a) return;
-    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = b.hidden = false; a.setAttribute("aria-label", "הזמן חבר"); a.title = "הזמן חבר";
+    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = false; if (!b) return; b.hidden = false; a.setAttribute("aria-label", "הזמן חבר"); a.title = "הזמן חבר";
     b.onclick = async () => {
       let ok = false; try { await navigator.clipboard.writeText(linkTo(c)); ok = true; } catch { /* הדפדפן לא מרשה */ }
       say(ok ? "הקישור הועתק. שלחו אותו לחבר." : linkTo(c));
@@ -169,8 +169,12 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   if (window.__lp) started.then(G => { const t = setInterval(() => { if (G.mode === "title" || session) return; clearInterval(t); const r = window.__lpRoom(); r.presence({ mp: 1 }); play(G, null, r, "שחקן " + window.__lp, "", false); strip.hidden = true; }, 100); });
   const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="no" d="M4 3.5 20 20.5"/></svg>';
   const strip = document.createElement("div"); strip.id = "ml"; strip.hidden = true;
-  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}</button><small id="mlw"></small><small id="mlt" role="status"></small>`;
+  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output><a data-f class="b wa" data-inv target="_blank" rel="noopener" aria-label="הזמן חבר" title="הזמן חבר">${WA}</a></span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}</button><small id="mlw"></small><small id="mlt" role="status"></small>`;
   $("bar").after(strip);
+  /* הסמל הירוק להזמנת חבר מוצג תמיד. עד שיש קוד: באתר מחכים לו, ובגרסה שבתוך Claude נשלח הקישור למשחק */
+  const wa0 = strip.querySelector("[data-inv]");
+  if (window.__site) wa0.addEventListener("click", e => { if (wa0.getAttribute("href")) return; e.preventDefault(); $("mlt").textContent = "המשחק מתחבר. נסו שוב בעוד רגע."; solo(); });
+  else wa0.href = "https://wa.me/?text=" + encodeURIComponent("בואו לשחק במשחקודש:\nhttps://tymy0460.github.io/Arpiley-Tohar/games/olam-haaramit/");
   const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC; document.body.append(lamp);
   const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.classList.toggle("bz", !!V.busy); b.setAttribute("aria-label", V.live ? "המיקרופון פתוח. לסגור" : "המיקרופון סגור. לפתוח"); lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
   const MICOFF = false; /* true סוגר את המיקרופון לכולם */
@@ -191,12 +195,13 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   let opening = false;
   async function solo() { /* משחק רגיל נפתח לחברים ברגע שפותחים את התפריט */
     if (session || opening || window.__lp) return; opening = true;
+    if (window.__site) strip.hidden = false;
     try {
       const lobby = await roomP, G = await started; if (!lobby || session) return;
       strip.hidden = false;
       const r = await claim(lobby, () => !!session || G.mode === "title");
       if (r) play(G, lobby, r, myName(), code, false, true);
-    } catch { strip.hidden = !session; } finally { opening = false; }
+    } catch { strip.hidden = !session && !window.__site; } finally { opening = false; }
   }
   const myName = () => { try { return plain(localStorage.getItem("mk-crew-name")); } catch { return ""; } };
   new MutationObserver(() => { if ($("menu").classList.contains("on")) solo(); }).observe($("menu"), { attributes: true, attributeFilter: ["class"] });
