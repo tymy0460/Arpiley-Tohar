@@ -16,7 +16,7 @@ export const gable=(w,d,h)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2
 export const C={wood:'#94503a',wd2:'#c4743f',dk:'#3a2748',stone:'#ffe6b0',st2:'#e3b07c',teal:'#17a99f',crim:'#ea4a3c',gold:'#ffc531',blue:'#2f86dc',cream:'#fff3d2',glass:'#574a92'};
 /* every town has one strong colour of its own */
 export const ST={neh:{w:['#ffc977','#ffa566','#ffe3a6','#f98a5c'],r:'flat',cl:['#17a99f','#ea4a3c','#2f86dc'],dr:['#17a99f','#d8452f','#2f86dc'],sh:'#17a99f',dm:'#19b8b0'},pum:{w:['#f4693c','#ff8a4d','#e0523a','#ffa463'],r:'flat',cl:['#8a3ab0','#ffc531'],dr:['#8a3ab0','#ffc531'],sh:'#ffc531',dm:'#8a3ab0'},sur:{w:['#ffe08a','#f7cf62','#ffeaa8'],r:'reed',cl:['#23b06a','#ff8a3a'],dr:['#23a06a','#2f86dc'],sh:'#23b06a'},mah:{w:['#fffaf0','#fff0d6','#f4fbf6'],r:'glaze',cl:['#12b3c4','#ffc531','#ff6a55'],dr:['#12a3b8','#2f6fd0'],sh:'#12b3c4',dm:'#12b3c4'},tib:{w:['#dfe9ee','#fff6e6','#cfe0ea','#f6e4d2'],r:'tile',cl:['#2f86dc','#fff3d2'],dr:['#2f6fd0','#17a99f'],sh:'#2f86dc'},tzi:{w:['#fff0c8','#ffe2a0','#fff8e4'],r:'tile',cl:['#ff9a2e','#2f6fd0'],dr:['#2f6fd0','#d8452f'],sh:'#2f6fd0'},yav:{w:['#ffd9ea','#ffc2d4','#ffeadf'],r:'tile',cl:['#c0439a','#7fc23c'],dr:['#8a3ab0','#3f9c4a'],sh:'#8a3ab0'},fog:{w:['#7a63d2','#6650bd','#9079e4'],r:'ruin',cl:['#4a3a9c','#b99cff'],dr:['#3a2a7c','#4a3a9c'],sh:'#4a3a9c'}};
-export const domeR=(st,v)=>(st==='neh'&&(v===1||v===3))||(st==='mah'&&(v===0||v===3))||(st==='pum'&&v===1)?2.5:0;
+export const domeR=(st,v)=>ST[st].tl?0:(st==='neh'&&(v===1||v===3))||(st==='mah'&&(v===0||v===3))||(st==='pum'&&v===1)?2.5:0;
 const DG=new T.SphereGeometry(1,20,9,0,6.2832,0,Math.PI/2);DG.k='scale';
 export const dome=(A,x,y,z,r,c,w)=>{A(new T.CylinderGeometry(r*1.06,r*1.1,.7,16),M(x,y+.3,z),w);A(DG,M(x,y+.62,z,r,r*.98,r),c);A(FN,M(x,y+.6+r*.97,z,r*.4,r*.4,r*.4),C.gold)};
 const FN=new T.LatheGeometry([[0,0],[.3,.04],[.12,.4],[.28,.7],[.08,1],[0,1.9]].map(p=>new T.Vector2(...p)),8);
@@ -43,14 +43,14 @@ export function houseGeo(st,v,dims,hi){seed(st.charCodeAt(0)*31+st.charCodeAt(1)
  /* front */A(archF(1.5,2.6,.4,.26,9),M(dx,.25,f-.05),C.cream);A(archG(1.5,2.6,.16,9),M(dx,.25,f+.02),s.dr[v%s.dr.length],{k:'plank'});A(new T.TorusGeometry(.10,.028,5,12),M(dx+.42,1.45,f+.24),C.gold);A(bx(2.4,.25,1,.05),M(dx,.05,f+.6),C.stone);A(bx(1.9,.25,.6,.05),M(dx,.25,f+.45),C.stone);
  for(const q of[-1,1]){const wx=dx+q*w*.31;if(Math.abs(wx)<w*.42)win(A,wx,1.75,sz(2.4)+.03,.75,1.3,q>0||v%2?s.sh:0)}
  if(h>6)for(const q of[-.28,0,.28])win(A,q*w,h*.62+.35,sz(h*.7)+.03,.75,1.25,q===0||v%2===0?s.sh:0);if(h>10)for(const q of[-.2,.2])win(A,q*w,h*.4+.4,sz(h*.45)+.03,.75,1.2);
- if(st!=='sur'&&st!=='fog'&&v%2===0)awn(A,dx,3.6,f,w*.55,2.1,s.cl[v%s.cl.length]);
+ if((ST[st].tl||st!=='sur'&&st!=='fog')&&v%2===0)awn(A,dx,3.6,f,w*.55,2.1,s.cl[v%s.cl.length]);
  if(h>6&&v%3===1){A(bx(w*.6,.22,1.3,.04),M(0,h*.58,f+.6),C.wood);for(let i=0;i<=7;i++)A(UB,M((i/7-.5)*w*.58,h*.58+.55,f+1.2,.08,1,.08),C.wd2);A(UB,M(0,h*.58+1.05,f+1.2,w*.6,.12,.14),C.wood);for(const q of[-1,1])A(UB,M(q*w*.24,h*.58-.5,f+.45,.18,1.3,.18,-.75),C.wood)}
  /* sides */
  const S1=mul(M(0,0,0,1,1,1,0,Math.PI/2),M(0,0,w*.48)),S2=mul(M(0,0,0,1,1,1,0,-Math.PI/2),M(0,0,w*.48)),A1=(g,m,c,q)=>A(g,mul(S1,m),c,q),A2=(g,m,c,q)=>A(g,mul(S2,m),c,q);
- if(st!=='sur'&&st!=='fog')ban(v%2?A1:A2,0,h*.55,.14,1.4,Math.min(3.4,h*.55),s.cl[(v+1)%s.cl.length]);for(const q of[-.27,.27])win(v%2?A2:A1,q*d,h*.42,.03,.75,1.25,q>0?s.sh:0);
+ if(ST[st].tl||st!=='sur'&&st!=='fog')ban(v%2?A1:A2,0,h*.55,.14,1.4,Math.min(3.4,h*.55),s.cl[(v+1)%s.cl.length]);for(const q of[-.27,.27])win(v%2?A2:A1,q*d,h*.42,.03,.75,1.25,q>0?s.sh:0);
  for(let i=0;i<2;i++)jar(A,dx+(v%2?-1:1)*(1.5+i*.55),.02,f+.55+i*.25,1-i*.25,['#e8683c','#1fa7c0','#ffce7a'][(v+i)%3]);
  return B.geo()}
-const TL=(st,v)=>(st==='yav'?['#c0439a','#a83a8c','#d65aa8']:st==='tib'?['#f0503a','#e0402f','#ff6a48']:['#ff9a2e','#f58422','#ffae45'])[v%3];
+const TL=(st,v)=>(ST[st].tl||(st==='yav'?['#c0439a','#a83a8c','#d65aa8']:st==='tib'?['#f0503a','#e0402f','#ff6a48']:['#ff9a2e','#f58422','#ffae45']))[v%3];
 const JG=new T.LatheGeometry([[0,0],[.22,0],[.4,.3],[.44,.6],[.3,.95],[.17,1.05],[.22,1.18],[.17,1.2]].map(p=>new T.Vector2(...p)),10);
 export const jar=(A,x,y,z,s,c)=>A(JG,M(x,y,z,s,s,s),c);
 const mk=f=>{const B=new Bt();f((g,m,c,q)=>B.add(g,m,c,{...q}),B);return B.geo()};

@@ -217,6 +217,15 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else 0;
   })();
 
+  (async () => { /* הפלגה לאי אחר: נשארים באותו משחק עם החברים */
+    let o = null; try { o = JSON.parse(sessionStorage.getItem("mk-room")); sessionStorage.removeItem("mk-room"); } catch { /* אין */ }
+    if (!o || !CODE.test(o.c) || Date.now() - o.t > 120000) return;
+    const lobby = await roomP, G = await started; if (!lobby || session) return;
+    let r; try { r = await lobby.join("mp-" + o.c); } catch { return; }
+    if (session) { r.leave().catch(() => {}); return; }
+    code = o.c; r.presence({ mp: 1 }).catch(() => {}); play(G, lobby, r, myName(), code, false, true);
+  })();
+
   if (guestOf) invited();
   addEventListener("hashchange", () => { const c = location.hash.slice(1); if (window.__site && CODE.test(c)) { guestOf = c; if (started) started.then(G => { if (G.mode === "title") { if (box) $("mpx").click(); guestOf = c; invited(); } else location.reload(); }); } });
 
@@ -240,7 +249,8 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       /* השלב הנוכחי נבנה מחדש באותה פריסה שהחבר רואה */
       const t = setInterval(() => { if (!free()) return; clearInterval(t); const r = G.run; if (r && r.s && SHARED[r.m.st[r.i].t]) G.begin(r.m, r.i); }, 200);
     }
-    session = { awake: () => live };
+    session = { awake: () => live }; window.__roomCode = () => code;
+    const afar = new Set();
     strip.hidden = false; strip.querySelector("output").textContent = code; hold(code); inviting(strip, code, t => { $("mlt").textContent = t; }); V.room(room);
     const missions = Object.fromEntries([...G.MIS, ...G.SIDE].map(m => [m.id, m]));
 
@@ -339,7 +349,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     setInterval(() => {
       if (!mine) mine = { x: G.p.x, y: G.p.y, z: G.p.z, f: G.st.f, w: [0, 1], ph: 0, amp: 0, sp: 0, vy: 0, ch: 0, lean: 0, roll: 0 };
       const r = G.run, f2 = v => Math.round(v * 100) / 100;
-      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0, br: window.__br ? window.__br() : 0 };
+      const w = { name: nick || G.HEROES[G.S.hero].n, wd: G.WID || "ara", h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0, br: window.__br ? window.__br() : 0 };
       const moving = Math.hypot(w.vx, w.vz) > .2 || w.air, now = performance.now();
       const key = [w.x, w.y, w.z, w.mi, w.st, w.n, w.h, w.g, w.w.join()].join("|");
       if (key === sent && !moving && !w.br && now - sentAt < 1000) return;
@@ -354,6 +364,10 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       for (const p of peers) {
         if (p.sameTab) window.__crewMe = p.peer;
         const w = p.presence.w; if (p.sameTab || p.kind !== "viewer" || !w || typeof w !== "object") continue;
+        /* חבר שהפליג לאי אחר: לא מציירים אותו כאן, רק אומרים איפה הוא */
+        const wd = w.wd === "hal" ? "hal" : "ara";
+        if (wd !== (G.WID || "ara")) { if (!afar.has(p.peer)) { afar.add(p.peer); G.tell((plain(w.name) || "חבר") + (wd === "hal" ? " נמצא באי ההלכה. מפליגים לשם מהתפריט" : " נמצא באי הארמית. מפליגים לשם מהתפריט"), "gold", 5000); } continue; }
+        afar.delete(p.peer);
         if (!here.has(p.peer) && here.size >= MAX - 1) break;
         here.add(p.peer);
         let c = crew.get(p.peer);

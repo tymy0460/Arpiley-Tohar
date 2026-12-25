@@ -11,8 +11,8 @@ const UA=navigator.userAgent||'';export const COARSE=matchMedia('(pointer:coarse
 export const QP=new URLSearchParams(location.search);
 /* ---------- shared uniforms ---------- */
 export const SUN=new T.Vector3(-.55,.62,.36).normalize();
-export const U={uT:{value:0},uP:{value:new T.Vector3()},uB:{value:null},uG:{value:null},uL:{value:null},uM:{value:null},uK:{value:null},uTr:{value:null},uTn:{value:null},uV:{value:1},uSh:{value:62},uHt:{value:null},uD:{value:new T.Vector4()},uC:{value:Array.from({length:8},()=>new T.Vector3(1e5,1e5,1))}};
-import {ISL} from './isl.js';
+export const U={uT:{value:0},uP:{value:new T.Vector3()},uB:{value:null},uG:{value:null},uL:{value:null},uM:{value:null},uK:{value:null},uTr:{value:null},uTn:{value:null},uV:{value:ARA?1:0},uSh:{value:62},uHt:{value:null},uD:{value:new T.Vector4()},uC:{value:Array.from({length:8},()=>new T.Vector3(1e5,1e5,1))}};
+import {ISL} from './isl.js';import {ARA} from './world.js';
 export const WS=2400,N=1024,ISLP={x:-320,z:-1000,r:92};let HG=null;
 T.ShaderChunk.lights_fragment_begin=T.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=bakeS;');
 /* ---------- painterly brush texture ---------- */
@@ -38,7 +38,7 @@ const img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerro
 export const loadWorld=async(base,onp=()=>{})=>{let n=0;const st=p=>p.then(r=>{onp(++n/6);return r});
  const[lay,hi,gr,li,mp,mk]=await Promise.all([st(fetch(base+'layout.json').then(r=>{if(!r.ok)throw new Error('layout');return r.json()})),st(img(base+'height.png')),st(img(base+(MOBILE?'ground2.webp':'ground.webp'))),st(img(base+'light.webp')),st(img(base+'map.webp')),st(img(base+'mask.webp'))]);
  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true,colorSpace:'srgb'});g.drawImage(hi,0,0);const d=g.getImageData(0,0,N,N).data;HG=new Float32Array(N*N);for(let i=0;i<N*N;i++)HG[i]=(d[i*4]*256+d[i*4+1])/65535*360-40;
- /* the islands rise out of the open sea */for(const I of[ISLP,...(window.__pub?[]:ISL)]){const c0=WS/N;for(let j=0;j<N;j++){const z=(j+.5)*c0-WS/2-I.z;if(Math.abs(z)>I.r*1.6)continue;for(let i=0;i<N;i++){const x=(i+.5)*c0-WS/2-I.x;if(Math.abs(x)>I.r*1.6)continue;const a=Math.atan2(z,x),q=Math.hypot(x,z)/(I.r*(1+.05*Math.sin(a*3+1)+.035*Math.sin(a*7)));if(q>1.6)continue;const y=q<.8?2.6+1.0*ss(.8,.3,q):q<1?mix(-.35,2.6,1-(q-.8)/.2):-.35-(q-1)*22;const k=j*N+i;HG[k]=Math.max(HG[k],y)}}}
+ /* the islands rise out of the open sea */for(const I of ARA?[ISLP,...(window.__pub?[]:ISL)]:[]){const c0=WS/N;for(let j=0;j<N;j++){const z=(j+.5)*c0-WS/2-I.z;if(Math.abs(z)>I.r*1.6)continue;for(let i=0;i<N;i++){const x=(i+.5)*c0-WS/2-I.x;if(Math.abs(x)>I.r*1.6)continue;const a=Math.atan2(z,x),q=Math.hypot(x,z)/(I.r*(1+.05*Math.sin(a*3+1)+.035*Math.sin(a*7)));if(q>1.6)continue;const y=q<.8?2.6+1.0*ss(.8,.3,q):q<1?mix(-.35,2.6,1-(q-.8)/.2):-.35-(q-1)*22;const k=j*N+i;HG[k]=Math.max(HG[k],y)}}}
  const tx=(im,srgb)=>{const t=new T.Texture(im);t.flipY=false;t.colorSpace=T.NoColorSpace;t.anisotropy=MOBILE?2:8;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t};
  U.uG.value=tx(gr,true);U.uL.value=tx(li,false);U.uM.value=tx(mk,false);U.uB.value=brush();
  const c2=document.createElement('canvas');c2.width=c2.height=512;const g2=c2.getContext('2d',{willReadFrequently:true});g2.drawImage(li,0,0,512,512);const l2=g2.getImageData(0,0,512,512).data;

@@ -1,6 +1,6 @@
 e46f807661 app.webmanifest 1021
-75ded5b395 apple-touch-icon.png 48239
-ab6edaf528 coop.js 40491
+e112950f4c apple-touch-icon.png 49611
+d8f2deeb7c coop.js 41704
 5abdc2c8cd count.js 6931
 8f0111c86d duel.js 526571
 19cabff38f dukrav.js 1299
@@ -12,7 +12,7 @@ b133f829d7 f/5.woff2 6760
 da1b72c459 f/6.woff2 15060
 23766dacda f/f.css 1668
 80e31b4c84 fps.js 14023
-08b267424b game.js 1325930
+b352be7f4f game.js 1364040
 a20683dde0 games/a/Textures/colormap.png 9265
 2a236b03ee games/a/blaster.json 79415
 2ec4575fee games/a/blaster.mp3 16972
@@ -45,15 +45,15 @@ d726b6601b games/sniper.html 14734
 3fb1ce0384 games/space.html 72713
 483a73d8e2 games/trail.html 41662
 e06068bbbc games/trickshot.html 68177
-75ded5b395 icon/180.png 48239
-25186b661b icon/192.png 54104
-0125897142 icon/512.png 261026
-eb84856839 icon/mask.png 209250
+e112950f4c icon/180.png 49611
+1deb5e5e50 icon/192.png 55593
+4ba5ee485f icon/512.png 281055
+627cf68e5c icon/mask.png 215262
 95fef25d24 install.js 10066
 5956c38080 joy.js 22820
 b0142a74f3 kartis.js 4007
 a0fb50e014 keys.js 23355
-514166d720 logo.webp 93068
+d184bf70a7 logo.webp 144350
 52ba3259cd mic.js 733
 92b17d8cc1 music.js 4028
 b41b91e21f n/ari.webp 64014
@@ -192,6 +192,7 @@ d89721454a p/v_space.mp4 50580
 132722ec4a p/v_terms.mp4 191603
 08d51ee7b6 p/v_trail.mp4 22711
 62c4ccc08f p/v_verse.mp4 184285
+c063e715bb p/w_hal.webp 17676
 ba9aedd903 p/w_ile.webp 15618
 f2c89363e0 p/w_par.webp 9228
 1c9ef7c4f0 p/w_sea.webp 26182
@@ -217,3 +218,10 @@ ab646a1bb2 sw.js 2845
 6ed7d03983 w/map.webp 318434
 dd918970b1 w/mask.webp 145856
 88c50e6534 w/men.json 1970011
+559b45c2f3 w_hal/ground.webp 107918
+116cc7039b w_hal/ground2.webp 98102
+a356190ca3 w_hal/height.png 684240
+e6600c4acc w_hal/layout.json 182118
+79b4c87309 w_hal/light.webp 364238
+6d3175edaf w_hal/map.webp 315520
+7b9b49bdd6 w_hal/mask.webp 136018
