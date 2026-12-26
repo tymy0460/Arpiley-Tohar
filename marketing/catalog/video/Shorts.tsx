@@ -22,7 +22,8 @@ export const Play=()=>{const u=useU();return <AbsoluteFill style={{background:'#
  <S a={60} b={120}><Clip id="car" max={60} punch={.22}/><Speed o={.5}/><Shade top={.5}/><Vig o={.4}/><Box y={250}><Line t="כן. באמת." size={196} d={2} c={GOLD}/></Box><Flash/></S>
  {P_G.map((g,i)=> <S key={i} a={120+i*60} b={180+i*60}><Rail {...g}/></S>)}
  {HEROES.map((_,i)=> <S key={i} a={300+i*10} b={310+i*10}><HeroQ i={i}/></S>)}
- <S a={360} b={480}><Duel n={120} off={148}/><Shade top={0} bot={.55}/><Box y={1420} out={40}><Line t="דו־קרב מילים!" size={150} d={4} c={GOLD}/></Box><Flash/></S>
+ <S a={360} b={420}><Clip id="isle2" max={120} rate={1.8} punch={.2}/><Speed o={.35}/><Shade top={.5} bot={.3}/><Vig o={.4}/><Box y={250}><Line t="עולם פתוח." size={170} d={2}/><Line t="בארמית." size={170} d={16} c={GOLD}/></Box><Flash/></S>
+ <S a={420} b={480}><Clip id="skyis_a" max={75} rate={1.2} punch={.2}/><Shade top={.6} bot={.3}/><Vig o={.4}/><Box y={250}><Line t="ואפילו איים" size={150} d={2}/><Line t="בלב השמיים." size={160} d={12} c={GOLD}/></Box><Flash/></S>
  <S a={480} b={540}><Hit/><Box y={1400}><Line t="בוסים שנופלים" size={138} d={6}/><Line t="ממילה אחת." size={150} d={14} c={GOLD}/></Box><Flash/></S>
  <S a={540} b={600}><Clip id="frog_b" max={60} punch={.34}/><Shade bot={.55}/><Speed o={.35}/><Box y={1330}><Line t="וצפרדע." size={190} d={3} c="#b8f28a"/><Line t="בגודל של עיר." size={150} d={18}/></Box><Flash/></S>
  <S a={600} b={660}><CityQ/><Flash/></S>
