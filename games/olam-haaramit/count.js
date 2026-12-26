@@ -50,7 +50,7 @@
     for (const n of [5, 30]) if (mem.sec >= n * 60) once("t" + n);
     for (const n of [1, 3, 10]) if (S.done.length >= n) once("q" + n);
     if (S.own.length > own) { say("buy"); once("buy"); } own = S.own.length;
-    if (document.getElementById('sh7') || m === "menu" && document.querySelector('#tabs [data-t="shop"].on')) { say("shop"); once("shop"); }
+    if (m === "menu" && document.querySelector('#tabs [data-t="shop"].on')) { say("shop"); once("shop"); }
     if (m === "game") { const g = /games\/([a-z]+)\.html/.exec(document.querySelector("#gf iframe")?.src || ""); if (g) say("game." + g[1]); }
     if (window.__crew && [...window.__crew.values()].some(q => !q.s.g)) say("coop");
   }

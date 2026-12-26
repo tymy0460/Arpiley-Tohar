@@ -29,13 +29,13 @@ body.crew #toasts{top:auto;bottom:90px}
 #crew:not(.on){display:none!important}#crew{max-height:min(60vh,420px);overflow:auto;pointer-events:auto;z-index:7}#crb{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));width:44px;height:44px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(31,18,44,.8);color:#fff;display:grid;place-items:center;cursor:pointer}#crb svg{width:25px;height:25px;fill:currentColor}#crb b{position:absolute;bottom:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#2f9e58;border:2px solid #fff;font:700 12px/16px sans-serif}#crb.on{background:#7a4a14;border-color:#ffd76a}body.title #crb,body.talk #crb{display:none}@media (pointer:coarse){#crb{left:calc(160px + var(--l));width:40px;height:40px;top:calc(16px + var(--t))}body.ar:not(.arw) #crb{display:none}}
 .crewtag.sp::after{content:" 🔊";font-size:14px}
 #ml{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;background:#361f4b;border:2px solid var(--gd);border-radius:11px;padding:7px 14px;color:var(--tx)}#ml[hidden]{display:none}#ml>span{display:flex;align-items:center;gap:10px}#ml output{direction:ltr;font:400 32px/1 "Suez One",serif;letter-spacing:.1em;color:#fff;user-select:text;-webkit-user-select:text}#ml small{color:#e6c68a;font-size:14px}
-#mlm{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;font-size:17px}#mlm svg,#micl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mlm{width:50px;height:46px;padding:0;justify-content:center;background:#8c2430;border-color:#ff8d8d;color:#fff}#mlm svg{width:26px;height:26px}#mlm .no{stroke:#fff;stroke-width:2.6}#mlm.on .no,#micl .no{display:none}#mlm.on{background:#1f7a45;border-color:#8fe0a8;color:#fff}#mlm.bz{opacity:.6}#ml small:empty{display:none}#mlt{flex-basis:100%;color:#ffd98a}#mlt:empty{display:none}
+#mlm{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px;font-size:17px}#mlm svg,#micl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#mlm.on{background:#1f7a45;border-color:#8fe0a8;color:#fff}#mlt{flex-basis:100%;color:#ffd98a}#mlt:empty{display:none}
 #micl{position:fixed;z-index:6;top:calc(14px + var(--t));left:calc(176px + var(--l));display:flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(31,18,44,.8);color:#8fe0a8;font-size:14px;pointer-events:none}#micl[hidden],body.title #micl{display:none}#micl.tk{background:#1f7a45;color:#fff}
 @media (pointer:coarse){#ml{padding:5px 10px;gap:6px 12px}#ml output{font-size:26px}#ml .hn{display:none}#micl{left:calc(160px + var(--l));top:calc(19px + var(--t));padding:0 9px}#micl span{display:none}}
 @media (pointer:coarse){#crew{left:calc(14px + var(--l));top:calc(112px + var(--t));max-width:180px}body.crew #toasts{top:auto;bottom:calc(14px + var(--e));left:50%;transform:translateX(-50%);width:min(250px,34vw)}#crew .wt{display:none}}@media (pointer:coarse) and (orientation:portrait){body.crew #toasts{bottom:calc(240px + var(--e));width:min(250px,60vw)}}`;
   css.textContent += `
 .iv{display:flex;gap:10px;margin:0 0 10px}.iv>*{flex:1 1 0}.iv [hidden],#ml [hidden]{display:none}.wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:4px 14px;font-size:18px;text-decoration:none;background:#1f7a45;border-color:#8fe0a8;color:#fff}.wa b{font-weight:400}.wa svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}[data-cpy]{min-height:44px;padding:4px 12px;font-size:17px}
-#mp.inv>div{display:block;width:min(430px,100%)}#mp.inv #mpgo{margin:12px 0 14px}@media (pointer:coarse){#ml [data-cpy]{display:none}}#ml .wa{width:50px;height:46px;padding:0;margin-inline-start:12px;vertical-align:middle}#ml .wa svg{width:27px;height:27px}#ml .wa b,#ml [data-cpy]{display:none!important}`;
+#mp.inv>div{display:block;width:min(430px,100%)}#mp.inv #mpgo{margin:12px 0 14px}@media (pointer:coarse){#ml [data-cpy]{display:none}#ml .wa{white-space:nowrap;font-size:16px;padding:4px 11px}}`;
   document.head.append(css);
 
   const roomP = (async () => { try { return window.__site ? window.__net : await window.claude.use("room"); } catch { return null; } })();
@@ -62,7 +62,7 @@ body.crew #toasts{top:auto;bottom:90px}
   const INV = window.__site ? `<a data-f class="b wa" data-inv target="_blank" rel="noopener" hidden>${WA}<b>הזמן חבר</b></a><button data-f type="button" class="b" data-cpy hidden>העתקת קישור</button>` : "";
   function inviting(root, c, say) {
     const a = root.querySelector("[data-inv]"), b = root.querySelector("[data-cpy]"); if (!a) return;
-    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = false; if (!b) return; b.hidden = false; a.setAttribute("aria-label", "הזמן חבר"); a.title = "הזמן חבר";
+    a.href = "https://wa.me/?text=" + encodeURIComponent(invite(c)); a.hidden = b.hidden = false;
     b.onclick = async () => {
       let ok = false; try { await navigator.clipboard.writeText(linkTo(c)); ok = true; } catch { /* הדפדפן לא מרשה */ }
       say(ok ? "הקישור הועתק. שלחו אותו לחבר." : linkTo(c));
@@ -167,17 +167,13 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   /* ───────────── תפריט Esc: הקוד של המשחק, והמיקרופון ───────────── */
   /* חצי מסך: ברגע שמתחילים לשחק נכנסים לעולם המשותף עם החצי השני */
   if (window.__lp) started.then(G => { const t = setInterval(() => { if (G.mode === "title" || session) return; clearInterval(t); const r = window.__lpRoom(); r.presence({ mp: 1 }); play(G, null, r, "שחקן " + window.__lp, "", false); strip.hidden = true; }, 100); });
-  const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="no" d="M4 3.5 20 20.5"/></svg>';
+  const V = window.__voice, MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
   const strip = document.createElement("div"); strip.id = "ml"; strip.hidden = true;
-  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output><a data-f class="b wa" data-inv target="_blank" rel="noopener" aria-label="הזמן חבר" title="הזמן חבר">${WA}</a></span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}</button><small id="mlw"></small><small id="mlt" role="status"></small>`;
+  strip.innerHTML = `<span>קוד המשחק <output>${DOTS}</output>${INV}</span><button data-f class="b" id="mlm" aria-pressed="false">${MIC}<b></b></button><small id="mlw"></small><small id="mlt" role="status"></small>`;
   $("bar").after(strip);
-  /* הסמל הירוק להזמנת חבר מוצג תמיד. עד שיש קוד: באתר מחכים לו, ובגרסה שבתוך Claude נשלח הקישור למשחק */
-  const wa0 = strip.querySelector("[data-inv]");
-  if (window.__site) wa0.addEventListener("click", e => { if (wa0.getAttribute("href")) return; e.preventDefault(); $("mlt").textContent = "המשחק מתחבר. נסו שוב בעוד רגע."; solo(); });
-  else wa0.href = "https://wa.me/?text=" + encodeURIComponent("בואו לשחק במשחקודש:\nhttps://tymy0460.github.io/Arpiley-Tohar/games/olam-haaramit/");
-  const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC; document.body.append(lamp);
-  const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.classList.toggle("bz", !!V.busy); b.setAttribute("aria-label", V.live ? "המיקרופון פתוח. לסגור" : "המיקרופון סגור. לפתוח"); lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
-  const MICOFF = false; /* true סוגר את המיקרופון לכולם */
+  const lamp = document.createElement("div"); lamp.id = "micl"; lamp.hidden = true; lamp.innerHTML = MIC + "<span>המיקרופון פתוח</span>"; document.body.append(lamp);
+  const mic = () => { const b = $("mlm"); b.className = "b" + (V.live ? " on" : ""); b.setAttribute("aria-pressed", V.live); b.querySelector("b").textContent = V.busy ? "מבקש אישור…" : V.live ? "המיקרופון פתוח" : "המיקרופון סגור"; lamp.hidden = !V.live; lamp.classList.toggle("tk", V.talking); };
+  const MICOFF = true; /* המיקרופון סגור לכולם. כדי להחזיר אותו: false */
   if (MICOFF) { V.off(); V.on = async () => "no"; V.hear = () => false; $("mlm").hidden = true; }
   V.watch(mic); mic();
   /* האישור הראשון למיקרופון טוען את הדף מחדש. זוכרים לכמה שניות איפה היינו, וחוזרים לאותו עולם */
@@ -195,13 +191,12 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
   let opening = false;
   async function solo() { /* משחק רגיל נפתח לחברים ברגע שפותחים את התפריט */
     if (session || opening || window.__lp) return; opening = true;
-    if (window.__site) strip.hidden = false;
     try {
       const lobby = await roomP, G = await started; if (!lobby || session) return;
       strip.hidden = false;
       const r = await claim(lobby, () => !!session || G.mode === "title");
       if (r) play(G, lobby, r, myName(), code, false, true);
-    } catch { strip.hidden = !session && !window.__site; } finally { opening = false; }
+    } catch { strip.hidden = !session; } finally { opening = false; }
   }
   const myName = () => { try { return plain(localStorage.getItem("mk-crew-name")); } catch { return ""; } };
   new MutationObserver(() => { if ($("menu").classList.contains("on")) solo(); }).observe($("menu"), { attributes: true, attributeFilter: ["class"] });
@@ -214,16 +209,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     if (box) $("mpx").click();
     code = o.c; r.presence({ mp: 1 }).catch(() => {});
     play(G, lobby, r, myName(), code, false, !o.m); G.start(); G.go(num(o.x), num(o.z));
-    if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else 0;
-  })();
-
-  (async () => { /* הפלגה לאי אחר: נשארים באותו משחק עם החברים */
-    let o = null; try { o = JSON.parse(sessionStorage.getItem("mk-room")); sessionStorage.removeItem("mk-room"); } catch { /* אין */ }
-    if (!o || !CODE.test(o.c) || Date.now() - o.t > 120000) return;
-    const lobby = await roomP, G = await started; if (!lobby || session) return;
-    let r; try { r = await lobby.join("mp-" + o.c); } catch { return; }
-    if (session) { r.leave().catch(() => {}); return; }
-    code = o.c; r.presence({ mp: 1 }).catch(() => {}); play(G, lobby, r, myName(), code, false, true);
+    if (await V.on()) G.tell("המיקרופון עדיין סגור. אפשר לפתוח אותו ב־Esc.", "", 4000); else G.tell("המיקרופון פתוח", "gold", 3000);
   })();
 
   if (guestOf) invited();
@@ -249,8 +235,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       /* השלב הנוכחי נבנה מחדש באותה פריסה שהחבר רואה */
       const t = setInterval(() => { if (!free()) return; clearInterval(t); const r = G.run; if (r && r.s && SHARED[r.m.st[r.i].t]) G.begin(r.m, r.i); }, 200);
     }
-    session = { awake: () => live }; window.__roomCode = () => code;
-    const afar = new Set();
+    session = { awake: () => live };
     strip.hidden = false; strip.querySelector("output").textContent = code; hold(code); inviting(strip, code, t => { $("mlt").textContent = t; }); V.room(room);
     const missions = Object.fromEntries([...G.MIS, ...G.SIDE].map(m => [m.id, m]));
 
@@ -349,7 +334,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     setInterval(() => {
       if (!mine) mine = { x: G.p.x, y: G.p.y, z: G.p.z, f: G.st.f, w: [0, 1], ph: 0, amp: 0, sp: 0, vy: 0, ch: 0, lean: 0, roll: 0 };
       const r = G.run, f2 = v => Math.round(v * 100) / 100;
-      const w = { name: nick || G.HEROES[G.S.hero].n, wd: G.WID || "ara", h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0, br: window.__br ? window.__br() : 0 };
+      const w = { name: nick || G.HEROES[G.S.hero].n, h: G.S.hero, sk: G.S.skin, rd: G.riding() || 0, x: f2(mine.x), y: f2(mine.y), z: f2(mine.z), f: f2(mine.f), vx: f2(G.v.x), vz: f2(G.v.z), vy2: f2(G.v.y), air: G.st.gr ? 0 : 1, w: mine.w, ph: f2(mine.ph), amp: f2(mine.amp), sp: f2(mine.sp), vy: f2(mine.vy), ch: f2(mine.ch), lean: f2(mine.lean), roll: f2(mine.roll), mi: r ? r.m.id : "", st: r ? r.i : 0, n: progress(), k: G.vs.k, vr: G.vs.k ? [f2(G.VG.rotation.x), f2(G.vs.yaw), f2(G.VG.rotation.z)] : 0, vo: G.vs.k ? f2(G.VG.position.y - G.p.y) : 0, op: f2(num(G.st.op)), fl: G.st.fly ? 1 : 0, ra: G.st.rope ? [f2(G.st.rope.a.x), f2(G.st.rope.a.y), f2(G.st.rope.a.z)] : 0, g: G.mode === "game" ? 1 : 0, br: window.__br ? window.__br() : 0 };
       const moving = Math.hypot(w.vx, w.vz) > .2 || w.air, now = performance.now();
       const key = [w.x, w.y, w.z, w.mi, w.st, w.n, w.h, w.g, w.w.join()].join("|");
       if (key === sent && !moving && !w.br && now - sentAt < 1000) return;
@@ -364,10 +349,6 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
       for (const p of peers) {
         if (p.sameTab) window.__crewMe = p.peer;
         const w = p.presence.w; if (p.sameTab || p.kind !== "viewer" || !w || typeof w !== "object") continue;
-        /* חבר שהפליג לאי אחר: לא מציירים אותו כאן, רק אומרים איפה הוא */
-        const wd = w.wd === "hal" ? "hal" : "ara";
-        if (wd !== (G.WID || "ara")) { if (!afar.has(p.peer)) { afar.add(p.peer); G.tell((plain(w.name) || "חבר") + (wd === "hal" ? " נמצא באי ההלכה. מפליגים לשם מהתפריט" : " נמצא באי הארמית. מפליגים לשם מהתפריט"), "gold", 5000); } continue; }
-        afar.delete(p.peer);
         if (!here.has(p.peer) && here.size >= MAX - 1) break;
         here.add(p.peer);
         let c = crew.get(p.peer);
@@ -392,7 +373,7 @@ ${window.__split && !phoneish ? `<section class="s2"><button data-f type="button
     /* ── לוח החבורה ── */
     let shown = "";
     setInterval(() => {
-      const w = $("mlw"), names = [...crew.values()].map(c => c.name + (performance.now() - (c.tk || -9999) < 900 ? " 🔊" : "")).join(", "), wt = names ? "איתכם: " + names : "";
+      const w = $("mlw"), names = [...crew.values()].map(c => c.name + (performance.now() - (c.tk || -9999) < 900 ? " 🔊" : "")).join(", "), wt = names ? "איתכם: " + names : "עוד אין חברים בעולם";
       if (w.textContent !== wt) w.textContent = wt;
       const list = [...crew.values()].sort((a, b) => a.d - b.d), run = G.run;
       for (const c of list) c.can = !!(c.s.mi && (!run || run.m.id !== c.s.mi)) || c.d > 90;
