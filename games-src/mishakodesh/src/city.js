@@ -1,6 +1,6 @@
 import {T,U,P,WIND,SUN,WS,N,H,hgrid,solid,Lod,Bt,M,mul,mix,ss,clamp,R,rr,pick,seed,MOBILE,S8,ROLE} from './core.js';
 import {UB,CY,CY6,CN,SP,SP6,SP8,PL,bx,taper,archG,archF,vault,gable,C,mer,awn,jar,houseGeo,propGeo,rockG,treeGeo,ST,domeR,dome} from './geo.js';
-import {MK} from './marks.js';import {ARA,WST} from './world.js';import {HAL} from './lmhal.js';
+import {MK} from './marks.js';import {ARA,WST} from './world.js';import {WLM} from './lmw.js';import {HAL} from './lmhal.js';
 if(WST)Object.assign(ST,WST);
 export const mats={};
 const Lm=o=>new T.MeshLambertMaterial(o);
@@ -91,7 +91,7 @@ function vineschool(A,x,y,z,ry){A(new T.CylinderGeometry(8,8.4,1.2,24),M(0,.2,-1
  for(let r=0;r<3;r++)for(let i=0;i<5;i++){const a=(i/4-.5)*2.4,q=14.6+r*6.6,X=Math.sin(a)*q,Z=-12+Math.cos(a)*q;A(CY6,M(X,2.6,Z,.16,5.2,.16),C.wood)}for(let i=0;i<9;i++){const a=(i/8-.5)*2.5;A(UB,M(Math.sin(a)*21.5,5.2,-12+Math.cos(a)*21.5,.16,.16,16,0,a),C.wood)}for(let r=0;r<4;r++)for(let i=0;i<10;i++){const a=(i/9-.5)*2.5,q=14.6+r*4.4;A(UB,M(Math.sin(a)*q,5.34,-12+Math.cos(a)*q,q*.29,.12,.12,0,a),C.wood)}
  A(bx(4,1.3,2,.1),M(0,1.4,-13),'#ceb183');book(A,0,3,-13,.42);for(const q of[-1,1])A(new T.CylinderGeometry(.55,.65,7,10),M(q*5.6,4,-15.5),'#f4e5c0');A(bx(14,1,1.6,.1),M(0,7.8,-15.5),'#f4e5c0')}
 function gatefog(A,x,y,z,ry){seed(12);const w='#8072a6';for(const q of[-1,1]){A(taper(6,q>0?22:15,6,.85),M(q*9,q>0?11:7.5,0,1,1,1,0,.1*q,q*.04),w);box(x,z,ry,q*9,0,5.6,5.6,y-2,y+(q>0?22:15))}A(archF(9,14,3,2.4,14),M(0,0,-1.5),'#6b5ba4');A(archG(9,14,0,14),M(0,0,0),'#7e3fec',{glow:1.5});for(let i=0;i<26;i++){const a=R()*6.28,r=rr(12,26),h=rr(2,9);A(new T.ConeGeometry(rr(.5,1.4),h,5),M(Math.cos(a)*r,h*.4,Math.sin(a)*r,1,1,1,rr(-.35,.35),0,rr(-.35,.35)),i%3?'#9065e7':'#5e45b5',i%3?{glow:1.5}:{})}for(let i=0;i<14;i++)A(rockG(i,1),M(rr(-20,20),rr(-.2,.8),rr(-20,20),rr(.8,2),rr(.6,1.4),rr(.8,2)),w)}
-export const LMF={midrash,palace,reedhall,cliff,forum,stoa,vineschool,gatefog,...HAL};
+export const LMF={midrash,palace,reedhall,cliff,forum,stoa,vineschool,gatefog,...HAL,...WLM};
 export const towers={};
 function tower(sc,B,k,x,z,cap){const y=H(x,z),A=place(B,x,y,z,0),fog=ARA&&k==='fog',w=WST?WST[k].w[0]:fog?'#7869a8':({pum:'#ea9b70',mah:'#fbecc8',tib:'#b1a79b',tzi:'#faecca',sur:'#eacc85'}[k]||'#efcb99'),b2=WST?WST[k].tl[0]:fog?'#594898':C.blue;A(bx(9,2.4,9,.2),M(0,-.2,0),C.stone);A(taper(6.4,30,6.4,.74),M(0,16,0),w,{ah:20});for(const e of[6,14,22])A(bx(6.5-e*.05,.9,6.5-e*.05,.06),M(0,e+1,0),b2);A(bx(8.4,1,8.4,.12),M(0,31,0),w);A(bx(8.6,.35,8.6,.05),M(0,30.3,0),C.gold);mer(A,8.2,8.2,0,31.5,0,w,.9);
  for(const a of[-1,1])for(const c of[-1,1])A(CY6,M(a*2.4,34,c*2.4,.24,5.2,.24),C.wood);A(new T.ConeGeometry(4.6,3,4),M(0,38,0,1,1,1,0,Math.PI/4),cap);A(new T.CylinderGeometry(1.4,.8,1.1,10),M(0,32.2,0),C.gold);for(const h of[8,16,24])for(let r=0;r<4;r++){const m=mul(M(0,0,0,1,1,1,0,r*Math.PI/2),M(0,h,3.25-h*.026));A(archF(1,2.4,.2,.2),m,C.stone);A(archG(1,2.4,.12),m,'#ffbb7a',{glow:fog?.0001:2.8})}

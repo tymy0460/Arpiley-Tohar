@@ -78,3 +78,4 @@ h_shabbat(A,x,y,z,ry){const t=disc(A,x,y,z,44,['#ffd0a8','#f49a84','#fff0dc']);f
 /* off the walk: a small hidden spring */
 h_well(A,x,y,z){const t=disc(A,x,y,z,24,['#c8f4e8','#8fe4d4','#f4fffa'],2);for(const[r,h]of[[13,3],[8,8],[4.4,13]]){A(lathe([[0,0],[r*.5,0],[r*.8,1.2],[r,2.6],[r*.92,2.6],[r*.7,1.6],[0,1.5]],36),M(0,t+h-2.6,0),'#fff4d8');A(cyl(r*.9,r*.9,.4,36),M(0,t+h-.4,0),'#4cc8ea')}A(cyl(1.6,2.4,13,18),M(0,t+6,0),'#ffe0a0');for(let i=0;i<8;i++){const a=i*.785;for(const[r,h]of[[6.6,10.2],[3.4,15]])A(tube([[Math.sin(a)*r*.7,t+h,Math.cos(a)*r*.7],[Math.sin(a)*r*1.3,t+h-.6,Math.cos(a)*r*1.3],[Math.sin(a)*r*1.5,t+h-5,Math.cos(a)*r*1.5]],.45,12),M(),'#a8ecfa')}A(SP,M(0,t+15,0,1.8,2.4,1.8),'#eafcff')}
 };
+export {gb,tube,ext,disc,flame,goblet,cloud,lathe,cyl};
